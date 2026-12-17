@@ -66,7 +66,7 @@ export default function InsightsPage() {
             </h2>
             <p className="mt-5 max-w-lg text-[15.5px] leading-relaxed text-muted">{lead.excerpt}</p>
             <div className="mt-auto pt-10">
-              <span className="inline-flex items-center gap-1.5 text-[14px]">
+              <span className="inline-flex items-center gap-1.5 text-[15.5px]">
                 <span className="border-b border-ink/25 pb-0.5 group-hover:border-ink">Read article</span>
                 <ArrowUpRight size={15} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
               </span>

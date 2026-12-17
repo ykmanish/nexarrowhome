@@ -51,19 +51,19 @@ export default function Accordion({ items, variant = "rows", defaultOpen = 0, cl
                 )}
               >
                 {item.code && (
-                  <span className="w-16 shrink-0 text-[11px] uppercase tracking-[0.14em] text-muted">{item.code}</span>
+                  <span className="w-16 shrink-0 text-[12px] uppercase tracking-[0.14em] text-muted">{item.code}</span>
                 )}
                 <span
                   className={cx(
                     "flex-1 font-display tracking-[-0.02em] text-ink",
-                    cards ? "text-[17px] leading-snug md:text-[19px]" : "text-[22px] leading-tight md:text-[30px]",
+                    cards ? "text-[18.5px] leading-snug md:text-[19px]" : "text-[22px] leading-tight md:text-[30px]",
                   )}
                 >
                   {item.title}
                 </span>
                 <span
                   className={cx(
-                    "grid size-9 shrink-0 place-items-center rounded-md transition-all duration-300",
+                    "grid size-9 shrink-0 place-items-center rounded-[18px] transition-all duration-300",
                     isOpen ? "rotate-45 bg-eu text-eu-ink" : "border border-line-strong text-ink group-hover:border-ink",
                   )}
                   aria-hidden="true"
@@ -76,7 +76,7 @@ export default function Accordion({ items, variant = "rows", defaultOpen = 0, cl
               <div>
                 <div
                   className={cx(
-                    "text-[15px] leading-relaxed text-ink-soft",
+                    "text-[16.5px] leading-relaxed text-ink-soft",
                     cards ? "px-5 pb-6 md:px-6" : cx("pb-8", item.code && "md:pl-[84px]"),
                   )}
                 >

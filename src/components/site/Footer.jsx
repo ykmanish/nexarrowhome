@@ -5,8 +5,7 @@ import { certifications, company, founder } from "@/content/company";
 import { services } from "@/content/services";
 import { paths } from "@/lib/routes";
 import BookCall from "./BookCall";
-import { FrameLines, NIGHT_ROW_LINE } from "./frame";
-import { Heading, Label, Logo, cx } from "./ui";
+import { Label, Logo, Words, cx } from "./ui";
 
 const COLUMNS = [
   {
@@ -46,23 +45,21 @@ const VERIFY = [
   ...certifications.map((c) => ({ href: c.href, label: c.name })),
 ].filter((v) => v.href);
 
-function GroupTitle({ children }) {
-  return (
-    <h2 className="flex items-center gap-2.5 text-[12px] uppercase tracking-[0.18em] text-white/45">
-      <span aria-hidden="true" className="size-1.5 bg-[#8aa4ff]" />
-      {children}
-    </h2>
-  );
-}
+const PILL =
+  "inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-4 text-[13.5px] text-ink-soft transition-colors duration-300 hover:border-ink hover:text-ink";
 
 function LinkGroup({ title, links }) {
   return (
     <div>
-      <GroupTitle>{title}</GroupTitle>
-      <ul className="mt-5 space-y-3">
+      <h2 className="text-[13.5px] text-muted">{title}</h2>
+      <ul className="mt-5 space-y-3" data-anim="rise" data-stagger>
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="text-[14.5px] text-white/75 transition-colors hover:text-white">
+            <Link
+              href={link.href}
+              className="group inline-flex items-center gap-2 text-[16.5px] text-ink transition-colors hover:text-ink-soft"
+            >
+              <span aria-hidden="true" className="h-px w-0 bg-ink transition-all duration-300 group-hover:w-3" />
               {link.label}
             </Link>
           </li>
@@ -72,109 +69,114 @@ function LinkGroup({ title, links }) {
   );
 }
 
-/** Grid row on the frame; cells padded 24px from 1280px up. */
-const ROW = "grid xl:grid-cols-[var(--frame-cols)] xl:*:px-6";
-
 /**
- * The night band that closes every page, on the same column frame as the
- * hero: the call to action across the top row, the company and link columns
- * under it, then the wordmark and the legal line.
+ * The soft grey panel that closes every page: the call to action, the link
+ * columns, the wordmark set large, and the legal line with pill links.
  */
 export default function Footer() {
   return (
-    <footer className="gutter relative overflow-hidden bg-night text-white">
-      <div className="relative xl:-mx-6">
-        <FrameLines className="bg-white/10" />
+    <footer className="gutter relative overflow-hidden border-t border-line bg-mist pb-6 pt-16 lg:pt-24">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+        <div className="flex flex-col justify-between gap-8">
+          <div data-anim="fade">
+            <Label>Contact</Label>
+          </div>
+          <div className="hidden max-w-xs lg:block">
+            <p className="text-[15.5px] leading-relaxed text-ink-soft">
+              Custom software and AI automation for growing teams. Registered in {company.city} (EU), working with
+              clients in the UK, Europe, the US and India.
+            </p>
+            <div className="mt-5 flex items-center gap-3 text-[13.5px] text-muted">
+              <Image src="/eu.jpg" alt="European Union flag" width={36} height={24} className="h-6 w-auto rounded-[4px]" />
+              <span>Registered in the {company.region}</span>
+            </div>
+          </div>
+        </div>
 
-        <div className={cx(ROW, "gap-8 pb-16 pt-20 xl:gap-0 xl:py-0")}>
-          <div className="xl:py-20">
-            <Label tone="night">Contact</Label>
-          </div>
-          <div className="xl:col-span-2 xl:py-20">
-            <Heading lead="Got a project in mind?" tail="Let’s build it properly." tone="night" size="page" className="xl:-mt-1.5" />
-          </div>
-          <div className="flex flex-wrap items-center gap-5 xl:flex-col xl:items-start xl:justify-end xl:py-20">
-            <BookCall variant="lime" />
-            <a href={`mailto:${company.email}`} className="text-[14px] text-white/70 transition-colors hover:text-white">
+        <div>
+          <p
+            data-anim="words"
+            className="font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.08] tracking-[-0.03em] text-ink"
+          >
+            <Words text="Got a project in mind? Tell us what slows your team down, and we will reply" />{" "}
+            <span className="hl" data-hl>
+              <Words text={company.reply + "."} />
+            </span>
+          </p>
+          <div data-anim="rise" className="mt-9 flex flex-wrap items-center gap-3">
+            <BookCall variant="ink" />
+            <a
+              href={`mailto:${company.email}`}
+              className="inline-flex h-12 items-center rounded-full border border-line-strong bg-paper px-6 text-[15.5px] text-ink transition-colors hover:border-ink"
+            >
               {company.email}
             </a>
           </div>
         </div>
+      </div>
 
-        {/* Company under the logo column; Services and Company share the wide
-            column so it never sits half empty; Resources and the ways to
-            verify us take the last two. */}
-        <div className={cx(ROW, NIGHT_ROW_LINE, "gap-12 py-14 sm:grid-cols-2 xl:gap-0 xl:py-0")}>
-          <div className="sm:col-span-2 xl:col-span-1 xl:py-14">
-            <Logo onDark />
-            <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-white/55">
-              Custom software and AI automation for growing teams. Registered in {company.city} (EU), working with
-              clients in the UK, Europe, the US and India.
-            </p>
-            <div className="mt-6 flex items-center gap-3 text-[12.5px] text-white/45">
-              <Image src="/eu.jpg" alt="European Union flag" width={36} height={24} className="h-6 w-auto rounded-[2px]" />
-              <span>Registered in the {company.region}</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:col-span-2 xl:col-span-1 xl:py-14">
-            <LinkGroup {...COLUMNS[0]} />
-            <LinkGroup {...COLUMNS[1]} />
-          </div>
-
-          <div className="xl:py-14">
-            <LinkGroup {...COLUMNS[2]} />
-          </div>
-
-          <div className="xl:py-14">
-            <GroupTitle>Verify us</GroupTitle>
-            <ul className="mt-5 space-y-3">
-              {VERIFY.map((v) => (
-                <li key={v.label}>
-                  <a
-                    href={v.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1.5 text-[14.5px] text-white/75 transition-colors hover:text-white"
-                  >
-                    {v.label}
-                    <ArrowUpRight size={13} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 text-[13px] leading-relaxed text-white/45">
-              Reg. {company.registry}
-              <br />
-              VAT {company.vat}
-              <br />
-              We reply {company.reply}
-            </p>
-          </div>
-        </div>
-
-        {/* Sized in container units: the set word is 5.1× its font size, so
-            19.4cqw spans the footer edge to edge at any width. */}
-        <div className={cx("@container pt-10", NIGHT_ROW_LINE)}>
-          <p
-            aria-hidden="true"
-            className="pointer-events-none select-none whitespace-nowrap text-center font-display text-[19.4cqw] uppercase leading-[0.8] tracking-[-0.04em] text-white/[0.06]"
-          >
-            Nexarrow
+      <div className="mt-16 grid gap-10 border-t border-line-strong pt-12 sm:grid-cols-2 lg:grid-cols-4">
+        {COLUMNS.map((c) => (
+          <LinkGroup key={c.title} {...c} />
+        ))}
+        <div>
+          <h2 className="text-[13.5px] text-muted">Verify us</h2>
+          <ul className="mt-5 space-y-3">
+            {VERIFY.map((v) => (
+              <li key={v.label}>
+                <a
+                  href={v.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-1.5 text-[16.5px] text-ink"
+                >
+                  {v.label}
+                  <ArrowUpRight size={14} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-[14.5px] leading-relaxed text-muted">
+            Reg. {company.registry}
+            <br />
+            VAT {company.vat}
           </p>
         </div>
+      </div>
 
-        <div
-          className={cx(
-            "flex flex-col-reverse gap-4 py-6 text-[12.5px] text-white/45 md:flex-row md:items-center md:justify-between xl:px-6",
-            NIGHT_ROW_LINE,
-          )}
+      {/* The wordmark across the full width. The letters rise in sequence
+          inside one mask, so no glyph is clipped at its sides. Sized in
+          container units: the set word is about 4.4x its font size wide. */}
+      <div className="@container mt-14 overflow-hidden pb-[1.5cqw]">
+        <p
+          aria-hidden="true"
+          data-anim="words"
+          className="pointer-events-none flex select-none justify-between font-display text-[21cqw] leading-[0.78] tracking-normal text-ink"
         >
-          <p>
-            © {new Date().getFullYear()} {company.name} · Registry {company.registry} · VAT {company.vat}
-          </p>
-          <a href="#top" className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
-            Back to top <ArrowUp size={13} strokeWidth={1.8} />
+          {"Nexarrow".split("").map((ch, i) => (
+            <span key={i} data-word className="inline-block">
+              {ch}
+            </span>
+          ))}
+        </p>
+      </div>
+
+      <div className="mt-6 grid items-center gap-5 border-t border-line-strong pt-6 text-[13.5px] text-muted md:grid-cols-[1fr_auto_1fr]">
+        <p>
+          © {new Date().getFullYear()} {company.name} · All rights reserved
+        </p>
+        <Link href={paths.home} aria-label={`${company.short} home`} className="md:justify-self-center">
+          <Logo compact />
+        </Link>
+        <div className={cx("flex flex-wrap gap-2 md:justify-end")}>
+          <Link href={paths.privacy} className={PILL}>
+            Privacy
+          </Link>
+          <Link href={paths.terms} className={PILL}>
+            Terms
+          </Link>
+          <a href="#top" className={PILL}>
+            Top <ArrowUp size={12} strokeWidth={1.8} />
           </a>
         </div>
       </div>

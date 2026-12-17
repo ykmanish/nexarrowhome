@@ -108,8 +108,8 @@ export default async function CaseStudyPage({ params }) {
           <dl data-anim="rise" className="border-t border-line xl:border-t-0">
             {facts.map(([k, v]) => (
               <div key={k} className="border-b border-line py-3.5">
-                <dt className="text-[11px] uppercase tracking-[0.16em] text-muted">{k}</dt>
-                <dd className="mt-1 text-[14px] leading-snug text-ink">{v}</dd>
+                <dt className="text-[12px] uppercase tracking-[0.16em] text-muted">{k}</dt>
+                <dd className="mt-1 text-[15.5px] leading-snug text-ink">{v}</dd>
               </div>
             ))}
           </dl>
@@ -127,13 +127,13 @@ export default async function CaseStudyPage({ params }) {
             {cs.problem.lead}
           </p>
         </Frame>
-        <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="mt-12 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-4">
           {cs.problem.points.map((p) => (
             <li key={p} data-anim="rise" className="flex flex-col gap-6 bg-paper p-6 md:p-7">
-              <span className="grid size-9 place-items-center rounded-md border border-line-strong text-muted">
+              <span className="grid size-9 place-items-center rounded-[18px] border border-line-strong text-muted">
                 <X size={15} strokeWidth={2} />
               </span>
-              <span className="text-[15px] leading-relaxed text-ink">{p}</span>
+              <span className="text-[16.5px] leading-relaxed text-ink">{p}</span>
             </li>
           ))}
         </ul>
@@ -151,7 +151,7 @@ export default async function CaseStudyPage({ params }) {
             >
               <span className="font-display text-[24px] leading-none text-eu">{pad(i + 1)}</span>
               <h3 className="font-display text-[22px] leading-tight tracking-[-0.015em] md:text-[26px]">{a.title}</h3>
-              <p className="col-start-2 text-[15px] leading-relaxed text-muted md:col-start-auto xl:col-span-2">{a.copy}</p>
+              <p className="col-start-2 text-[16.5px] leading-relaxed text-muted md:col-start-auto xl:col-span-2">{a.copy}</p>
             </li>
           ))}
         </ol>
@@ -167,14 +167,14 @@ export default async function CaseStudyPage({ params }) {
             </div>
           </Sky>
         </div>
-        <ul className="mt-px grid gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-5">
+        <ul className="mt-px grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
           {cs.build.map((b) => (
             <li key={b.title} data-anim="rise" className="bg-paper p-6">
-              <span className="grid size-8 place-items-center rounded-md bg-eu text-eu-ink">
+              <span className="grid size-8 place-items-center rounded-[18px] bg-eu text-eu-ink">
                 <Check size={14} strokeWidth={2.4} />
               </span>
               <h3 className="mt-6 font-display text-[19px] leading-tight tracking-[-0.01em]">{b.title}</h3>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{b.copy}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{b.copy}</p>
             </li>
           ))}
         </ul>
@@ -191,18 +191,18 @@ export default async function CaseStudyPage({ params }) {
         />
         <ol
           className={cx(
-            "mt-14 grid gap-px border border-white/10 bg-white/10 md:grid-cols-2",
+            "mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 md:grid-cols-2",
             cs.timeline.length >= 5 ? "xl:grid-cols-5" : "xl:grid-cols-4",
           )}
         >
           {cs.timeline.map((t) => (
             <li key={t.when} data-anim="rise" className="flex flex-col bg-night p-6">
-              <span className="text-[12px] uppercase tracking-[0.16em] text-lime">{t.when}</span>
+              <span className="text-[13px] uppercase tracking-[0.16em] text-lime">{t.when}</span>
               <h3 className="mt-6 font-display text-[20px] leading-tight tracking-[-0.01em] text-white">{t.title}</h3>
-              <p className="mt-2.5 text-[13.5px] leading-relaxed text-white/60">{t.copy}</p>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-white/60">{t.copy}</p>
               {t.payment && (
                 <span className="mt-auto w-fit pt-6">
-                  <span className="block rounded-[4px] border border-white/15 px-2.5 py-1 text-[11.5px] text-white/75">
+                  <span className="block rounded-[4px] border border-white/15 px-2.5 py-1 text-[12.5px] text-white/75">
                     {t.payment}
                   </span>
                 </span>
@@ -215,7 +215,7 @@ export default async function CaseStudyPage({ params }) {
       {/* 06 Outcome */}
       <section className="gutter bg-eu py-20 text-eu-ink lg:py-28">
         <Frame className="grid gap-8 xl:gap-0">
-          <p className="flex items-center gap-2.5 text-[12px] uppercase tracking-[0.18em] text-eu-ink/70 xl:border-r xl:border-eu-ink/15">
+          <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-[0.18em] text-eu-ink/70 xl:border-r xl:border-eu-ink/15">
             <span aria-hidden="true" className="size-1.5 bg-lime" />
             06 · The outcome
           </p>
@@ -230,11 +230,11 @@ export default async function CaseStudyPage({ params }) {
             </div>
           </div>
         </Frame>
-        <ul className="mt-14 grid gap-px border border-eu-ink/15 bg-eu-ink/15 md:grid-cols-3">
+        <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-eu-ink/15 md:grid-cols-3">
           {cs.outcomes.map((o) => (
             <li key={o.label} data-anim="rise" className="bg-eu p-7">
               <p className="font-display text-[clamp(2.4rem,4vw,3.4rem)] leading-none tracking-[-0.03em]">{o.value}</p>
-              <p className="mt-3 max-w-[28ch] text-[14px] leading-snug text-eu-ink/75">{o.label}</p>
+              <p className="mt-3 max-w-[28ch] text-[15.5px] leading-snug text-eu-ink/75">{o.label}</p>
             </li>
           ))}
         </ul>
@@ -245,7 +245,7 @@ export default async function CaseStudyPage({ params }) {
         <SectionHead label="07 · After launch" lead="Launch is" tail="not the end." />
         <Frame className="mt-10 grid gap-10 xl:gap-0">
           <div className="xl:col-span-2 xl:col-start-2">
-            <p data-anim="rise" className="text-[17px] leading-relaxed text-ink-soft">
+            <p data-anim="rise" className="text-[18.5px] leading-relaxed text-ink-soft">
               {cs.after}
             </p>
             <div data-anim="rise" className="mt-8 flex flex-wrap gap-2">
@@ -267,19 +267,19 @@ export default async function CaseStudyPage({ params }) {
           href={paths.caseStudy(next.slug)}
           className="group grid gap-6 xl:-mx-6 xl:grid-cols-[var(--frame-cols)] xl:gap-0 xl:*:px-6"
         >
-          <p className="flex items-center gap-2.5 text-[12px] uppercase tracking-[0.18em] text-muted">
-            <span aria-hidden="true" className="size-1.5 bg-eu" />
+          <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-[0.18em] text-muted">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-lime-deep" />
             Next playbook
           </p>
           <div className="xl:col-span-2">
-            <p className="text-[11.5px] uppercase tracking-[0.16em] text-muted">{next.sector}</p>
+            <p className="text-[12.5px] uppercase tracking-[0.16em] text-muted">{next.sector}</p>
             <p className="mt-3 font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.02] tracking-[-0.02em] transition-colors group-hover:text-eu">
               {next.title}
             </p>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">{next.summary}</p>
+            <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-muted">{next.summary}</p>
           </div>
           <span className="flex items-end xl:justify-end">
-            <span className="grid size-14 place-items-center rounded-md bg-eu text-eu-ink transition-transform duration-300 group-hover:rotate-45">
+            <span className="grid size-14 place-items-center rounded-[18px] bg-eu text-eu-ink transition-transform duration-300 group-hover:rotate-45">
               <ArrowUpRight size={20} strokeWidth={1.7} />
             </span>
           </span>

@@ -21,7 +21,7 @@ export default function CalendlyBanner({ id = "book" }) {
           <CalendlyMark size="lg" className="shadow-[0_18px_40px_-18px_rgba(0,0,0,.45)]" />
 
           <div>
-            <p className="text-[12px] uppercase tracking-[0.18em] text-eu-ink/70">Scheduling by Calendly</p>
+            <p className="text-[13px] uppercase tracking-[0.18em] text-eu-ink/70">Scheduling by Calendly</p>
             <h2 className="mt-3 font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.02em]">
               Book your intro call
             </h2>
@@ -29,7 +29,7 @@ export default function CalendlyBanner({ id = "book" }) {
               Pick a time that suits you. Calendly shows the slots in your own time zone and sends a calendar invite.
               It opens in a new tab.
             </p>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px]">
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15.5px]">
               {POINTS.map((p) => (
                 <li key={p} className="flex items-center gap-2">
                   <Check size={15} strokeWidth={2.2} className="shrink-0 text-lime" /> {p}

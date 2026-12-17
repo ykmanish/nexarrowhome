@@ -27,7 +27,7 @@ export default function InsightCard({ article, surface = "mist", className = "" 
       <h3 className="mt-4 font-display text-[21px] leading-[1.18] tracking-[-0.015em] text-ink transition-colors group-hover:text-ink-soft">
         {article.title}
       </h3>
-      <p className="mt-3 text-[13px] text-muted">{article.date}</p>
+      <p className="mt-3 text-[14.5px] text-muted">{article.date}</p>
     </Link>
   );
 }

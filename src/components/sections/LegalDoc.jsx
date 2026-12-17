@@ -11,11 +11,11 @@ export default function LegalDoc({ title, doc }) {
         <div className="grid gap-12 lg:grid-cols-[280px_1fr] lg:gap-20">
           <nav aria-label="Contents" className="lg:sticky lg:top-28 lg:self-start">
             <div className="border-t-2 border-eu bg-mist p-6">
-              <p className="text-[11.5px] uppercase tracking-[0.18em] text-muted">Contents</p>
+              <p className="text-[12.5px] uppercase tracking-[0.18em] text-muted">Contents</p>
               <ol className="mt-4 space-y-2.5">
                 {doc.sections.map((s, i) => (
                   <li key={s.h}>
-                    <a href={`#sec-${i + 1}`} className="flex gap-3 text-[13.5px] leading-snug text-ink-soft transition-colors hover:text-ink">
+                    <a href={`#sec-${i + 1}`} className="flex gap-3 text-[15px] leading-snug text-ink-soft transition-colors hover:text-ink">
                       <span className="text-muted">{String(i + 1).padStart(2, "0")}</span>
                       {s.h}
                     </a>

@@ -52,11 +52,11 @@ export default function WorkPage() {
                 </div>
 
                 <div className="flex flex-col xl:py-10">
-                  <p className="text-[11.5px] uppercase tracking-[0.16em] text-muted">{cs.sector}</p>
+                  <p className="text-[12.5px] uppercase tracking-[0.16em] text-muted">{cs.sector}</p>
                   <h2 className="mt-3 font-display text-[clamp(1.8rem,2.8vw,2.5rem)] leading-[1.05] tracking-[-0.02em] transition-colors group-hover:text-eu">
                     {cs.title}
                   </h2>
-                  <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">{cs.summary}</p>
+                  <p className="mt-3 max-w-md text-[16.5px] leading-relaxed text-muted">{cs.summary}</p>
                   <div className="mt-6 flex flex-wrap gap-2">
                     <Chip tone="soft">{cs.duration}</Chip>
                     <Chip tone="soft">{cs.offer}</Chip>
@@ -66,9 +66,9 @@ export default function WorkPage() {
                       <p className="font-display text-[clamp(1.6rem,2.2vw,2rem)] leading-none tracking-[-0.02em] text-eu">
                         {cs.metric.value}
                       </p>
-                      <p className="mt-2 max-w-[30ch] text-[12.5px] leading-snug text-muted">{cs.metric.label}</p>
+                      <p className="mt-2 max-w-[30ch] text-[13.5px] leading-snug text-muted">{cs.metric.label}</p>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-2 text-[14px] text-ink">
+                    <span className="inline-flex shrink-0 items-center gap-2 text-[15.5px] text-ink">
                       <span className="border-b border-ink/25 pb-0.5 group-hover:border-ink">Read the story</span>
                       <ArrowUpRight size={15} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
                     </span>

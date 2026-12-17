@@ -39,15 +39,15 @@ export default function Expertise({ id = "expertise" }) {
             <span className="absolute -left-[3px] bottom-0 size-[7px] bg-lime" />
           </span>
         ))}
-        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[4px] bg-lime px-3.5 py-1.5 text-[11.5px] uppercase tracking-[0.16em] text-lime-ink">
+        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[4px] bg-lime px-3.5 py-1.5 text-[12.5px] uppercase tracking-[0.16em] text-lime-ink">
           One team · one contract · one point of contact
         </span>
       </div>
-      <p className="mt-12 w-fit rounded-[4px] bg-lime px-3.5 py-1.5 text-[11.5px] uppercase tracking-[0.16em] text-lime-ink xl:hidden">
+      <p className="mt-12 w-fit rounded-[4px] bg-lime px-3.5 py-1.5 text-[12.5px] uppercase tracking-[0.16em] text-lime-ink xl:hidden">
         One team · one contract · one point of contact
       </p>
 
-      <div className="mt-6 grid gap-px border border-white/10 bg-white/10 md:grid-cols-2 xl:mt-0 xl:grid-cols-4">
+      <div className="mt-6 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 md:grid-cols-2 xl:mt-0 xl:grid-cols-4">
         {services.map((s) => (
           <Link
             key={s.slug}
@@ -65,8 +65,8 @@ export default function Expertise({ id = "expertise" }) {
             </Sky>
             <div className="flex flex-1 flex-col p-6 md:p-7">
               <h3 className="font-display text-[26px] leading-tight tracking-[-0.015em] text-white">{s.name}</h3>
-              <p className="mt-1 font-serif text-[18px] italic text-[#8aa4ff]">{s.short}</p>
-              <p className="mt-4 text-[14px] leading-relaxed text-white/60">{s.copy}</p>
+              <p className="mt-1 font-serif text-[18px] italic text-lime">{s.short}</p>
+              <p className="mt-4 text-[15.5px] leading-relaxed text-white/60">{s.copy}</p>
               <div className="mt-6 flex flex-wrap gap-1.5">
                 {s.tags.map((t) => (
                   <Chip key={t} tone="night">
@@ -74,7 +74,7 @@ export default function Expertise({ id = "expertise" }) {
                   </Chip>
                 ))}
               </div>
-              <span className="mt-auto inline-flex items-center gap-2 pt-8 text-[14px] text-white">
+              <span className="mt-auto inline-flex items-center gap-2 pt-8 text-[15.5px] text-white">
                 <span className="border-b border-white/25 pb-0.5 group-hover:border-white">Explore {s.name}</span>
                 <ArrowUpRight
                   size={15}

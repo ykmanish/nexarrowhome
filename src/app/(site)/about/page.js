@@ -43,7 +43,7 @@ export default function AboutPage() {
               lead="Every engagement starts with the business problem, not the technology."
               tail="So the system we build reflects how work actually happens inside your organisation."
             />
-            <div className="prose-body mt-10 max-w-xl text-[16px] leading-relaxed text-muted">
+            <div className="prose-body mt-10 max-w-xl text-[17.5px] leading-relaxed text-muted">
               <p data-anim="rise">
                 Our work spans custom software, SaaS product engineering, AI-powered tools and the cloud
                 infrastructure that keeps them running.
@@ -64,13 +64,13 @@ export default function AboutPage() {
                 <FlowVisual />
               </div>
             </Sky>
-            <figcaption className="absolute bottom-0 left-0 bg-paper px-3.5 py-2 text-[11.5px] uppercase tracking-[0.14em]">
+            <figcaption className="absolute bottom-0 left-0 bg-paper px-3.5 py-2 text-[12.5px] uppercase tracking-[0.14em]">
               Workflow-first
             </figcaption>
           </figure>
           <figure data-anim="rise" className="relative grid place-items-center overflow-hidden bg-night p-5 sm:p-8 xl:col-span-2">
             <CodeVisual className="w-full max-w-md" />
-            <figcaption className="absolute bottom-0 left-0 bg-paper px-3.5 py-2 text-[11.5px] uppercase tracking-[0.14em] text-ink">
+            <figcaption className="absolute bottom-0 left-0 bg-paper px-3.5 py-2 text-[12.5px] uppercase tracking-[0.14em] text-ink">
               Built to last
             </figcaption>
           </figure>
@@ -85,18 +85,18 @@ export default function AboutPage() {
           tail="behind every project."
           intro="Five working rules we hold ourselves to, from the first scoping call to the hundredth release."
         />
-        <div className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-5">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
           {principles.map(([title, copy], i) => (
             <article
               key={title}
               data-anim="rise"
               className={cx("flex min-h-[260px] flex-col p-6", i === 0 ? "bg-eu text-eu-ink" : "bg-paper")}
             >
-              <span className={cx("text-[11.5px] uppercase tracking-[0.18em]", i === 0 ? "text-eu-ink/60" : "text-muted")}>
+              <span className={cx("text-[12.5px] uppercase tracking-[0.18em]", i === 0 ? "text-eu-ink/60" : "text-muted")}>
                 P-{String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-auto pt-10 font-display text-[24px] tracking-[-0.015em]">{title}</h3>
-              <p className={cx("mt-2.5 text-[13.5px] leading-relaxed", i === 0 ? "text-eu-ink/75" : "text-muted")}>{copy}</p>
+              <p className={cx("mt-2.5 text-[15px] leading-relaxed", i === 0 ? "text-eu-ink/75" : "text-muted")}>{copy}</p>
             </article>
           ))}
         </div>
@@ -124,7 +124,7 @@ export default function AboutPage() {
                   <Chip tone="eu">{c.area}</Chip>
                 </span>
                 <span className="font-display text-[21px] leading-snug tracking-[-0.015em] md:text-[24px]">{c.what}</span>
-                <span className="text-[13px] text-muted md:text-right">{c.note}</span>
+                <span className="text-[14.5px] text-muted md:text-right">{c.note}</span>
               </li>
             ))}
           </ul>
@@ -146,26 +146,26 @@ export default function AboutPage() {
           }
         />
 
-        <div className="mt-14 grid gap-px border border-white/10 bg-white/10 lg:grid-cols-[1fr_1.4fr]">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 lg:grid-cols-[1fr_1.4fr]">
           <article data-anim="rise" className="relative flex min-h-[300px] flex-col overflow-hidden bg-eu p-7 text-eu-ink md:p-9">
-            <span className="grid size-11 place-items-center rounded-md bg-lime text-lime-ink">
+            <span className="grid size-11 place-items-center rounded-[18px] bg-lime text-lime-ink">
               <Building2 size={18} strokeWidth={1.7} />
             </span>
-            <p className="mt-10 text-[11.5px] uppercase tracking-[0.18em] text-eu-ink/60">{entity.label}</p>
+            <p className="mt-10 text-[12.5px] uppercase tracking-[0.18em] text-eu-ink/60">{entity.label}</p>
             <h3 className="mt-3 font-display text-[clamp(2rem,3.4vw,2.8rem)] leading-none tracking-[-0.02em]">{entity.value}</h3>
-            <p className="mt-3 text-[14.5px] text-eu-ink/75">{entity.detail}</p>
-            <div className="mt-auto flex items-center gap-3 pt-10 text-[13px] text-eu-ink/75">
+            <p className="mt-3 text-[16px] text-eu-ink/75">{entity.detail}</p>
+            <div className="mt-auto flex items-center gap-3 pt-10 text-[14.5px] text-eu-ink/75">
               <Image src="/eu.jpg" alt="European Union flag" width={36} height={24} className="h-6 w-auto rounded-[2px]" />
               {company.region}
             </div>
           </article>
 
-          <dl className="grid gap-px bg-white/10 sm:grid-cols-2">
+          <dl className="grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 sm:grid-cols-2">
             {facts.map((f) => (
               <div key={f.label} data-anim="rise" className="bg-night p-6 md:p-7">
-                <dt className="text-[11.5px] uppercase tracking-[0.18em] text-white/45">{f.label}</dt>
+                <dt className="text-[12.5px] uppercase tracking-[0.18em] text-white/45">{f.label}</dt>
                 <dd className="mt-6 font-display text-[22px] leading-tight tracking-[-0.015em]">{f.value}</dd>
-                <dd className="mt-1.5 text-[13px] text-white/50">{f.detail}</dd>
+                <dd className="mt-1.5 text-[14.5px] text-white/50">{f.detail}</dd>
               </div>
             ))}
           </dl>

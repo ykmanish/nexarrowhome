@@ -46,7 +46,7 @@ export function Glass({ children, className = "" }) {
   return (
     <div
       className={cx(
-        "rounded-xl border border-white/60 bg-white/75 p-3 text-[11px] text-[#0d0d0d] shadow-[0_14px_40px_-16px_rgba(13,13,13,.45)] backdrop-blur-md",
+        "rounded-xl border border-white/60 bg-white/75 p-3 text-[12px] text-[#0d0d0d] shadow-[0_14px_40px_-16px_rgba(13,13,13,.45)] backdrop-blur-md",
         "dark:border-white/10 dark:bg-[#141414]/75 dark:text-white",
         className,
       )}
@@ -131,7 +131,7 @@ export function AssistantCard({ className = "" }) {
       <div className="flex items-center gap-1.5 opacity-70">
         <Sparkles size={12} strokeWidth={1.8} /> Assistant
       </div>
-      <p className="mt-1.5 text-[11.5px] leading-snug">Three approvals are waiting on finance sign-off.</p>
+      <p className="mt-1.5 text-[12.5px] leading-snug">Three approvals are waiting on finance sign-off.</p>
       <div className="mt-2 flex items-center justify-between">
         <span className="rounded-full bg-black/[.05] px-2 py-0.5 text-[10px] dark:bg-white/10">ERP · AP queue</span>
         <span className="rounded-full bg-[#0d0d0d] px-2.5 py-1 text-[10px] text-white dark:bg-white dark:text-[#0d0d0d]">Open queue</span>
@@ -168,7 +168,7 @@ export function FlowVisual({ className = "" }) {
                 {s.state === "done" ? <Check size={12} strokeWidth={2.6} /> : <span className={cx("size-1.5 rounded-full", s.state === "active" ? "pulse-dot bg-lime-ink" : "bg-line-strong")} />}
               </span>
               <span className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-line px-3 py-2">
-                <span className="truncate text-[12px]">{s.name}</span>
+                <span className="truncate text-[13px]">{s.name}</span>
                 <span className="shrink-0 text-[10.5px] text-muted">{s.meta}</span>
               </span>
             </li>
@@ -190,9 +190,9 @@ export function DashboardVisual({ className = "" }) {
     <Window title="Workspace · Overview" className={className}>
       <div className="flex">
         <div className="hidden w-12 shrink-0 flex-col items-center gap-2.5 border-r border-line py-3 sm:flex">
-          <span className="size-5 rounded-md bg-lime" />
+          <span className="size-5 rounded-[18px] bg-lime" />
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="size-4 rounded-md bg-mist" />
+            <span key={i} className="size-4 rounded-[18px] bg-mist" />
           ))}
         </div>
         <div className="min-w-0 flex-1 p-3.5">
@@ -200,7 +200,7 @@ export function DashboardVisual({ className = "" }) {
             {kpis.map(([k, v]) => (
               <div key={k} className="rounded-xl bg-mist px-2.5 py-2">
                 <div className="text-[9.5px] text-muted">{k}</div>
-                <div className="mt-0.5 font-display text-[15px] leading-tight">{v}</div>
+                <div className="mt-0.5 font-display text-[16.5px] leading-tight">{v}</div>
               </div>
             ))}
           </div>
@@ -264,7 +264,7 @@ export function InfraVisual({ className = "" }) {
           {nodes.map(({ icon: Icon, label }, i) => (
             <div key={label} className={cx("flex items-center gap-2 rounded-xl px-2.5 py-2.5", i === 1 ? "bg-lime text-lime-ink" : "bg-mist")}>
               <Icon size={14} strokeWidth={1.8} />
-              <span className="text-[11px]">{label}</span>
+              <span className="text-[12px]">{label}</span>
               <span className={cx("ml-auto size-1.5 rounded-full", i === 1 ? "bg-lime-ink" : "bg-ok")} />
             </div>
           ))}
@@ -285,14 +285,14 @@ export function ChatVisual({ className = "" }) {
   return (
     <Window title="Assistant · Finance ops" className={className}>
       <div className="space-y-3 p-4">
-        <div className="ml-auto max-w-[78%] rounded-2xl rounded-br-md bg-ink px-3 py-2 text-[11.5px] leading-snug text-paper">
+        <div className="ml-auto max-w-[78%] rounded-2xl rounded-br-md bg-ink px-3 py-2 text-[12.5px] leading-snug text-paper">
           Which supplier invoices are still waiting on approval?
         </div>
         <div className="flex gap-2">
           <span className="grid size-6 shrink-0 place-items-center rounded-full bg-lime text-lime-ink">
             <Bot size={13} strokeWidth={1.8} />
           </span>
-          <div className="max-w-[82%] rounded-2xl rounded-tl-md bg-mist px-3 py-2 text-[11.5px] leading-snug">
+          <div className="max-w-[82%] rounded-2xl rounded-tl-md bg-mist px-3 py-2 text-[12.5px] leading-snug">
             Three are waiting. Two need finance sign-off and one is missing a purchase order.
             <div className="mt-2 flex flex-wrap gap-1.5">
               {["invoices-q3.pdf", "ERP · AP queue"].map((s) => (
@@ -303,7 +303,7 @@ export function ChatVisual({ className = "" }) {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-line py-1 pl-3 pr-1 text-[11px] text-muted">
+        <div className="flex items-center gap-2 rounded-full border border-line py-1 pl-3 pr-1 text-[12px] text-muted">
           <span className="flex-1 truncate">Ask about orders, invoices, approvals…</span>
           <span className="grid size-6 place-items-center rounded-full bg-lime text-lime-ink">
             <Send size={11} strokeWidth={2} />

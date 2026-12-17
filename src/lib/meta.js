@@ -21,6 +21,14 @@ function keywordsFor(keywords = []) {
 }
 
 /**
+ * Metadata for a v2 page. `path` is the classic page it mirrors: the canonical
+ * and share card point there, and v2 itself stays out of search results.
+ */
+export function v2Meta(options) {
+  return { ...pageMeta(options), robots: { index: false, follow: true } };
+}
+
+/**
  * Metadata for one page, including its own share card. A page's openGraph
  * replaces the site default rather than merging with it, so without this
  * every link shared from the site would preview with the home page's title.

@@ -19,6 +19,26 @@ export const paths = {
   terms: "/terms-and-conditions",
 };
 
+/**
+ * The same pages in the v2 design, under /v2. Each mirrors its classic
+ * counterpart above and canonicalises to it, so only one version is indexed.
+ */
+export const v2 = {
+  home: "/v2",
+  services: "/v2/services",
+  service: (slug) => `/v2/services/${slug}`,
+  approach: "/v2/why-us",
+  about: "/v2/about",
+  insights: "/v2/insights",
+  article: (slug) => `/v2/insights/${slug}`,
+  work: "/v2/work",
+  caseStudy: (slug) => `/v2/work/${slug}`,
+  partners: "/v2/partners",
+  contact: "/v2/contact",
+  privacy: "/v2/privacy-policy",
+  terms: "/v2/terms-and-conditions",
+};
+
 /** True when `pathname` is `href` or a page nested under it. */
 export function isWithin(pathname, href) {
   if (href === "/") return pathname === "/";

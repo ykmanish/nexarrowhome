@@ -39,14 +39,14 @@ export default function ServicesPage() {
       />
 
       <Section>
-        <div className="grid gap-px border border-line bg-line">
+        <div className="grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong">
           {services.map((s, i) => {
             const flip = i % 2 === 1;
             return (
               <article key={s.slug} id={s.slug} data-anim="rise" className="grid scroll-mt-28 bg-paper lg:grid-cols-2">
                 <div className={cx("flex flex-col p-7 md:p-10 lg:p-12", flip && "lg:order-2")}>
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-[11.5px] uppercase tracking-[0.18em] text-muted">{s.code}</span>
+                    <span className="text-[12.5px] uppercase tracking-[0.18em] text-muted">{s.code}</span>
                     <Chip tone="eu">{s.short}</Chip>
                   </div>
                   <h2 className="mt-10 font-display text-[clamp(2.1rem,3.6vw,3.1rem)] leading-none tracking-[-0.02em]">
@@ -55,7 +55,7 @@ export default function ServicesPage() {
                   <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-ink-soft">{s.copy}</p>
                   <ul className="mt-8 grid gap-x-6 border-t border-line sm:grid-cols-2">
                     {s.stack.slice(0, 4).map((line) => (
-                      <li key={line} className="flex items-start gap-2.5 border-b border-line py-3 text-[13.5px] text-muted">
+                      <li key={line} className="flex items-start gap-2.5 border-b border-line py-3 text-[15px] text-muted">
                         <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 bg-eu" />
                         {line}
                       </li>

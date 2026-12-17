@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { company } from "@/content/company";
 import { services } from "@/content/services";
+import { servicePhotos } from "@/content/visuals";
 import { isWithin, paths } from "@/lib/routes";
 import { getLenis } from "@/lib/motion";
 import ThemeToggle from "./ThemeToggle";
-import { Button, Label, Logo, cx } from "./ui";
+import { ArrowChip, Button, Logo, cx } from "./ui";
 
 const NAV = [
+  { href: paths.home, label: "Home" },
   { href: paths.services, label: "Services", panel: true },
   { href: paths.work, label: "Playbooks" },
   { href: paths.approach, label: "Approach" },
@@ -19,8 +22,13 @@ const NAV = [
   { href: paths.insights, label: "Insights" },
 ];
 
-const MOBILE_NAV = [...NAV, { href: paths.contact, label: "Contact" }];
+const MOBILE_NAV = [...NAV, { href: paths.partners, label: "Partners" }, { href: paths.contact, label: "Contact" }];
 
+/**
+ * Full-width bar: the logo, one soft capsule of text links in the middle,
+ * and the contact pill with the theme switch on the right. Transparent at
+ * the top of the page, frosted with a hairline once it scrolls.
+ */
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -28,8 +36,8 @@ export default function Header() {
   const [sheet, setSheet] = useState(false);
   const headerRef = useRef(null);
 
-  // Close both menus when the route changes — adjusted during render, not in
-  // an effect, so a navigation never paints one frame with the menu still open.
+  // Close both menus when the route changes, during render, so a navigation
+  // never paints a frame with the menu still open.
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
@@ -38,7 +46,7 @@ export default function Header() {
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -67,10 +75,6 @@ export default function Header() {
     };
   }, [sheet]);
 
-  // Every page opens on the sky, so until the page scrolls the header is
-  // transparent and sits in the same column frame (--frame-cols) as the hero.
-  const solid = scrolled || panel;
-
   return (
     <>
       <header
@@ -81,125 +85,115 @@ export default function Header() {
         }}
         className={cx(
           "sticky top-0 z-50 transition-[background-color,box-shadow] duration-500",
-          solid ? "bg-paper/85 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : "bg-transparent",
+          scrolled || panel ? "bg-paper/85 shadow-[0_1px_0_var(--line)] backdrop-blur-xl" : "bg-paper",
         )}
       >
-        <div className="gutter">
-          <div
-            className="flex h-[76px] items-center justify-between gap-6 xl:relative xl:-mx-6 xl:grid xl:grid-cols-[var(--frame-cols)] xl:gap-0 xl:*:px-6"
-          >
-            <Link href={paths.home} aria-label={`${company.short} home`} className="shrink-0">
-              <Logo />
-            </Link>
+        <div className="gutter flex h-[76px] items-center justify-between gap-6">
+          <Link href={paths.home} aria-label={`${company.short} home`} className="shrink-0">
+            <Logo />
+          </Link>
 
-            {/* Centred on the page itself, over the merged middle cell of the frame. */}
-            <nav
-              aria-label="Primary"
-              className="hidden items-center gap-8 lg:flex xl:absolute xl:left-1/2 xl:top-1/2 xl:-translate-x-1/2 xl:-translate-y-1/2"
-            >
-              {NAV.map((item) => {
-                const active = isWithin(pathname, item.href);
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 rounded-full bg-mist p-1 lg:flex">
+            {NAV.map((item) => {
+              const active = isWithin(pathname, item.href);
+              const common = cx(
+                "inline-flex h-9 items-center gap-1 rounded-full px-4 text-[14.5px] transition-colors duration-300",
+                active ? "bg-paper text-ink shadow-[0_1px_3px_rgba(13,13,13,.08)]" : "text-ink-soft hover:text-ink",
+              );
+              if (item.panel) {
                 return (
-                  <Link
+                  <button
                     key={item.href}
-                    href={item.href}
-                    onMouseEnter={() => setPanel(Boolean(item.panel))}
-                    onFocus={() => setPanel(Boolean(item.panel))}
-                    aria-expanded={item.panel ? panel : undefined}
-                    aria-current={active ? "page" : undefined}
-                    className={cx(
-                      "relative flex items-center gap-1 py-1 text-[13.5px] transition-colors",
-                      active ? "text-ink" : "text-ink-soft hover:text-ink",
-                    )}
+                    type="button"
+                    onMouseEnter={() => setPanel(true)}
+                    onFocus={() => setPanel(true)}
+                    onClick={() => setPanel((p) => !p)}
+                    aria-expanded={panel}
+                    className={cx(common, panel && !active && "text-ink")}
                   >
                     {item.label}
-                    {item.panel && (
-                      <ChevronDown
-                        size={13}
-                        strokeWidth={1.8}
-                        className={cx("transition-transform duration-300", panel && "rotate-180")}
-                      />
-                    )}
-                    <span
-                      className={cx(
-                        "absolute inset-x-0 -bottom-0.5 h-px origin-left bg-ink transition-transform duration-300",
-                        active ? "scale-x-100" : "scale-x-0",
-                      )}
-                    />
-                  </Link>
+                    <ChevronDown size={13} strokeWidth={1.8} className={cx("transition-transform duration-300", panel && "rotate-180")} />
+                  </button>
                 );
-              })}
-            </nav>
+              }
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onMouseEnter={() => setPanel(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={common}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-            <div className="flex shrink-0 items-center justify-end gap-2.5 xl:col-start-4">
-              {/* Wrapped rather than overridden: a `hidden` class on the control
-                  itself would fight its own display utility. */}
-              <span className="hidden sm:block">
-                <ThemeToggle />
-              </span>
-              {/* The header's call goes to the booking banner on the contact page. */}
-              <span className="hidden sm:block">
-                <Button href={`${paths.contact}#book`} variant="ink">
-                  Book a call
-                </Button>
-              </span>
-              <button
-                type="button"
-                onClick={() => setSheet(true)}
-                aria-label="Open menu"
-                aria-expanded={sheet}
-                className="grid size-10 place-items-center rounded-md border border-line text-ink lg:hidden"
-              >
-                <Menu size={17} strokeWidth={1.8} />
-              </button>
-            </div>
+          <div className="flex shrink-0 items-center gap-2" onMouseEnter={() => setPanel(false)}>
+            <Link
+              href={paths.contact}
+              className="group hidden h-11 items-center gap-1.5 rounded-full bg-mist pl-5 pr-4 text-[14.5px] text-ink transition-colors hover:bg-ink hover:text-paper sm:inline-flex"
+            >
+              Contact us
+              <ChevronRight size={15} strokeWidth={1.8} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+            </Link>
+            <span className="hidden sm:block">
+              <ThemeToggle />
+            </span>
+            <button
+              type="button"
+              onClick={() => setSheet(true)}
+              aria-label="Open menu"
+              aria-expanded={sheet}
+              className="grid size-11 place-items-center rounded-full bg-mist text-ink transition-colors hover:bg-stone lg:hidden"
+            >
+              <Menu size={17} strokeWidth={1.8} />
+            </button>
           </div>
         </div>
 
-        {/* Services panel */}
+        {/* Services panel: four photo tiles beside a lime introduction. */}
         <div
           className={cx(
-            "gutter absolute inset-x-0 top-full hidden pb-3 transition-all duration-300 lg:block",
-            panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
+            "gutter absolute inset-x-0 top-full hidden pb-4 transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] lg:block",
+            panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0",
           )}
         >
-          <div className="grid grid-cols-[0.9fr_2fr] gap-8 rounded-md border border-line bg-paper p-8 shadow-[0_30px_80px_-40px_rgba(13,13,13,.45)]">
-            <div className="flex flex-col justify-between">
+          <div className="grid grid-cols-[1fr_3fr] gap-3 rounded-[24px] bg-paper p-3 shadow-[0_40px_90px_-40px_rgba(13,13,13,.5)] ring-1 ring-line">
+            <div className="flex flex-col justify-between rounded-[18px] bg-lime p-6 text-lime-ink">
               <div>
-                <Label>Services</Label>
-                <p className="mt-5 font-display text-[30px] leading-[1.02] tracking-[-0.02em]">
-                  Four disciplines,
-                  <span className="block font-serif text-[1.08em] italic text-eu">one team.</span>
-                </p>
-                <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-muted">
-                  Strategy, build, AI and cloud under one roof, so decisions in one layer never quietly break another.
-                </p>
+                <p className="text-[13.5px] text-lime-ink/65">What we do</p>
+                <p className="mt-4 font-display text-[30px] leading-[1.02] tracking-[-0.03em]">Four disciplines, one team.</p>
               </div>
-              <Link href={paths.services} className="group mt-8 inline-flex items-center gap-2 text-[14px] text-ink">
-                <span className="border-b border-ink/25 pb-0.5 group-hover:border-ink">All services</span>
-                <ArrowUpRight size={15} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
+              <Link href={paths.services} className="group mt-8 inline-flex items-center gap-3 text-[15px]">
+                All services
+                <ArrowChip className="bg-lime-ink text-lime" size="size-8" />
               </Link>
             </div>
-            <ul className="grid grid-cols-2 gap-3">
+            <ul className="grid grid-cols-4 gap-3">
               {services.map((s) => (
                 <li key={s.slug}>
                   <Link
                     href={paths.service(s.slug)}
-                    className="group flex h-full flex-col justify-between gap-6 rounded-md bg-mist p-5 transition-colors duration-300 hover:bg-eu"
+                    className="group relative flex h-[230px] flex-col justify-between overflow-hidden rounded-[18px] p-4 text-white"
                   >
-                    <span className="flex items-center justify-between">
-                      <span className="text-[11px] uppercase tracking-[0.14em] text-muted group-hover:text-eu-ink/65">
-                        {s.code}
-                      </span>
-                      <span className="grid size-8 place-items-center rounded-md bg-paper text-ink transition-transform duration-300 group-hover:rotate-45">
+                    <Image
+                      src={servicePhotos[s.slug].src}
+                      alt=""
+                      fill
+                      sizes="280px"
+                      className="-z-10 object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
+                    />
+                    <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <span className="flex justify-end">
+                      <span className="grid size-8 place-items-center rounded-full bg-white text-[#0d0d0d] transition-all duration-500 group-hover:rotate-45 group-hover:bg-lime">
                         <ArrowUpRight size={14} strokeWidth={1.8} />
                       </span>
                     </span>
                     <span>
-                      <span className="block font-display text-[21px] leading-tight tracking-[-0.02em] text-ink group-hover:text-eu-ink">
-                        {s.name}
-                      </span>
-                      <span className="mt-1 block text-[13px] text-muted group-hover:text-eu-ink/70">{s.short}</span>
+                      <span className="block font-display text-[21px] leading-tight tracking-[-0.02em]">{s.name}</span>
+                      <span className="mt-1 block text-[13.5px] opacity-80">{s.short}</span>
                     </span>
                   </Link>
                 </li>
@@ -226,43 +220,37 @@ export default function Header() {
             type="button"
             onClick={() => setSheet(false)}
             aria-label="Close menu"
-            className="grid size-10 place-items-center rounded-md border border-line text-ink"
+            className="grid size-11 place-items-center rounded-full bg-mist text-ink"
           >
             <X size={17} strokeWidth={1.8} />
           </button>
         </div>
 
         <div data-lenis-prevent className="gutter flex flex-1 flex-col overflow-y-auto pb-8">
-          <nav aria-label="Mobile" className="mt-4 border-t border-line">
+          <nav aria-label="Mobile" className="mt-2 border-t border-line">
             {MOBILE_NAV.map((item, i) => (
-              <div key={item.href} className="border-b border-line">
-                <Link
-                  href={item.href}
-                  className={cx(
-                    "flex items-center gap-5 py-4 transition-all duration-500",
-                    sheet ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0",
-                  )}
-                  style={{ transitionDelay: sheet ? `${60 + i * 40}ms` : "0ms" }}
-                >
-                  <span className="w-6 text-[11px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+              <div
+                key={item.href}
+                className={cx("border-b border-line transition-all duration-500", sheet ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}
+                style={{ transitionDelay: sheet ? `${60 + i * 40}ms` : "0ms" }}
+              >
+                <Link href={item.href} className="flex items-center justify-between py-4">
                   <span
                     className={cx(
-                      "flex-1 font-display text-[30px] leading-none tracking-[-0.02em]",
+                      "flex items-center gap-3 font-display text-[28px] leading-none tracking-[-0.02em]",
                       isWithin(pathname, item.href) ? "text-ink" : "text-ink-soft",
                     )}
                   >
+                    {isWithin(pathname, item.href) && <span className="size-2 rounded-full bg-lime-deep" />}
                     {item.label}
                   </span>
                   <ArrowUpRight size={18} strokeWidth={1.6} className="text-muted" />
                 </Link>
                 {item.panel && (
-                  <ul className="-mt-1 grid grid-cols-2 gap-2 pb-4 pl-11">
+                  <ul className="-mt-1 grid grid-cols-2 gap-2 pb-4">
                     {services.map((s) => (
                       <li key={s.slug}>
-                        <Link
-                          href={paths.service(s.slug)}
-                          className="block rounded-md bg-mist px-3 py-2.5 text-[13px] text-ink-soft"
-                        >
+                        <Link href={paths.service(s.slug)} className="block rounded-full bg-mist px-4 py-2.5 text-[14px] text-ink-soft">
                           {s.name}
                         </Link>
                       </li>
@@ -274,11 +262,11 @@ export default function Header() {
           </nav>
 
           <div className="mt-auto space-y-4 pt-10">
-            <Button href={`${paths.contact}#book`} variant="eu" className="w-full justify-between">
+            <Button href={`${paths.contact}#book`} variant="ink" className="w-full justify-between">
               Book a call
             </Button>
             <div className="flex items-center justify-between gap-4">
-              <a href={`mailto:${company.email}`} className="text-[14px] text-ink-soft">
+              <a href={`mailto:${company.email}`} className="text-[15px] text-ink-soft">
                 {company.email}
               </a>
               <ThemeToggle />

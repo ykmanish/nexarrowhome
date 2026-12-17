@@ -320,3 +320,10 @@ export const faqs = [
   ["Do you provide support after launch?", "Yes. We offer maintenance, enhancements, bug fixes, monitoring and iterative development after launch."],
   ["How do you communicate during a project?", "Regular updates, milestone reviews and direct collaboration, so you always know progress, priorities and next steps."],
 ];
+
+/** After someone gets in touch: what happens next, in three steps. */
+export const nextSteps = [
+  ["Share the problem", "A call or a brief: what you are building or fixing, who it affects, and why now."],
+  ["Get a direction", `We reply ${company.reply} with questions, a practical direction and a rough price.`],
+  ["Start small", "A paid audit or pilot, or a fixed-scope plan with milestones, a contract and a deposit."],
+];

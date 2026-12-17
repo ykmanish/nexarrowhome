@@ -7,11 +7,14 @@
  * wired here, so pages stay server-rendered and there is one place to tune
  * easing, thresholds and reduced-motion behaviour.
  *
- *   data-anim="rise|fade|scale|mask"   reveal once on enter
+ *   data-anim="rise|fade|scale|mask|clip|card|words"   reveal once on enter
+ *   data-hl                            lime marker sweeps in under a phrase
+ *   data-scrub="zoom"                  image eases from 1.25x to 1x across the view
  *   data-anim-delay="0.2"              extra delay in seconds
  *   data-stagger                       reveal direct children in sequence
  *   data-parallax="-0.2"               scroll parallax, fraction of travel
- *   data-scrub="grow|line|text"        continuous scroll-linked effect
+ *   data-scrub="grow|line|text|words"  continuous scroll-linked effect
+ *   data-drift="-24"                   slide sideways while in view, % of own width
  *   data-count="12" data-count-suffix  animated number
  *   data-hscroll                       pinned horizontal track (desktop only)
  *
@@ -81,6 +84,8 @@ const FROM = {
   fade: { autoAlpha: 0 },
   scale: { scale: 0.95, autoAlpha: 0, transformOrigin: "50% 70%" },
   mask: { yPercent: 108, autoAlpha: 1 },
+  clip: { clipPath: "inset(12% 8% 12% 8% round 28px)", autoAlpha: 1 },
+  card: { y: 90, rotate: 2.5, scale: 0.94, autoAlpha: 0, transformOrigin: "0% 100%" },
 };
 
 const TO = {
@@ -88,12 +93,34 @@ const TO = {
   fade: { autoAlpha: 1 },
   scale: { scale: 1, autoAlpha: 1 },
   mask: { yPercent: 0, autoAlpha: 1 },
+  clip: { clipPath: "inset(0% 0% 0% 0% round 28px)", autoAlpha: 1 },
+  card: { y: 0, rotate: 0, scale: 1, autoAlpha: 1 },
 };
 
 function buildReveals() {
   const vh = window.innerHeight;
 
   gsap.utils.toArray("[data-anim]").forEach((el) => {
+    // Word-by-word: the parent shows at once, each word rises out of its mask.
+    if (el.dataset.anim === "words") {
+      gsap.set(el, { autoAlpha: 1 });
+      const onScreenW = el.getBoundingClientRect().top < vh * 0.94;
+      gsap.fromTo(
+        el.querySelectorAll("[data-word]"),
+        { yPercent: 115, rotate: 6, transformOrigin: "0% 100%" },
+        {
+          yPercent: 0,
+          rotate: 0,
+          duration: 1.1,
+          ease: "expo.out",
+          stagger: 0.045,
+          delay: parseFloat(el.dataset.animDelay || "0"),
+          ...(onScreenW ? {} : { scrollTrigger: { trigger: el, start: "top 88%", once: true } }),
+        },
+      );
+      return;
+    }
+
     const kind = FROM[el.dataset.anim] ? el.dataset.anim : "rise";
     const delay = parseFloat(el.dataset.animDelay || "0");
     const stagger = el.hasAttribute("data-stagger");
@@ -108,10 +135,10 @@ function buildReveals() {
 
     gsap.fromTo(targets, FROM[kind], {
       ...TO[kind],
-      duration: kind === "mask" ? 1 : 0.9,
+      duration: kind === "mask" || kind === "clip" || kind === "card" ? 1.15 : 0.9,
       delay,
-      ease: EASE,
-      stagger: stagger ? 0.08 : 0,
+      ease: kind === "card" ? "expo.out" : EASE,
+      stagger: stagger ? (kind === "card" ? 0.1 : 0.08) : 0,
       ...(onScreen ? {} : { scrollTrigger: { trigger: el, start: "top 90%", once: true } }),
     });
   });
@@ -119,7 +146,37 @@ function buildReveals() {
 
 /* ───────────────────────── scroll-linked ───────────────────────── */
 
+function buildHighlights() {
+  const vh = window.innerHeight;
+  gsap.utils.toArray("[data-hl]").forEach((el) => {
+    const onScreen = el.getBoundingClientRect().top < vh * 0.94;
+    gsap.fromTo(
+      el,
+      { backgroundSize: "0% 0.42em" },
+      {
+        backgroundSize: "100% 0.42em",
+        duration: 1.2,
+        ease: "power3.inOut",
+        delay: onScreen ? 0.55 : 0.25,
+        ...(onScreen ? {} : { scrollTrigger: { trigger: el, start: "top 86%", once: true } }),
+      },
+    );
+  });
+}
+
 function buildScrubbed() {
+  gsap.utils.toArray('[data-scrub="zoom"]').forEach((el) => {
+    gsap.fromTo(
+      el,
+      { scale: 1.25 },
+      {
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: el.parentElement || el, start: "top bottom", end: "bottom top", scrub: 0.8 },
+      },
+    );
+  });
+
   gsap.utils.toArray("[data-parallax]").forEach((el) => {
     gsap.to(el, {
       yPercent: parseFloat(el.dataset.parallax || "0.15") * 100,
@@ -146,6 +203,28 @@ function buildScrubbed() {
       el,
       { scaleX: 0, transformOrigin: "0% 50%" },
       { scaleX: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 92%", end: "top 55%", scrub: 0.5 } },
+    );
+  });
+
+  // A statement whose words light up one by one as it scrolls through.
+  gsap.utils.toArray('[data-scrub="words"]').forEach((el) => {
+    gsap.fromTo(
+      el.querySelectorAll("[data-word]"),
+      { opacity: 0.18 },
+      { opacity: 1, ease: "none", stagger: 0.12, scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 48%", scrub: 0.5 } },
+    );
+  });
+
+  // A row that drifts sideways while it crosses the viewport, without pinning.
+  gsap.utils.toArray("[data-drift]").forEach((el) => {
+    gsap.fromTo(
+      el,
+      { xPercent: 0 },
+      {
+        xPercent: parseFloat(el.dataset.drift || "-20"),
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.6 },
+      },
     );
   });
 
@@ -253,6 +332,7 @@ export function usePageMotion(key) {
     const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
       buildReveals();
+      buildHighlights();
       buildScrubbed();
       buildCounters();
       buildHorizontal(mm);

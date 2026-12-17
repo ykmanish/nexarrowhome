@@ -1,21 +1,12 @@
 import localFont from "next/font/local";
-import { Instrument_Serif } from "next/font/google";
 import { company } from "@/content/company";
 import { ogAlternateLocales, ogLocale, pageSeo, siteKeywords, verification } from "@/content/seo";
 import "./globals.css";
 
-/** Body copy — Manrope Regular, shipped as satre.ttf. */
-const satre = localFont({
-  src: "./font/satre.ttf",
-  variable: "--font-satre",
-  weight: "400",
-  display: "swap",
-});
-
 /**
- * Headings — Aeonik Pro Regular, shipped as regular.otf. No generated metric
- * fallback: glyphs this cut lacks should come from Manrope (see the display
- * stack in globals.css), not from a resized Arial.
+ * The one typeface: Aeonik Pro Regular, shipped as regular.otf. It sets both
+ * headings and running text. Manrope (satre.ttf) is loaded only as the
+ * fallback for the few glyphs this cut lacks (? ' & : and the dashes).
  */
 const regular = localFont({
   src: "./font/regular.otf",
@@ -25,15 +16,10 @@ const regular = localFont({
   adjustFontFallback: false,
 });
 
-/**
- * Editorial accents — Instrument Serif, regular and its true italic. Used
- * sparingly: a word in the hero headline and the hero's story cards.
- */
-const serif = Instrument_Serif({
-  subsets: ["latin", "latin-ext"],
+const satre = localFont({
+  src: "./font/satre.ttf",
+  variable: "--font-satre",
   weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -92,8 +78,8 @@ export const metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#131313" },
+    { media: "(prefers-color-scheme: light)", color: "#e8e8e3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" },
   ],
 };
 
@@ -106,7 +92,7 @@ const BOOT = `(function(){try{var d=document.documentElement;if(location.pathnam
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${satre.variable} ${regular.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${regular.variable} ${satre.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>

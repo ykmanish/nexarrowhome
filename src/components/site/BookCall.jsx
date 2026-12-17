@@ -2,7 +2,7 @@ import { bookingHref, company } from "@/content/company";
 import { Button, cx } from "./ui";
 
 const MARK_SIZES = {
-  sm: ["size-5 rounded-[5px]", "size-[14px]"],
+  sm: ["size-5 rounded-full", "size-[14px]"],
   md: ["size-12 rounded-xl", "size-8"],
   lg: ["size-20 rounded-2xl", "size-[52px]"],
   xl: ["size-80 rounded-[48px]", "size-52"],

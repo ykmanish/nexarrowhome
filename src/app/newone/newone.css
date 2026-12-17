@@ -1,0 +1,204 @@
+/* ─────────────────────────── /newone ───────────────────────────
+   A standalone design of the home page: a deep forest hero with mint-to-lime
+   headlines, lime actions, a phone at the centre of a fan of cards, and
+   white feature bands below. Everything is scoped to `.n1`, so the rest of
+   the site is untouched, and the colours are fixed (no dark theme) because
+   the design already pairs dark bands with light ones.
+
+   Type is Aeonik (regular.otf) throughout; the trial cut only has letters,
+   digits and . , -, so every other character falls through to Manrope. */
+
+.n1 {
+  --n1-forest: #0b241b;
+  --n1-forest-2: #10302a;
+  --n1-pine: #17463a;
+  --n1-deep: #07170f;
+  --n1-mint: #9df0b5;
+  --n1-lime: #cff27f;
+  --n1-lime-2: #bde65f;
+  --n1-ink: #0e1a14;
+  --n1-soft: #46544c;
+  --n1-muted: #7b877f;
+  --n1-line: #e3e8e1;
+  --n1-paper: #ffffff;
+  --n1-sage: #f2f5ec;
+  --n1-sky: #cfe5f6;
+  --n1-sand: #f3e2bd;
+
+  background: var(--n1-paper);
+  color: var(--n1-ink);
+  color-scheme: light;
+  font-family: var(--font-regular), var(--font-satre), ui-sans-serif, system-ui, sans-serif;
+}
+
+.n1 ::selection {
+  background: var(--n1-lime);
+  color: var(--n1-ink);
+}
+
+.n1 :focus-visible {
+  outline: 2px solid var(--n1-lime-2);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* Content column: 1200px wide, with the side padding growing on wide screens. */
+.n1-wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (width >= 48rem) {
+  .n1-wrap {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Mint-to-lime headline, as in the reference's hero. */
+.n1-gradient-text {
+  background: linear-gradient(92deg, #9df0b5 0%, #b9f39a 45%, #cff27f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The green light behind the hero phone. */
+.n1-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(84, 230, 140, 0.62), rgba(60, 200, 120, 0.22) 55%, transparent 100%);
+  filter: blur(26px);
+}
+
+/* Faint grid on the hero, fading out towards the edges. */
+.n1-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+
+/* ─────────── phone ───────────
+   Every size inside the phone is in em, and the phone's font size follows
+   --ps, so one mock-up scales cleanly from the hero to the feature panels. */
+
+.n1-phone {
+  --ps: 1;
+  position: relative;
+  width: calc(300px * var(--ps));
+  height: calc(612px * var(--ps));
+  font-size: calc(10px * var(--ps));
+  border-radius: 4.6em;
+  padding: 0.9em;
+  background: linear-gradient(160deg, #2a2f2c, #0d100e 40%, #1b1f1c);
+  box-shadow:
+    inset 0 0 0 0.15em #3b413d,
+    inset 0 0 0 0.5em #0c0e0d,
+    0 3em 6em -1em rgba(0, 0, 0, 0.55);
+}
+.n1-phone__screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 3.8em;
+  background: #ffffff;
+  color: var(--n1-ink);
+}
+.n1-phone__island {
+  position: absolute;
+  z-index: 5;
+  top: 1.05em;
+  left: 50%;
+  width: 8.4em;
+  height: 2.5em;
+  translate: -50% 0;
+  border-radius: 2em;
+  background: #000;
+}
+
+/* Sparkline strokes in the phone cards. */
+.n1-spark {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Horizontal rails scroll without a visible bar. */
+.n1-rail {
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.n1-rail::-webkit-scrollbar {
+  display: none;
+}
+.n1-rail > * {
+  scroll-snap-align: start;
+}
+
+/* Tab underline slides between tabs. */
+.n1-tab-ink {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Feature panel swap: the new panel rises in. */
+@keyframes n1-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.n1-swap > * {
+  animation: n1-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.n1-swap > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.n1-swap > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+/* The hero cards bob gently, each on its own beat. */
+@keyframes n1-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+.n1-bob {
+  animation: n1-bob 7s ease-in-out infinite;
+}
+
+/* Disclosure for the FAQ: a one-row grid that goes 0fr → 1fr. */
+.n1-faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.n1-faq-body > div {
+  min-height: 0;
+  overflow: hidden;
+}
+[data-open="true"] > .n1-faq-body {
+  grid-template-rows: 1fr;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n1-bob,
+  .n1-swap > * {
+    animation: none;
+  }
+}

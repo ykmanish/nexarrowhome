@@ -13,7 +13,7 @@ function VerifyLink({ className = "" }) {
       href={company.registerUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group flex w-fit items-center gap-1.5 text-[13px] ${className}`}
+      className={`group flex w-fit items-center gap-1.5 text-[14.5px] ${className}`}
     >
       Verify {company.name} in the e-Business Register
       <ArrowUpRight size={14} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
@@ -40,20 +40,20 @@ export default function ContactSection({ id = "book", head = true, booking = tru
         />
       )}
 
-      <div className={`${head ? "mt-14 " : ""}grid gap-px border border-line bg-line lg:grid-cols-[0.8fr_1.2fr]`}>
+      <div className={`${head ? "mt-14 " : ""}grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong lg:grid-cols-[0.8fr_1.2fr]`}>
         {booking ? (
           <div data-anim="rise" className="flex flex-col bg-eu p-7 text-eu-ink md:p-10">
             <CalendlyMark size="md" />
             <h3 className="mt-10 font-display text-[clamp(1.8rem,2.8vw,2.4rem)] leading-[1.02] tracking-[-0.02em]">
               Book an intro call
             </h3>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-eu-ink/75">
+            <p className="mt-4 max-w-sm text-[16.5px] leading-relaxed text-eu-ink/75">
               A short call to understand the problem, and to tell you honestly whether we are a fit and roughly what it
               would cost.
             </p>
             <ul className="mt-7 border-t border-eu-ink/15">
               {CALL_POINTS.map((p) => (
-                <li key={p} className="flex items-center gap-3 border-b border-eu-ink/15 py-3 text-[14px]">
+                <li key={p} className="flex items-center gap-3 border-b border-eu-ink/15 py-3 text-[15.5px]">
                   <Check size={15} strokeWidth={2.2} className="shrink-0" /> {p}
                 </li>
               ))}
@@ -79,12 +79,12 @@ export default function ContactSection({ id = "book", head = true, booking = tru
             <h3 className="mt-6 font-display text-[clamp(1.8rem,2.8vw,2.4rem)] leading-[1.02] tracking-[-0.02em]">
               Send a brief, <span className="font-serif text-[1.08em] italic text-eu">or just email.</span>
             </h3>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-muted">
+            <p className="mt-4 max-w-sm text-[16.5px] leading-relaxed text-muted">
               Tell us what you are building or fixing. Every enquiry gets a reply {company.reply}.
             </p>
             <ul className="mt-8 border-t border-line">
               <li className="border-b border-line py-3.5">
-                <a href={`mailto:${company.email}`} className="flex items-center gap-3 text-[15px] text-ink hover:text-eu">
+                <a href={`mailto:${company.email}`} className="flex items-center gap-3 text-[16.5px] text-ink hover:text-eu">
                   <Mail size={16} strokeWidth={1.7} className="shrink-0 text-eu" /> {company.email}
                 </a>
               </li>
@@ -92,7 +92,7 @@ export default function ContactSection({ id = "book", head = true, booking = tru
                 <li className="border-b border-line py-3.5">
                   <a
                     href={`tel:${company.phone.replace(/\s/g, "")}`}
-                    className="flex items-center gap-3 text-[15px] text-ink hover:text-eu"
+                    className="flex items-center gap-3 text-[16.5px] text-ink hover:text-eu"
                   >
                     <Phone size={16} strokeWidth={1.7} className="shrink-0 text-eu" /> {company.phone}
                   </a>

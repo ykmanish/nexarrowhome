@@ -6,7 +6,7 @@ import { ArrowUpRight, Check, Mail } from "lucide-react";
 import { cx } from "./ui";
 
 const field =
-  "w-full rounded-md border border-line bg-paper px-4 py-3.5 text-[15px] text-ink placeholder:text-muted transition-colors focus:border-eu focus:outline-none";
+  "w-full rounded-[18px] border border-line bg-paper px-4 py-3.5 text-[16.5px] text-ink placeholder:text-muted transition-colors focus:border-eu focus:outline-none";
 
 /** A pre-filled email with the same brief, for when the site cannot send it. */
 function draftLink(email, brief) {
@@ -63,20 +63,20 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
   if (status === "sent") {
     return (
       <div role="status" className="border border-line bg-paper p-7 md:p-9">
-        <span className="grid size-11 place-items-center rounded-md bg-eu text-eu-ink">
+        <span className="grid size-11 place-items-center rounded-[18px] bg-eu text-eu-ink">
           <Check size={18} strokeWidth={2.2} />
         </span>
         <p className="mt-6 font-display text-[clamp(1.6rem,2.4vw,2rem)] leading-tight tracking-[-0.02em]">
           Thanks{brief?.name ? `, ${brief.name.split(" ")[0]}` : ""}. Your brief is with us.
         </p>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink-soft">
+        <p className="mt-3 max-w-md text-[16.5px] leading-relaxed text-ink-soft">
           We reply {reply}, usually with a few questions or a first direction. Check your inbox at{" "}
           <span className="text-ink">{brief?.email}</span>.
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-7 text-[14px] text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+          className="mt-7 text-[15.5px] text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
         >
           Send another brief
         </button>
@@ -98,16 +98,16 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-[13px] text-ink-soft">Your name</span>
+          <span className="mb-2 block text-[14.5px] text-ink-soft">Your name</span>
           <input name="name" required maxLength={120} autoComplete="name" className={field} placeholder="Jane Doe" />
         </label>
         <label className="block">
-          <span className="mb-2 block text-[13px] text-ink-soft">Company</span>
+          <span className="mb-2 block text-[14.5px] text-ink-soft">Company</span>
           <input name="company" maxLength={120} autoComplete="organization" className={field} placeholder="Optional" />
         </label>
       </div>
       <label className="block">
-        <span className="mb-2 block text-[13px] text-ink-soft">Where should we reply?</span>
+        <span className="mb-2 block text-[14.5px] text-ink-soft">Where should we reply?</span>
         <input
           name="email"
           type="email"
@@ -120,7 +120,7 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
       </label>
 
       <fieldset>
-        <legend className="mb-2.5 text-[13px] text-ink-soft">What do you need help with?</legend>
+        <legend className="mb-2.5 text-[14.5px] text-ink-soft">What do you need help with?</legend>
         <div className="flex flex-wrap gap-2">
           {[...topics, "Not sure yet"].map((t) => (
             <label key={t} className="cursor-pointer">
@@ -134,7 +134,7 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
               />
               <span
                 className={cx(
-                  "inline-flex rounded-md border px-4 py-2 text-[13.5px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
+                  "inline-flex rounded-[18px] border px-4 py-2 text-[15px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
                   topic === t ? "border-eu bg-eu text-eu-ink" : "border-line bg-paper text-ink-soft hover:border-ink",
                 )}
               >
@@ -146,7 +146,7 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
       </fieldset>
 
       <label className="block">
-        <span className="mb-2 block text-[13px] text-ink-soft">What are you trying to build or fix?</span>
+        <span className="mb-2 block text-[14.5px] text-ink-soft">What are you trying to build or fix?</span>
         <textarea
           name="message"
           required
@@ -159,21 +159,21 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
       </label>
 
       {status === "invalid" && (
-        <p role="alert" className="text-[13.5px] text-[#b42318] dark:text-[#ff8a80]">
+        <p role="alert" className="text-[15px] text-[#b42318] dark:text-[#ff8a80]">
           Please add your name, a valid email and a few words about the project.
         </p>
       )}
       {status === "limited" && (
-        <p role="alert" className="text-[13.5px] text-[#b42318] dark:text-[#ff8a80]">
+        <p role="alert" className="text-[15px] text-[#b42318] dark:text-[#ff8a80]">
           That is a few briefs in a short time. Please wait a few minutes, or email us at {email}.
         </p>
       )}
       {status === "fallback" && brief && (
-        <div role="alert" className="border-l-2 border-eu bg-paper p-4 text-[14px] leading-relaxed text-ink-soft">
+        <div role="alert" className="border-l-2 border-eu bg-paper p-4 text-[15.5px] leading-relaxed text-ink-soft">
           We could not send this from the site just now. Your brief is not lost: open it as a ready-written email instead.
           <a
             href={draftLink(email, brief)}
-            className="mt-3 flex w-fit items-center gap-2 rounded-md bg-ink px-4 py-2.5 text-[13.5px] text-paper"
+            className="mt-3 flex w-fit items-center gap-2 rounded-[18px] bg-ink px-4 py-2.5 text-[15px] text-paper"
           >
             <Mail size={15} strokeWidth={1.8} /> Open as email to {email}
           </a>
@@ -184,12 +184,12 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
         <button
           type="submit"
           disabled={sending}
-          className="group inline-flex w-fit items-center gap-3 rounded-md bg-eu px-6 py-3.5 text-[14px] text-eu-ink transition-colors duration-300 hover:bg-eu-deep disabled:cursor-wait disabled:opacity-70"
+          className="group inline-flex w-fit items-center gap-3 rounded-[18px] bg-eu px-6 py-3.5 text-[15.5px] text-eu-ink transition-colors duration-300 hover:bg-eu-deep disabled:cursor-wait disabled:opacity-70"
         >
           {sending ? "Sending…" : "Send brief"}
           <ArrowUpRight size={16} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
         </button>
-        <p className="max-w-xs text-[12.5px] leading-relaxed text-muted">
+        <p className="max-w-xs text-[13.5px] leading-relaxed text-muted">
           We reply {reply}. Your details are used only to answer you; see our{" "}
           <Link href="/privacy-policy" className="underline underline-offset-2 hover:text-ink">
             privacy policy

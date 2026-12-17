@@ -80,9 +80,9 @@ function strokeStyle(kind, state) {
 }
 
 const CHIP =
-  "flex items-center gap-2 whitespace-nowrap rounded-md border bg-paper/90 px-3 py-1.5 text-[12px] text-ink-soft shadow-[0_10px_24px_-14px_rgba(13,13,13,.35)] backdrop-blur-md transition-[border-color,opacity] duration-300 2xl:text-[12.5px]";
+  "flex items-center gap-2 whitespace-nowrap rounded-[18px] border bg-paper/90 px-3 py-1.5 text-[13px] text-ink-soft shadow-[0_10px_24px_-14px_rgba(13,13,13,.35)] backdrop-blur-md transition-[border-color,opacity] duration-300 2xl:text-[13.5px]";
 const CARD =
-  "flex items-center gap-2.5 whitespace-nowrap rounded-md border bg-paper py-1.5 pl-1.5 pr-3.5 text-[12.5px] text-ink shadow-[0_14px_30px_-16px_rgba(0,40,110,.45)] transition-[border-color,opacity] duration-300 2xl:text-[13px]";
+  "flex items-center gap-2.5 whitespace-nowrap rounded-[18px] border bg-paper py-1.5 pl-1.5 pr-3.5 text-[13.5px] text-ink shadow-[0_14px_30px_-16px_rgba(0,40,110,.45)] transition-[border-color,opacity] duration-300 2xl:text-[14.5px]";
 
 function Before({ item }) {
   const Icon = item.icon;

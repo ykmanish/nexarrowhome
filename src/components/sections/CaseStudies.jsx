@@ -31,7 +31,7 @@ export default function CaseStudies() {
         }
       />
 
-      <div className="mt-14 grid gap-px border border-line bg-line lg:grid-cols-3">
+      <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong lg:grid-cols-3">
         {caseStudies.slice(0, 3).map((cs) => (
           <Link
             key={cs.slug}
@@ -46,15 +46,15 @@ export default function CaseStudies() {
               </div>
             </Sky>
             <div className="flex flex-1 flex-col p-6 md:p-7">
-              <p className="text-[11.5px] uppercase tracking-[0.16em] text-muted">{cs.sector}</p>
+              <p className="text-[12.5px] uppercase tracking-[0.16em] text-muted">{cs.sector}</p>
               <h3 className="mt-3 font-display text-[24px] leading-tight tracking-[-0.015em]">{cs.title}</h3>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-muted">{cs.summary}</p>
+              <p className="mt-2.5 text-[15.5px] leading-relaxed text-muted">{cs.summary}</p>
               <div className="mt-auto flex items-end justify-between gap-4 border-t border-line pt-6">
                 <div>
                   <p className="font-display text-[clamp(1.7rem,2.4vw,2.2rem)] leading-none tracking-[-0.02em] text-eu">
                     {cs.metric.value}
                   </p>
-                  <p className="mt-2 max-w-[26ch] text-[12.5px] leading-snug text-muted">{cs.metric.label}</p>
+                  <p className="mt-2 max-w-[26ch] text-[13.5px] leading-snug text-muted">{cs.metric.label}</p>
                 </div>
                 <ArrowUpRight
                   size={18}

@@ -67,7 +67,7 @@ export default async function ArticlePage({ params }) {
                 <h2 className="mt-3 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.1] tracking-[-0.02em]">
                   {sec.h}
                 </h2>
-                <div className="prose-body mt-5 text-[17px] leading-[1.75] text-ink-soft">
+                <div className="prose-body mt-5 text-[18.5px] leading-[1.75] text-ink-soft">
                   {sec.p.map((para) => (
                     <p key={para}>{para}</p>
                   ))}
@@ -78,11 +78,11 @@ export default async function ArticlePage({ params }) {
 
           <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
             <nav aria-label="In this article" className="border border-t-2 border-line border-t-eu p-6">
-              <p className="text-[11.5px] uppercase tracking-[0.18em] text-muted">In this article</p>
+              <p className="text-[12.5px] uppercase tracking-[0.18em] text-muted">In this article</p>
               <ol className="mt-4 space-y-3">
                 {article.content.map((sec, i) => (
                   <li key={sec.h}>
-                    <a href={`#part-${i + 1}`} className="flex gap-3 text-[13.5px] leading-snug text-ink-soft transition-colors hover:text-ink">
+                    <a href={`#part-${i + 1}`} className="flex gap-3 text-[15px] leading-snug text-ink-soft transition-colors hover:text-ink">
                       <span className="text-muted">{String(i + 1).padStart(2, "0")}</span>
                       {sec.h}
                     </a>
@@ -92,7 +92,7 @@ export default async function ArticlePage({ params }) {
             </nav>
             <div className="bg-eu p-6 text-eu-ink">
               <p className="font-display text-[22px] leading-tight tracking-[-0.015em]">Sound familiar?</p>
-              <p className="mt-2.5 text-[13.5px] leading-relaxed text-eu-ink/75">
+              <p className="mt-2.5 text-[15px] leading-relaxed text-eu-ink/75">
                 The next useful step is usually discovery, workflow mapping or technical scoping.
               </p>
               <BookCall variant="lime" className="mt-6">
