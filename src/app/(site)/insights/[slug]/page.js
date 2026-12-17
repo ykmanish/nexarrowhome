@@ -95,7 +95,7 @@ export default async function ArticlePage({ params }) {
               <p className="mt-2.5 text-[15px] leading-relaxed text-eu-ink/75">
                 The next useful step is usually discovery, workflow mapping or technical scoping.
               </p>
-              <BookCall variant="lime" className="mt-6">
+              <BookCall variant="white" className="mt-6">
                 Book a call
               </BookCall>
             </div>

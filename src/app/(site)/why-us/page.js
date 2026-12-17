@@ -30,10 +30,10 @@ export default function ApproachPage() {
       {/* Why teams come to us */}
       <Section>
         <SectionHead label="Why teams come to us" lead="The problems" tail="worth solving." />
-        <ol className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong md:grid-cols-3">
+        <ol className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong md:grid-cols-3">
           {problems.map((p, i) => (
             <li key={p.title} data-anim="rise" className="flex flex-col bg-paper p-7 md:p-8">
-              <span className="grid size-11 place-items-center rounded-[18px] bg-eu text-[14.5px] text-eu-ink">
+              <span className="grid size-11 place-items-center rounded-lg bg-eu text-[14.5px] text-eu-ink">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-10 font-display text-[22px] leading-[1.2] tracking-[-0.015em]">{p.title}</h3>
@@ -52,7 +52,7 @@ export default function ApproachPage() {
               key={line}
               className="grid grid-cols-[2.5rem_1fr] items-baseline gap-4 border-b border-white/10 py-6 md:grid-cols-[5rem_1fr] md:py-8 xl:grid-cols-[var(--frame-cols)] xl:gap-0 xl:*:px-6"
             >
-              <span className="text-[14.5px] text-lime">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-[14.5px] text-gold">{String(i + 1).padStart(2, "0")}</span>
               <span
                 data-scrub="text"
                 className="font-display text-[clamp(1.5rem,3.4vw,2.9rem)] leading-[1.1] tracking-[-0.02em] text-white xl:col-span-3"

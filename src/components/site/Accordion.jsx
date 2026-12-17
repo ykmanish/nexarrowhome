@@ -56,19 +56,19 @@ export default function Accordion({ items, variant = "rows", defaultOpen = 0, cl
                 <span
                   className={cx(
                     "flex-1 font-display tracking-[-0.02em] text-ink",
-                    cards ? "text-[18.5px] leading-snug md:text-[19px]" : "text-[22px] leading-tight md:text-[30px]",
+                    cards ? "text-[18.5px] leading-snug md:text-[19px]" : "text-[21px] leading-tight md:text-[26px]",
                   )}
                 >
                   {item.title}
                 </span>
                 <span
                   className={cx(
-                    "grid size-9 shrink-0 place-items-center rounded-[18px] transition-all duration-300",
-                    isOpen ? "rotate-45 bg-eu text-eu-ink" : "border border-line-strong text-ink group-hover:border-ink",
+                    "grid size-9 shrink-0 place-items-center rounded-md transition-colors duration-300",
+                    isOpen ? "bg-accent text-accent-ink" : "border border-line-strong text-ink group-hover:border-accent group-hover:text-accent",
                   )}
                   aria-hidden="true"
                 >
-                  <Plus size={15} strokeWidth={1.8} />
+                  <Plus size={15} strokeWidth={2} className={cx("transition-transform duration-300", isOpen && "rotate-45")} />
                 </span>
               </button>
             </h3>

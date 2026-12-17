@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Bot, Check, CircleCheck, Cloud, Database, FileText, Globe, Send, Server, Sparkles, Workflow } from "lucide-react";
-import { cx } from "./ui";
+import { StarRing, cx } from "./ui";
 
 /**
  * Generated illustrations. There is no client photography to show, so every
@@ -17,7 +17,7 @@ export function Window({ title, children, className = "", tone = "paper" }) {
   return (
     <div
       className={cx(
-        "overflow-hidden rounded-xl border shadow-[0_24px_60px_-28px_rgba(13,13,13,.45)]",
+        "overflow-hidden rounded-xl border shadow-[0_24px_60px_-28px_rgba(7,29,82,.45)]",
         night ? "border-white/10 bg-[#1a1a1a] text-white" : "border-line bg-paper text-ink",
         className,
       )}
@@ -46,7 +46,7 @@ export function Glass({ children, className = "" }) {
   return (
     <div
       className={cx(
-        "rounded-xl border border-white/60 bg-white/75 p-3 text-[12px] text-[#0d0d0d] shadow-[0_14px_40px_-16px_rgba(13,13,13,.45)] backdrop-blur-md",
+        "rounded-xl border border-white/60 bg-white/75 p-3 text-[12px] text-[#0a1b3d] shadow-[0_14px_40px_-16px_rgba(7,29,82,.45)] backdrop-blur-md",
         "dark:border-white/10 dark:bg-[#141414]/75 dark:text-white",
         className,
       )}
@@ -56,14 +56,21 @@ export function Glass({ children, className = "" }) {
   );
 }
 
-/** The cloud photograph, used behind hero and feature mockups. */
-export function Sky({ children, className = "", priority = false, sizes = "(min-width: 1024px) 40vw, 100vw" }) {
+/**
+ * The EU-blue stage behind hero and feature mockups: a deep blue gradient,
+ * a faint grid and a cropped ring of stars. Callers may still pass the
+ * photo-era `priority` and `sizes` props; they are ignored.
+ */
+export function Sky({ children, className = "" }) {
   return (
-    <div className={cx("relative overflow-hidden", className)}>
-      <div data-scrub="grow" className="absolute inset-0">
-        <Image src="/hero-sky.jpg" alt="" fill priority={priority} sizes={sizes} className="object-cover" />
+    <div className={cx("relative overflow-hidden bg-[linear-gradient(155deg,#0b46c2_0%,#003399_45%,#071d52_100%)]", className)}>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_70%_20%,#000_10%,transparent_75%)]"
+      />
+      <div data-scrub="grow" aria-hidden="true" className="absolute -right-[30%] -top-[34%] w-[95%] text-white/[.13]">
+        <StarRing className="w-full" strokeWidth={1} />
       </div>
-      <div className="absolute inset-0 bg-gradient-to-b from-white/0 via-white/0 to-[#0d0d0d]/25 dark:from-black/30 dark:to-black/55" />
       {children}
     </div>
   );
@@ -91,7 +98,7 @@ export function DeployCard({ className = "" }) {
         {steps.map(([name, meta]) => (
           <li key={name} className="flex items-center justify-between rounded-lg bg-black/[.04] px-2 py-1.5 dark:bg-white/[.06]">
             <span className="flex items-center gap-1.5">
-              <span className="grid size-3.5 place-items-center rounded-full bg-[#0d0d0d] text-[var(--lime)] dark:bg-[var(--lime)] dark:text-[#0d0d0d]">
+              <span className="grid size-3.5 place-items-center rounded-full bg-[#0a1b3d] text-[var(--accent)] dark:bg-[var(--accent)] dark:text-[#0a1b3d]">
                 <Check size={9} strokeWidth={3} />
               </span>
               {name}
@@ -116,7 +123,7 @@ export function BarsCard({ className = "", title = "Weekly throughput" }) {
         {bars.map((h, i) => (
           <span
             key={i}
-            className={cx("flex-1 rounded-full", i === 5 ? "bg-[var(--lime)]" : "bg-[#0d0d0d]/15 dark:bg-white/20")}
+            className={cx("flex-1 rounded-full", i === 5 ? "bg-[var(--accent)]" : "bg-[#0a1b3d]/15 dark:bg-white/20")}
             style={{ height: `${h}%` }}
           />
         ))}
@@ -134,7 +141,7 @@ export function AssistantCard({ className = "" }) {
       <p className="mt-1.5 text-[12.5px] leading-snug">Three approvals are waiting on finance sign-off.</p>
       <div className="mt-2 flex items-center justify-between">
         <span className="rounded-full bg-black/[.05] px-2 py-0.5 text-[10px] dark:bg-white/10">ERP · AP queue</span>
-        <span className="rounded-full bg-[#0d0d0d] px-2.5 py-1 text-[10px] text-white dark:bg-white dark:text-[#0d0d0d]">Open queue</span>
+        <span className="rounded-full bg-[#0a1b3d] px-2.5 py-1 text-[10px] text-white dark:bg-white dark:text-[#0a1b3d]">Open queue</span>
       </div>
     </Glass>
   );
@@ -160,12 +167,12 @@ export function FlowVisual({ className = "" }) {
               <span
                 className={cx(
                   "relative z-10 grid size-6 shrink-0 place-items-center rounded-full border",
-                  s.state === "done" && "border-ink bg-ink text-lime dark:text-[#0d0d0d]",
-                  s.state === "active" && "border-lime-deep bg-lime text-lime-ink",
+                  s.state === "done" && "border-ink bg-ink text-accent dark:text-[#0a1b3d]",
+                  s.state === "active" && "border-accent-deep bg-accent text-accent-ink",
                   s.state === "todo" && "border-line-strong bg-paper text-muted",
                 )}
               >
-                {s.state === "done" ? <Check size={12} strokeWidth={2.6} /> : <span className={cx("size-1.5 rounded-full", s.state === "active" ? "pulse-dot bg-lime-ink" : "bg-line-strong")} />}
+                {s.state === "done" ? <Check size={12} strokeWidth={2.6} /> : <span className={cx("size-1.5 rounded-full", s.state === "active" ? "pulse-dot bg-accent-ink" : "bg-line-strong")} />}
               </span>
               <span className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-line px-3 py-2">
                 <span className="truncate text-[13px]">{s.name}</span>
@@ -190,9 +197,9 @@ export function DashboardVisual({ className = "" }) {
     <Window title="Workspace · Overview" className={className}>
       <div className="flex">
         <div className="hidden w-12 shrink-0 flex-col items-center gap-2.5 border-r border-line py-3 sm:flex">
-          <span className="size-5 rounded-[18px] bg-lime" />
+          <span className="size-5 rounded-lg bg-accent" />
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="size-4 rounded-[18px] bg-mist" />
+            <span key={i} className="size-4 rounded-lg bg-mist" />
           ))}
         </div>
         <div className="min-w-0 flex-1 p-3.5">
@@ -212,8 +219,8 @@ export function DashboardVisual({ className = "" }) {
             <svg viewBox="0 0 240 70" className="mt-1.5 h-[70px] w-full" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="dash-fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stopColor="var(--lime)" stopOpacity="0.9" />
-                  <stop offset="1" stopColor="var(--lime)" stopOpacity="0.05" />
+                  <stop offset="0" stopColor="var(--accent)" stopOpacity="0.9" />
+                  <stop offset="1" stopColor="var(--accent)" stopOpacity="0.05" />
                 </linearGradient>
               </defs>
               <path d="M0 58 C20 54 30 40 50 44 S80 30 100 34 S130 18 150 24 S190 10 210 14 S232 6 240 8 V70 H0Z" fill="url(#dash-fill)" />
@@ -224,7 +231,7 @@ export function DashboardVisual({ className = "" }) {
             {["Team plan · renewed", "Seat limit raised", "Invoice paid"].map((row, i) => (
               <div key={row} className="flex items-center justify-between rounded-lg bg-mist/70 px-2.5 py-1.5 text-[10.5px]">
                 <span className="flex items-center gap-2">
-                  <span className={cx("size-1.5 rounded-full", i === 0 ? "bg-lime-deep" : "bg-line-strong")} />
+                  <span className={cx("size-1.5 rounded-full", i === 0 ? "bg-accent-deep" : "bg-line-strong")} />
                   {row}
                 </span>
                 <span className="text-muted">{["2m", "1h", "3h"][i]}</span>
@@ -262,10 +269,10 @@ export function InfraVisual({ className = "" }) {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {nodes.map(({ icon: Icon, label }, i) => (
-            <div key={label} className={cx("flex items-center gap-2 rounded-xl px-2.5 py-2.5", i === 1 ? "bg-lime text-lime-ink" : "bg-mist")}>
+            <div key={label} className={cx("flex items-center gap-2 rounded-xl px-2.5 py-2.5", i === 1 ? "bg-accent text-accent-ink" : "bg-mist")}>
               <Icon size={14} strokeWidth={1.8} />
               <span className="text-[12px]">{label}</span>
-              <span className={cx("ml-auto size-1.5 rounded-full", i === 1 ? "bg-lime-ink" : "bg-ok")} />
+              <span className={cx("ml-auto size-1.5 rounded-full", i === 1 ? "bg-accent-ink" : "bg-ok")} />
             </div>
           ))}
         </div>
@@ -289,7 +296,7 @@ export function ChatVisual({ className = "" }) {
           Which supplier invoices are still waiting on approval?
         </div>
         <div className="flex gap-2">
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-lime text-lime-ink">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
             <Bot size={13} strokeWidth={1.8} />
           </span>
           <div className="max-w-[82%] rounded-2xl rounded-tl-md bg-mist px-3 py-2 text-[12.5px] leading-snug">
@@ -305,7 +312,7 @@ export function ChatVisual({ className = "" }) {
         </div>
         <div className="flex items-center gap-2 rounded-full border border-line py-1 pl-3 pr-1 text-[12px] text-muted">
           <span className="flex-1 truncate">Ask about orders, invoices, approvals…</span>
-          <span className="grid size-6 place-items-center rounded-full bg-lime text-lime-ink">
+          <span className="grid size-6 place-items-center rounded-full bg-accent text-accent-ink">
             <Send size={11} strokeWidth={2} />
           </span>
         </div>
@@ -317,7 +324,7 @@ export function ChatVisual({ className = "" }) {
 /** A short, readable code sample — for "built to last" moments. */
 export function CodeVisual({ className = "" }) {
   const k = "text-[#c792ea]";
-  const f = "text-[var(--lime)]";
+  const f = "text-[var(--accent)]";
   const s = "text-[#9ccfd8]";
   const lines = [
     <><span className={k}>async function</span> <span className={f}>approve</span>(id, user) {"{"}</>,
@@ -375,7 +382,7 @@ export function Cover({ photo, art, surface, className = "", imgClassName = "", 
  */
 export function CoverArt({ type = "arc", surface = "mist", className = "" }) {
   const ink = "var(--ink)";
-  const pop = "var(--lime)";
+  const pop = "var(--accent)";
   const art = {
     grid: (
       <>

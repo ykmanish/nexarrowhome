@@ -10,9 +10,9 @@ export default function TrustStrip() {
     <section aria-label="Why you can trust us" className="gutter py-6">
       <ul data-anim="rise" data-stagger className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         {trustPoints.map((t) => (
-          <li key={t.label} className="rounded-[20px] bg-mist px-5 py-5">
+          <li key={t.label} className="rounded-lg bg-mist px-5 py-5">
             <p className="flex items-center gap-2 text-[13px] text-muted">
-              <span aria-hidden="true" className="size-2 rounded-full bg-lime ring-1 ring-lime-ink/15" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-accent ring-1 ring-accent-ink/15" />
               {t.label}
             </p>
             {t.href ? (

@@ -85,7 +85,7 @@ export default async function ServiceDetailPage({ params }) {
             <ul className="mt-5 border-t border-white/10">
               {s.stack.map((line) => (
                 <li key={line} className="flex items-start gap-3 border-b border-white/10 py-3 text-[15px] text-white/80">
-                  <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 bg-lime" />
+                  <span aria-hidden="true" className="mt-1.5 size-1.5 shrink-0 bg-gold" />
                   {line}
                 </li>
               ))}
@@ -97,7 +97,7 @@ export default async function ServiceDetailPage({ params }) {
       {/* Deliverables */}
       <Section tone="mist">
         <SectionHead label="Deliverables" lead="Practical outputs," tail="not vague promises." />
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong md:grid-cols-2 xl:grid-cols-3">
           {s.deliverables.map((d, i) => (
             <article
               key={d.title}
@@ -155,7 +155,7 @@ export default async function ServiceDetailPage({ params }) {
             <p className="mt-6 text-[14.5px] text-white/45">{s.name} engagement</p>
           </div>
           <div className="flex flex-wrap gap-3 xl:flex-col xl:items-start xl:justify-end">
-            <BookCall variant="lime">Book a call</BookCall>
+            <BookCall variant="white">Book a call</BookCall>
             <Button href={paths.insights} variant="ghost">
               Related insights
             </Button>
@@ -166,7 +166,7 @@ export default async function ServiceDetailPage({ params }) {
       {/* Other services */}
       <Section>
         <SectionHead label="More services" lead="Explore" tail="other services." />
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong md:grid-cols-3">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong md:grid-cols-3">
           {others.map((o) => (
             <Link
               key={o.slug}

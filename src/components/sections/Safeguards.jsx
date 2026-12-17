@@ -15,13 +15,13 @@ export default function Safeguards() {
         tail="written down."
         intro="The same protections on every engagement, so you know what you are covered by before you pay anything."
       />
-      <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 md:grid-cols-2 xl:grid-cols-3">
         {safeguards.map((s, i) => {
           const Icon = ICONS[i % ICONS.length];
           return (
             <li key={s.title} data-anim="rise" className="flex flex-col bg-night p-7 md:p-8">
               <div className="flex items-center justify-between">
-                <span className="grid size-11 place-items-center rounded-full bg-lime text-lime-ink">
+                <span className="grid size-11 place-items-center rounded-md border border-white/20 text-gold">
                   <Icon size={18} strokeWidth={1.7} />
                 </span>
                 <span className="text-[13px] text-white/35">{String(i + 1).padStart(2, "0")}</span>

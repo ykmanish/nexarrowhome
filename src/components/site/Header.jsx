@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight, Code2, Menu, X } from "lucide-react";
 import { company } from "@/content/company";
 import { services } from "@/content/services";
-import { servicePhotos } from "@/content/visuals";
 import { isWithin, paths } from "@/lib/routes";
 import { getLenis } from "@/lib/motion";
 import ThemeToggle from "./ThemeToggle";
-import { ArrowChip, Button, Logo, cx } from "./ui";
+import { SERVICE_ICONS } from "./serviceIcons";
+import { ArrowChip, Button, Logo, StarRing, cx } from "./ui";
 
 const NAV = [
   { href: paths.home, label: "Home" },
@@ -25,9 +24,10 @@ const NAV = [
 const MOBILE_NAV = [...NAV, { href: paths.partners, label: "Partners" }, { href: paths.contact, label: "Contact" }];
 
 /**
- * Full-width bar: the logo, one soft capsule of text links in the middle,
- * and the contact pill with the theme switch on the right. Transparent at
- * the top of the page, frosted with a hairline once it scrolls.
+ * A slim navy utility bar with the company facts, then the main bar: the
+ * logo, plain text links with an EU-blue underline for the current page, and
+ * the contact button with the theme switch. The bar sticks and frosts once
+ * the page scrolls.
  */
 export default function Header() {
   const pathname = usePathname();
@@ -77,6 +77,25 @@ export default function Header() {
 
   return (
     <>
+      {/* Utility bar: the facts a European buyer checks first. */}
+      <div className="gutter hidden h-9 items-center justify-between bg-night text-[12.5px] text-white/75 md:flex">
+        <p className="flex items-center gap-2.5">
+          <StarRing className="size-4 text-gold" strokeWidth={2.4} />
+          <span>
+            EU-registered software company · {company.city} · Reg.{" "}
+            <a href={company.registerUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
+              {company.registry}
+            </a>
+          </span>
+        </p>
+        <p className="flex items-center gap-5">
+          <span>Replies {company.reply}</span>
+          <a href={`mailto:${company.email}`} className="hover:text-white">
+            {company.email}
+          </a>
+        </p>
+      </div>
+
       <header
         ref={headerRef}
         onMouseLeave={() => setPanel(false)}
@@ -84,21 +103,24 @@ export default function Header() {
           if (!headerRef.current?.contains(e.relatedTarget)) setPanel(false);
         }}
         className={cx(
-          "sticky top-0 z-50 transition-[background-color,box-shadow] duration-500",
-          scrolled || panel ? "bg-paper/85 shadow-[0_1px_0_var(--line)] backdrop-blur-xl" : "bg-paper",
+          "sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-500",
+          scrolled || panel
+            ? "border-line bg-paper/95 shadow-[0_8px_24px_-20px_rgba(7,29,82,.45)] backdrop-blur-xl"
+            : "border-line bg-paper",
         )}
       >
-        <div className="gutter flex h-[76px] items-center justify-between gap-6">
+        <div className="gutter flex h-[72px] items-center justify-between gap-6">
           <Link href={paths.home} aria-label={`${company.short} home`} className="shrink-0">
             <Logo />
           </Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-0.5 rounded-full bg-mist p-1 lg:flex">
+          <nav aria-label="Primary" className="hidden h-full items-stretch gap-1 lg:flex">
             {NAV.map((item) => {
               const active = isWithin(pathname, item.href);
               const common = cx(
-                "inline-flex h-9 items-center gap-1 rounded-full px-4 text-[14.5px] transition-colors duration-300",
-                active ? "bg-paper text-ink shadow-[0_1px_3px_rgba(13,13,13,.08)]" : "text-ink-soft hover:text-ink",
+                "relative inline-flex items-center gap-1 px-3.5 text-[15px] transition-colors duration-300",
+                "after:absolute after:inset-x-3.5 after:bottom-0 after:h-[3px] after:origin-left after:bg-accent after:transition-transform after:duration-300 dark:after:bg-gold",
+                active ? "text-ink after:scale-x-100" : "text-ink-soft after:scale-x-0 hover:text-ink hover:after:scale-x-100",
               );
               if (item.panel) {
                 return (
@@ -109,10 +131,10 @@ export default function Header() {
                     onFocus={() => setPanel(true)}
                     onClick={() => setPanel((p) => !p)}
                     aria-expanded={panel}
-                    className={cx(common, panel && !active && "text-ink")}
+                    className={cx(common, panel && "text-ink after:scale-x-100")}
                   >
                     {item.label}
-                    <ChevronDown size={13} strokeWidth={1.8} className={cx("transition-transform duration-300", panel && "rotate-180")} />
+                    <ChevronDown size={14} strokeWidth={1.8} className={cx("transition-transform duration-300", panel && "rotate-180")} />
                   </button>
                 );
               }
@@ -133,10 +155,10 @@ export default function Header() {
           <div className="flex shrink-0 items-center gap-2" onMouseEnter={() => setPanel(false)}>
             <Link
               href={paths.contact}
-              className="group hidden h-11 items-center gap-1.5 rounded-full bg-mist pl-5 pr-4 text-[14.5px] text-ink transition-colors hover:bg-ink hover:text-paper sm:inline-flex"
+              className="group hidden h-11 items-center gap-2 rounded-md bg-accent px-5 text-[15px] font-medium text-accent-ink transition-colors hover:bg-accent-deep sm:inline-flex"
             >
               Contact us
-              <ChevronRight size={15} strokeWidth={1.8} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+              <ChevronRight size={15} strokeWidth={2} className="transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
             <span className="hidden sm:block">
               <ThemeToggle />
@@ -146,58 +168,54 @@ export default function Header() {
               onClick={() => setSheet(true)}
               aria-label="Open menu"
               aria-expanded={sheet}
-              className="grid size-11 place-items-center rounded-full bg-mist text-ink transition-colors hover:bg-stone lg:hidden"
+              className="grid size-11 place-items-center rounded-md border border-line-strong text-ink transition-colors hover:border-accent lg:hidden"
             >
-              <Menu size={17} strokeWidth={1.8} />
+              <Menu size={18} strokeWidth={1.8} />
             </button>
           </div>
         </div>
 
-        {/* Services panel: four photo tiles beside a lime introduction. */}
+        {/* Services panel: an introduction on EU blue beside the four service lines. */}
         <div
           className={cx(
-            "gutter absolute inset-x-0 top-full hidden pb-4 transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] lg:block",
-            panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0",
+            "absolute inset-x-0 top-full hidden border-b border-line bg-paper shadow-[0_30px_60px_-30px_rgba(7,29,82,.35)] transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:block",
+            panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
           )}
         >
-          <div className="grid grid-cols-[1fr_3fr] gap-3 rounded-[24px] bg-paper p-3 shadow-[0_40px_90px_-40px_rgba(13,13,13,.5)] ring-1 ring-line">
-            <div className="flex flex-col justify-between rounded-[18px] bg-lime p-6 text-lime-ink">
-              <div>
-                <p className="text-[13.5px] text-lime-ink/65">What we do</p>
-                <p className="mt-4 font-display text-[30px] leading-[1.02] tracking-[-0.03em]">Four disciplines, one team.</p>
+          <div className="gutter grid grid-cols-[1fr_3fr] gap-8 py-8">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-lg bg-accent p-7 text-accent-ink dark:bg-night-2 dark:text-white">
+              <StarRing className="pointer-events-none absolute -bottom-16 -right-16 size-56 text-white/15" />
+              <div className="relative">
+                <p className="text-[12.5px] uppercase tracking-[0.18em] text-white/70">What we do</p>
+                <p className="mt-4 font-display text-[28px] leading-[1.08] tracking-[-0.02em]">Four disciplines, one team.</p>
               </div>
-              <Link href={paths.services} className="group mt-8 inline-flex items-center gap-3 text-[15px]">
+              <Link href={paths.services} className="group relative mt-8 inline-flex items-center gap-3 text-[15px] font-medium">
                 All services
-                <ArrowChip className="bg-lime-ink text-lime" size="size-8" />
+                <ArrowChip className="bg-white text-[#003399]" size="size-8" />
               </Link>
             </div>
-            <ul className="grid grid-cols-4 gap-3">
-              {services.map((s) => (
-                <li key={s.slug}>
-                  <Link
-                    href={paths.service(s.slug)}
-                    className="group relative flex h-[230px] flex-col justify-between overflow-hidden rounded-[18px] p-4 text-white"
-                  >
-                    <Image
-                      src={servicePhotos[s.slug].src}
-                      alt=""
-                      fill
-                      sizes="280px"
-                      className="-z-10 object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
-                    />
-                    <span className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                    <span className="flex justify-end">
-                      <span className="grid size-8 place-items-center rounded-full bg-white text-[#0d0d0d] transition-all duration-500 group-hover:rotate-45 group-hover:bg-lime">
-                        <ArrowUpRight size={14} strokeWidth={1.8} />
+            <ul className="grid grid-cols-4 gap-4">
+              {services.map((s) => {
+                const Icon = SERVICE_ICONS[s.slug] || Code2;
+                return (
+                  <li key={s.slug}>
+                    <Link
+                      href={paths.service(s.slug)}
+                      className="group flex h-full flex-col rounded-lg border border-line p-5 transition-colors duration-300 hover:border-accent hover:bg-mist dark:hover:border-eu"
+                    >
+                      <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent dark:text-eu">
+                        <Icon size={18} strokeWidth={1.7} />
                       </span>
-                    </span>
-                    <span>
-                      <span className="block font-display text-[21px] leading-tight tracking-[-0.02em]">{s.name}</span>
-                      <span className="mt-1 block text-[13.5px] opacity-80">{s.short}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                      <span className="mt-6 block font-display text-[19px] leading-tight tracking-[-0.015em] text-ink">{s.name}</span>
+                      <span className="mt-1.5 block text-[14px] leading-snug text-muted">{s.short}</span>
+                      <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[14px] font-medium text-accent dark:text-eu">
+                        Learn more
+                        <ArrowUpRight size={14} strokeWidth={2} className="transition-transform duration-300 group-hover:rotate-45" />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
@@ -214,13 +232,13 @@ export default function Header() {
           sheet ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
-        <div className="gutter flex h-[76px] shrink-0 items-center justify-between">
+        <div className="gutter flex h-[72px] shrink-0 items-center justify-between border-b border-line">
           <Logo />
           <button
             type="button"
             onClick={() => setSheet(false)}
             aria-label="Close menu"
-            className="grid size-11 place-items-center rounded-full bg-mist text-ink"
+            className="grid size-11 place-items-center rounded-md border border-line-strong text-ink"
           >
             <X size={17} strokeWidth={1.8} />
           </button>
@@ -241,7 +259,7 @@ export default function Header() {
                       isWithin(pathname, item.href) ? "text-ink" : "text-ink-soft",
                     )}
                   >
-                    {isWithin(pathname, item.href) && <span className="size-2 rounded-full bg-lime-deep" />}
+                    {isWithin(pathname, item.href) && <span className="gold-rule" />}
                     {item.label}
                   </span>
                   <ArrowUpRight size={18} strokeWidth={1.6} className="text-muted" />
@@ -250,7 +268,7 @@ export default function Header() {
                   <ul className="-mt-1 grid grid-cols-2 gap-2 pb-4">
                     {services.map((s) => (
                       <li key={s.slug}>
-                        <Link href={paths.service(s.slug)} className="block rounded-full bg-mist px-4 py-2.5 text-[14px] text-ink-soft">
+                        <Link href={paths.service(s.slug)} className="block rounded-md bg-mist px-4 py-2.5 text-[14px] text-ink-soft">
                           {s.name}
                         </Link>
                       </li>

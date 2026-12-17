@@ -80,9 +80,9 @@ function strokeStyle(kind, state) {
 }
 
 const CHIP =
-  "flex items-center gap-2 whitespace-nowrap rounded-[18px] border bg-paper/90 px-3 py-1.5 text-[13px] text-ink-soft shadow-[0_10px_24px_-14px_rgba(13,13,13,.35)] backdrop-blur-md transition-[border-color,opacity] duration-300 2xl:text-[13.5px]";
+  "flex items-center gap-2 whitespace-nowrap rounded-lg border bg-paper/90 px-3 py-1.5 text-[13px] text-ink-soft shadow-[0_10px_24px_-14px_rgba(7,29,82,.35)] backdrop-blur-md transition-[border-color,opacity] duration-300 2xl:text-[13.5px]";
 const CARD =
-  "flex items-center gap-2.5 whitespace-nowrap rounded-[18px] border bg-paper py-1.5 pl-1.5 pr-3.5 text-[13.5px] text-ink shadow-[0_14px_30px_-16px_rgba(0,40,110,.45)] transition-[border-color,opacity] duration-300 2xl:text-[14.5px]";
+  "flex items-center gap-2.5 whitespace-nowrap rounded-lg border bg-paper py-1.5 pl-1.5 pr-3.5 text-[13.5px] text-ink shadow-[0_14px_30px_-16px_rgba(0,40,110,.45)] transition-[border-color,opacity] duration-300 2xl:text-[14.5px]";
 
 function Before({ item }) {
   const Icon = item.icon;
@@ -289,7 +289,7 @@ function Diagram() {
               >
                 {s.label}
               </span>
-              <span className="grid size-11 place-items-center rounded-full bg-[#0d0d0d] text-lime shadow-[0_12px_24px_-12px_rgba(13,13,13,.6)] ring-4 ring-paper">
+              <span className="grid size-11 place-items-center rounded-full bg-[#0a1b3d] text-accent shadow-[0_12px_24px_-12px_rgba(7,29,82,.6)] ring-4 ring-paper">
                 <s.icon size={17} strokeWidth={1.8} />
               </span>
             </div>
@@ -301,7 +301,7 @@ function Diagram() {
             <span ref={ringRef} aria-hidden="true" className="absolute -inset-5 rounded-full border border-dashed border-eu/50" />
             <span aria-hidden="true" className="flow-ring absolute inset-0 rounded-full border border-eu/40" />
             <span aria-hidden="true" className="flow-ring absolute inset-0 rounded-full border border-eu/40 [animation-delay:1.4s]" />
-            <span className="relative grid size-24 place-items-center rounded-full bg-[#0d0d0d] shadow-[0_22px_44px_-16px_rgba(0,40,110,.6)] ring-8 ring-paper">
+            <span className="relative grid size-24 place-items-center rounded-full bg-[#0a1b3d] shadow-[0_22px_44px_-16px_rgba(0,40,110,.6)] ring-8 ring-paper">
               <BrandMark className="size-12" />
             </span>
           </div>
@@ -341,7 +341,7 @@ function Stack() {
       </ul>
       <div aria-hidden="true" className="my-7 flex items-center gap-4">
         <span className="h-px flex-1 border-t border-dashed border-ink/25" />
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#0d0d0d] ring-4 ring-mist">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#0a1b3d] ring-4 ring-mist">
           <BrandMark className="size-7" />
         </span>
         <span className="h-px flex-1 bg-eu/50" />

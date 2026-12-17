@@ -85,7 +85,7 @@ export default function AboutPage() {
           tail="behind every project."
           intro="Five working rules we hold ourselves to, from the first scoping call to the hundredth release."
         />
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
           {principles.map(([title, copy], i) => (
             <article
               key={title}
@@ -146,9 +146,9 @@ export default function AboutPage() {
           }
         />
 
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 lg:grid-cols-[1fr_1.4fr]">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 lg:grid-cols-[1fr_1.4fr]">
           <article data-anim="rise" className="relative flex min-h-[300px] flex-col overflow-hidden bg-eu p-7 text-eu-ink md:p-9">
-            <span className="grid size-11 place-items-center rounded-[18px] bg-lime text-lime-ink">
+            <span className="grid size-11 place-items-center rounded-md bg-white/15 text-white">
               <Building2 size={18} strokeWidth={1.7} />
             </span>
             <p className="mt-10 text-[12.5px] uppercase tracking-[0.18em] text-eu-ink/60">{entity.label}</p>
@@ -160,7 +160,7 @@ export default function AboutPage() {
             </div>
           </article>
 
-          <dl className="grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 sm:grid-cols-2">
+          <dl className="grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 sm:grid-cols-2">
             {facts.map((f) => (
               <div key={f.label} data-anim="rise" className="bg-night p-6 md:p-7">
                 <dt className="text-[12.5px] uppercase tracking-[0.18em] text-white/45">{f.label}</dt>

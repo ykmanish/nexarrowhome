@@ -1,14 +1,11 @@
-import AboutBento from "@/components/home/AboutBento";
-import BigStatement from "@/components/home/BigStatement";
-import FeatureMarquee from "@/components/home/FeatureMarquee";
-import Funnel from "@/components/home/Funnel";
-import Hero from "@/components/home/Hero";
-import HowItWorks from "@/components/home/HowItWorks";
+import Commitments from "@/components/home/Commitments";
+import HomeHero from "@/components/home/HomeHero";
 import OfferCTA from "@/components/home/OfferCTA";
-import PainStack from "@/components/home/PainStack";
-import PlaybookTable from "@/components/home/PlaybookTable";
-import ProofGrid from "@/components/home/ProofGrid";
-import ServiceCarousel from "@/components/home/ServiceCarousel";
+import Problems from "@/components/home/Problems";
+import ServicesGrid from "@/components/home/ServicesGrid";
+import TrustBand from "@/components/home/TrustBand";
+import Audiences from "@/components/sections/Audiences";
+import CaseStudies from "@/components/sections/CaseStudies";
 import DeliveryTrail from "@/components/sections/DeliveryTrail";
 import FAQ from "@/components/sections/FAQ";
 import JsonLd from "@/components/site/JsonLd";
@@ -20,28 +17,25 @@ import { webPage } from "@/lib/schema";
 export const metadata = pageMeta({ ...pageSeo.home, path: paths.home, absolute: true });
 
 /**
- * Ordered as a visitor decides: the promise and what we build, the pain they
- * recognise, the change we make, the help on offer, what working with us
- * looks like, proof in the form of playbooks and commitments, the process,
- * then one clear offer, and the questions left over.
+ * Ordered as a client decides: the promise and the registered company, the
+ * facts they can check, the problems they recognise, what we build, how we
+ * deliver, how we would solve it, what they can hold us to, who we work
+ * with, then one clear offer and the questions left over.
  */
 export default function HomePage() {
   return (
     <>
       <JsonLd data={webPage({ path: paths.home, name: pageSeo.home.title, description: pageSeo.home.description })} />
-      <Hero />
-      <FeatureMarquee />
-      <AboutBento />
-      <PainStack />
-      <Funnel />
-      <BigStatement />
-      <ServiceCarousel />
-      <HowItWorks />
-      <PlaybookTable />
-      <ProofGrid />
+      <HomeHero />
+      <TrustBand />
+      <Problems />
+      <ServicesGrid />
       <DeliveryTrail />
+      <CaseStudies tone="mist" />
+      <Commitments />
+      <Audiences />
       <OfferCTA />
-      <FAQ />
+      <FAQ tone="mist" />
     </>
   );
 }

@@ -22,7 +22,7 @@ export default function Testimonials() {
       <SectionHead label="Client voices" lead="In their" tail="own words." />
 
       {testimonials.length > 0 && (
-        <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong md:grid-cols-2 xl:grid-cols-3">
           {testimonials.map((t) => (
             <li key={t.quote} data-anim="rise" className="flex flex-col bg-paper p-7 md:p-8">
               <blockquote className="font-serif text-[22px] italic leading-[1.3] text-ink">&ldquo;{t.quote}&rdquo;</blockquote>
@@ -51,7 +51,7 @@ export default function Testimonials() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-[18px] border border-line px-4 py-2.5 text-[15.5px] text-ink hover:border-ink"
+                className="group inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2.5 text-[15.5px] text-ink hover:border-ink"
               >
                 Reviews on {label}
                 <ArrowUpRight size={14} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
@@ -64,7 +64,7 @@ export default function Testimonials() {
                 href={c.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-[18px] bg-eu px-4 py-2.5 text-[15.5px] text-eu-ink"
+                className="group inline-flex items-center gap-2 rounded-lg bg-eu px-4 py-2.5 text-[15.5px] text-eu-ink"
               >
                 {c.name}
                 {c.detail && <span className="text-eu-ink/70">· {c.detail}</span>}

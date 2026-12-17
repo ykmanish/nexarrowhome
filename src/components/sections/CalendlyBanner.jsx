@@ -32,13 +32,13 @@ export default function CalendlyBanner({ id = "book" }) {
             <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15.5px]">
               {POINTS.map((p) => (
                 <li key={p} className="flex items-center gap-2">
-                  <Check size={15} strokeWidth={2.2} className="shrink-0 text-lime" /> {p}
+                  <Check size={15} strokeWidth={2.2} className="shrink-0 text-gold" /> {p}
                 </li>
               ))}
             </ul>
           </div>
 
-          <BookCall variant="lime" className="w-fit py-4">
+          <BookCall variant="white" className="w-fit">
             Open Calendly
           </BookCall>
         </div>

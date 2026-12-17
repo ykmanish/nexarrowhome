@@ -24,7 +24,7 @@ export default function Expertise({ id = "expertise" }) {
         tail="one team."
         intro="Strategy, build, AI and cloud are run by the same people, so a decision in one layer never quietly breaks another."
         action={
-          <Button href={paths.services} variant="lime">
+          <Button href={paths.services} variant="white">
             All services
           </Button>
         }
@@ -36,18 +36,18 @@ export default function Expertise({ id = "expertise" }) {
         <span className="absolute left-[12.5%] right-[12.5%] top-1/2 h-px bg-white/20" />
         {DROPS.map((x) => (
           <span key={x} className="absolute bottom-0 top-1/2 w-px bg-white/20" style={{ left: `${x}%` }}>
-            <span className="absolute -left-[3px] bottom-0 size-[7px] bg-lime" />
+            <span className="absolute -left-[3px] bottom-0 size-[7px] bg-gold" />
           </span>
         ))}
-        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[4px] bg-lime px-3.5 py-1.5 text-[12.5px] uppercase tracking-[0.16em] text-lime-ink">
+        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[4px] bg-white px-3.5 py-1.5 text-[12.5px] uppercase tracking-[0.16em] text-[#003399]">
           One team · one contract · one point of contact
         </span>
       </div>
-      <p className="mt-12 w-fit rounded-[4px] bg-lime px-3.5 py-1.5 text-[12.5px] uppercase tracking-[0.16em] text-lime-ink xl:hidden">
+      <p className="mt-12 w-fit rounded-[4px] bg-white px-3.5 py-1.5 text-[12.5px] uppercase tracking-[0.16em] text-[#003399] xl:hidden">
         One team · one contract · one point of contact
       </p>
 
-      <div className="mt-6 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 md:grid-cols-2 xl:mt-0 xl:grid-cols-4">
+      <div className="mt-6 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 md:grid-cols-2 xl:mt-0 xl:grid-cols-4">
         {services.map((s) => (
           <Link
             key={s.slug}
@@ -56,7 +56,7 @@ export default function Expertise({ id = "expertise" }) {
             className="group flex flex-col bg-night transition-colors duration-300 hover:bg-night-2"
           >
             <Sky className="aspect-[4/3]" sizes="(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw">
-              <span className="absolute left-0 top-0 z-10 bg-eu px-3 py-1.5 text-[10.5px] uppercase tracking-[0.16em] text-eu-ink">
+              <span className="absolute left-0 top-0 z-10 bg-white px-3 py-1.5 text-[10.5px] uppercase tracking-[0.16em] text-[#003399]">
                 {s.code}
               </span>
               <div className="absolute inset-x-5 top-12 transition-transform duration-500 group-hover:-translate-y-2">
@@ -65,7 +65,7 @@ export default function Expertise({ id = "expertise" }) {
             </Sky>
             <div className="flex flex-1 flex-col p-6 md:p-7">
               <h3 className="font-display text-[26px] leading-tight tracking-[-0.015em] text-white">{s.name}</h3>
-              <p className="mt-1 font-serif text-[18px] italic text-lime">{s.short}</p>
+              <p className="mt-1 text-[16px] text-gold">{s.short}</p>
               <p className="mt-4 text-[15.5px] leading-relaxed text-white/60">{s.copy}</p>
               <div className="mt-6 flex flex-wrap gap-1.5">
                 {s.tags.map((t) => (
@@ -79,7 +79,7 @@ export default function Expertise({ id = "expertise" }) {
                 <ArrowUpRight
                   size={15}
                   strokeWidth={1.8}
-                  className="text-lime transition-transform duration-300 group-hover:rotate-45"
+                  className="text-gold transition-transform duration-300 group-hover:rotate-45"
                 />
               </span>
             </div>

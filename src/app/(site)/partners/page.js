@@ -45,13 +45,13 @@ export default function PartnersPage() {
           tail="works."
           intro="Remote and async-friendly. You keep your own clients; we bring you in when a project needs your skills."
         />
-        <ol className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong md:grid-cols-2 xl:grid-cols-4">
+        <ol className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong md:grid-cols-2 xl:grid-cols-4">
           {STEPS.map(([title, copy], i) => (
             <li key={title} data-anim="rise" className={cx("flex flex-col p-7", i === 0 ? "bg-eu text-eu-ink" : "bg-paper")}>
               <span
                 className={cx(
-                  "grid size-9 place-items-center rounded-[18px] text-[13px]",
-                  i === 0 ? "bg-lime text-lime-ink" : "bg-eu text-eu-ink",
+                  "grid size-9 place-items-center rounded-lg text-[13px]",
+                  i === 0 ? "bg-white/15 text-white" : "bg-accent-soft text-accent dark:text-eu",
                 )}
               >
                 {String(i + 1).padStart(2, "0")}
@@ -83,11 +83,11 @@ export default function PartnersPage() {
           lead="Your development team,"
           tail="under your brand."
           intro="When your development capacity is full, we build for your client under your name, with an NDA by default, invoiced from our EU company."
-          action={<BookCall variant="lime">Talk partnership</BookCall>}
+          action={<BookCall variant="white">Talk partnership</BookCall>}
         />
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-white/10 md:grid-cols-[0.8fr_1.2fr]">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 md:grid-cols-[0.8fr_1.2fr]">
           <div data-anim="rise" className="flex flex-col bg-eu p-7 text-eu-ink md:p-9">
-            <Chip className="w-fit bg-lime text-lime-ink">For agencies</Chip>
+            <Chip tone="gold" className="w-fit">For agencies</Chip>
             <p className="mt-10 font-display text-[clamp(2rem,3.4vw,2.8rem)] leading-[1.02] tracking-[-0.02em]">
               White-label development
             </p>
@@ -98,7 +98,7 @@ export default function PartnersPage() {
           <ul data-anim="rise" className="bg-night p-7 md:p-9">
             {WHITE_LABEL.map((p) => (
               <li key={p} className="flex items-center gap-3 border-b border-white/10 py-3.5 text-[16.5px] text-white/80 first:pt-0">
-                <Check size={15} strokeWidth={2.2} className="shrink-0 text-lime" />
+                <Check size={15} strokeWidth={2.2} className="shrink-0 text-gold" />
                 {p}
               </li>
             ))}

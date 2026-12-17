@@ -8,7 +8,7 @@
  * easing, thresholds and reduced-motion behaviour.
  *
  *   data-anim="rise|fade|scale|mask|clip|card|words"   reveal once on enter
- *   data-hl                            lime marker sweeps in under a phrase
+ *   data-hl                            gold underline sweeps in under a phrase
  *   data-scrub="zoom"                  image eases from 1.25x to 1x across the view
  *   data-anim-delay="0.2"              extra delay in seconds
  *   data-stagger                       reveal direct children in sequence
@@ -152,9 +152,9 @@ function buildHighlights() {
     const onScreen = el.getBoundingClientRect().top < vh * 0.94;
     gsap.fromTo(
       el,
-      { backgroundSize: "0% 0.42em" },
+      { backgroundSize: "0% 0.07em" },
       {
-        backgroundSize: "100% 0.42em",
+        backgroundSize: "100% 0.07em",
         duration: 1.2,
         ease: "power3.inOut",
         delay: onScreen ? 0.55 : 0.25,

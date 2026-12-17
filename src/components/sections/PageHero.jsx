@@ -1,6 +1,6 @@
 import Link from "next/link";
 import JsonLd from "@/components/site/JsonLd";
-import { Heading, Label, cx } from "@/components/site/ui";
+import { Heading, Label, StarRing, cx } from "@/components/site/ui";
 import { breadcrumbs } from "@/lib/schema";
 
 /**
@@ -13,19 +13,20 @@ import { breadcrumbs } from "@/lib/schema";
  */
 export default function PageHero({ crumbs = [], label, lead, tail, intro, actions, aside, meta, size = "page", children }) {
   return (
-    <section className="gutter relative overflow-hidden border-b border-line pb-14 pt-10 lg:pb-20 lg:pt-14">
-      {/* A soft lime glow in the corner, the brand's one splash of colour. */}
+    <section className="gutter relative overflow-hidden border-b border-line bg-mist pb-14 pt-10 lg:pb-20 lg:pt-12">
+      {/* A faint engineering grid, fading out, and a cropped ring of stars. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-lime/40 blur-[120px] dark:bg-lime/10"
+        className="grid-paper pointer-events-none absolute inset-0 [mask-image:linear-gradient(100deg,transparent_25%,#000_70%)]"
       />
+      <StarRing className="pointer-events-none absolute -right-24 top-1/2 hidden size-[520px] -translate-y-1/2 text-accent/[.09] lg:block dark:text-eu/10" strokeWidth={0.9} />
 
       {crumbs.length > 0 && <JsonLd data={breadcrumbs(crumbs)} />}
       {crumbs.length > 0 && (
         <nav aria-label="Breadcrumb" data-anim="fade" className="relative">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted">
             <li>
-              <Link href="/" className="transition-colors hover:text-ink">
+              <Link href="/" className="transition-colors hover:text-accent">
                 Home
               </Link>
             </li>
@@ -33,11 +34,11 @@ export default function PageHero({ crumbs = [], label, lead, tail, intro, action
               <li key={c.label} className="flex items-center gap-2">
                 <span aria-hidden="true">/</span>
                 {c.href ? (
-                  <Link href={c.href} className="transition-colors hover:text-ink">
+                  <Link href={c.href} className="transition-colors hover:text-accent">
                     {c.label}
                   </Link>
                 ) : (
-                  <span aria-current="page" className="text-ink">
+                  <span aria-current="page" className="text-ink-soft">
                     {c.label}
                   </span>
                 )}
@@ -68,7 +69,8 @@ export default function PageHero({ crumbs = [], label, lead, tail, intro, action
         </div>
 
         {aside && (
-          <div data-anim="rise" data-anim-delay="0.3" className="rounded-[24px] bg-lime p-7 text-lime-ink">
+          <div data-anim="rise" data-anim-delay="0.3" className="relative overflow-hidden rounded-lg bg-accent p-7 text-white dark:bg-night-2">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gold" />
             {aside}
           </div>
         )}
@@ -89,7 +91,7 @@ export function HeroFigure({ value, caption }) {
   return (
     <div>
       <p className="font-display text-[60px] leading-none tracking-[-0.04em]">{value}</p>
-      <p className="mt-2 max-w-[20ch] text-[15px] leading-snug opacity-75">{caption}</p>
+      <p className="mt-3 max-w-[22ch] text-[15px] leading-snug text-white/80">{caption}</p>
     </div>
   );
 }

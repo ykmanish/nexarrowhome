@@ -28,7 +28,7 @@ export default function ThemeToggle({ className = "" }) {
       onClick={toggle}
       aria-label="Toggle light and dark theme"
       className={cx(
-        "grid size-11 shrink-0 place-items-center rounded-full bg-mist text-ink transition-colors hover:bg-stone",
+        "grid size-11 shrink-0 place-items-center rounded-md border border-line-strong text-ink transition-colors hover:border-accent hover:text-accent dark:hover:border-eu dark:hover:text-eu",
         className,
       )}
     >

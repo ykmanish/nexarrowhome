@@ -40,7 +40,7 @@ export default function ContactSection({ id = "book", head = true, booking = tru
         />
       )}
 
-      <div className={`${head ? "mt-14 " : ""}grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong lg:grid-cols-[0.8fr_1.2fr]`}>
+      <div className={`${head ? "mt-14 " : ""}grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong lg:grid-cols-[0.8fr_1.2fr]`}>
         {booking ? (
           <div data-anim="rise" className="flex flex-col bg-eu p-7 text-eu-ink md:p-10">
             <CalendlyMark size="md" />
@@ -60,12 +60,12 @@ export default function ContactSection({ id = "book", head = true, booking = tru
             </ul>
             <div className="mt-auto pt-10">
               {company.booking ? (
-                <BookCall variant="lime">Pick a time on Calendly</BookCall>
+                <BookCall variant="white">Pick a time on Calendly</BookCall>
               ) : (
                 <Button
                   href={`mailto:${company.email}?subject=${encodeURIComponent("Intro call")}&body=${encodeURIComponent("Hi Nexarrow,\n\nI'd like to book an intro call. Times that suit me:\n\n")}`}
                   external
-                  variant="lime"
+                  variant="white"
                 >
                   Request a call
                 </Button>

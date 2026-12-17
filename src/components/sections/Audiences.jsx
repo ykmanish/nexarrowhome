@@ -19,7 +19,7 @@ export default function Audiences() {
         action={<BookCall variant="outline">Book a call</BookCall>}
       />
 
-      <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong lg:grid-cols-3">
+      <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong lg:grid-cols-3">
         {audiences.map((a, i) => (
           <article key={a.label} data-anim="rise" className="group flex flex-col bg-paper">
             <div className="relative aspect-[4/3] overflow-hidden bg-mist">

@@ -6,7 +6,7 @@ import { ArrowUpRight, Check, Mail } from "lucide-react";
 import { cx } from "./ui";
 
 const field =
-  "w-full rounded-[18px] border border-line bg-paper px-4 py-3.5 text-[16.5px] text-ink placeholder:text-muted transition-colors focus:border-eu focus:outline-none";
+  "w-full rounded-lg border border-line bg-paper px-4 py-3.5 text-[16.5px] text-ink placeholder:text-muted transition-colors focus:border-eu focus:outline-none";
 
 /** A pre-filled email with the same brief, for when the site cannot send it. */
 function draftLink(email, brief) {
@@ -63,7 +63,7 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
   if (status === "sent") {
     return (
       <div role="status" className="border border-line bg-paper p-7 md:p-9">
-        <span className="grid size-11 place-items-center rounded-[18px] bg-eu text-eu-ink">
+        <span className="grid size-11 place-items-center rounded-lg bg-eu text-eu-ink">
           <Check size={18} strokeWidth={2.2} />
         </span>
         <p className="mt-6 font-display text-[clamp(1.6rem,2.4vw,2rem)] leading-tight tracking-[-0.02em]">
@@ -134,7 +134,7 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
               />
               <span
                 className={cx(
-                  "inline-flex rounded-[18px] border px-4 py-2 text-[15px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
+                  "inline-flex rounded-lg border px-4 py-2 text-[15px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
                   topic === t ? "border-eu bg-eu text-eu-ink" : "border-line bg-paper text-ink-soft hover:border-ink",
                 )}
               >
@@ -173,7 +173,7 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
           We could not send this from the site just now. Your brief is not lost: open it as a ready-written email instead.
           <a
             href={draftLink(email, brief)}
-            className="mt-3 flex w-fit items-center gap-2 rounded-[18px] bg-ink px-4 py-2.5 text-[15px] text-paper"
+            className="mt-3 flex w-fit items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-[15px] text-paper"
           >
             <Mail size={15} strokeWidth={1.8} /> Open as email to {email}
           </a>
@@ -184,7 +184,7 @@ export default function ContactBrief({ email, topics, reply = "within 24 hours" 
         <button
           type="submit"
           disabled={sending}
-          className="group inline-flex w-fit items-center gap-3 rounded-[18px] bg-eu px-6 py-3.5 text-[15.5px] text-eu-ink transition-colors duration-300 hover:bg-eu-deep disabled:cursor-wait disabled:opacity-70"
+          className="group inline-flex w-fit items-center gap-3 rounded-lg bg-eu px-6 py-3.5 text-[15.5px] text-eu-ink transition-colors duration-300 hover:bg-eu-deep disabled:cursor-wait disabled:opacity-70"
         >
           {sending ? "Sending…" : "Send brief"}
           <ArrowUpRight size={16} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />

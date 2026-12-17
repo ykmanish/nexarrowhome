@@ -33,10 +33,10 @@ export default function ContactPage() {
 
       <Section>
         <SectionHead label="What happens next" lead="Three steps," tail="all written down." />
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong lg:grid-cols-4">
+        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong lg:grid-cols-4">
           {nextSteps.map(([title, copy], i) => (
             <div key={title} data-anim="rise" className="bg-paper p-7">
-              <span className="grid size-9 place-items-center rounded-[18px] bg-eu text-[13px] text-eu-ink">
+              <span className="grid size-9 place-items-center rounded-lg bg-eu text-[13px] text-eu-ink">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-8 font-display text-[22px] tracking-[-0.015em]">{title}</h3>

@@ -18,12 +18,12 @@ export default function CrossBorder() {
         tail="without the friction."
         intro="Contract with an EU company, work with one remote team, and keep your data and your working day where they belong."
       />
-      <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
+      <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
         {crossBorder.map((c, i) => {
           const Icon = ICONS[i % ICONS.length];
           return (
             <li key={c.title} data-anim="rise" className="flex flex-col bg-paper p-6 md:p-7">
-              <span className="grid size-10 place-items-center rounded-[18px] bg-eu text-eu-ink">
+              <span className="grid size-10 place-items-center rounded-lg bg-eu text-eu-ink">
                 <Icon size={17} strokeWidth={1.7} />
               </span>
               <h3 className="mt-8 font-display text-[21px] leading-tight tracking-[-0.015em]">{c.title}</h3>

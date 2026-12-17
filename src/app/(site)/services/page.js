@@ -39,7 +39,7 @@ export default function ServicesPage() {
       />
 
       <Section>
-        <div className="grid gap-3 *:overflow-hidden *:rounded-[22px] *:border *:border-line-strong">
+        <div className="grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong">
           {services.map((s, i) => {
             const flip = i % 2 === 1;
             return (

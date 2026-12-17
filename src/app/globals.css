@@ -5,74 +5,93 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ───────────────────────── tokens ─────────────────────────
-   Lime is the brand: the hero card, highlights, dots and the main action.
-   Ink for type and primary buttons, a soft grey for quiet cards, and a light
-   canvas that the whole site sits on as one rounded white board. The dark
-   theme is a second set of values. `--eu` is kept as the "accent" token the
-   pages use: ink on light, lime on dark. */
+   A European palette: EU blue (#003399) is the primary colour for actions,
+   links and inverted bands; EU gold (#FFCC00) is the accent, used sparingly
+   for small marks (labels, stars, the active step). Deep navy type on white
+   and cool-grey surfaces. Every colour resolves to one of these, so the dark
+   theme is a second set of values.
+
+   `accent` is the primary action colour, `eu` its alias in older markup,
+   `gold` the accent. `lime` survives only for the scratch /v2 and /newone
+   routes and is never used by the live site. */
 
 :root {
-  --lime: #cff27f;
-  --lime-deep: #b8e35a;
-  --lime-ink: #0d0d0d;
+  --accent: #003399;
+  --accent-deep: #002673;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8eefb;
 
-  --ink: #0d0d0d;
-  --ink-soft: #4a4a48;
-  --muted: #75736d;
-  --line: #e9e6df;
-  --line-strong: #d8d4cb;
+  --gold: #ffcc00;
+  --gold-deep: #e6b400;
+  --gold-ink: #0a1f4d;
+
+  --eu: #003399;
+  --eu-ink: #ffffff;
+  --eu-deep: #002673;
+
+  --ink: #0a1b3d;
+  --ink-soft: #3a4866;
+  --muted: #56637d;
+  --line: #e3e8f0;
+  --line-strong: #cbd4e3;
 
   --paper: #ffffff;
-  --mist: #f3f1ec;
-  --stone: #e8e4da;
-  --night: #111211;
-  --night-2: #1c1d1c;
-  --ok: #3ccf6e;
-
-  --eu: #0d0d0d;
-  --eu-ink: #cff27f;
-  --eu-deep: #2b2b2a;
+  --mist: #f4f6fa;
+  --stone: #e7ecf4;
+  --night: #071d52;
+  --night-2: #0c2a6b;
+  --ok: #1f9d55;
 
   --frame-cols: 18% 42% 20% 20%;
 
+  /* Legacy tokens for the scratch routes only. */
+  --lime: #cff27f;
   --canvas: #ffffff;
   --card: #ffffff;
   --coal: #1c1c1c;
   --signal: #e2352f;
   --signal-deep: #c52a25;
 
-  --radius-board: 28px;
-  --radius-card: 24px;
+  --radius-board: 12px;
+  --radius-card: 10px;
 }
 
 .dark {
-  --ink: #f1f1ec;
-  --ink-soft: #bdbdb7;
-  --muted: #94928b;
-  --line: #262625;
-  --line-strong: #383836;
+  --accent: #ffcc00;
+  --accent-deep: #ffd84d;
+  --accent-ink: #071433;
+  --accent-soft: #13244d;
 
-  --paper: #111110;
-  --mist: #1b1b19;
-  --stone: #262623;
-  --night: #0b0b0b;
-  --night-2: #181818;
+  --eu: #9db7ff;
+  --eu-ink: #071433;
+  --eu-deep: #c3d3ff;
 
-  --eu: #cff27f;
-  --eu-ink: #0d0d0d;
-  --eu-deep: #b8e35a;
+  --ink: #eaf0fa;
+  --ink-soft: #b5c0d6;
+  --muted: #8f9cb6;
+  --line: #1b2a4b;
+  --line-strong: #2a3c63;
 
-  --canvas: #111110;
-  --card: #1b1b1b;
-  --coal: #232323;
-  --signal: #f0473f;
-  --signal-deep: #ff5d55;
+  --paper: #061230;
+  --mist: #0a1a3d;
+  --stone: #12254f;
+  --night: #030b22;
+  --night-2: #0a1a3d;
+
+  --canvas: #061230;
+  --card: #0a1a3d;
+  --coal: #12254f;
 }
 
 @theme inline {
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-ink: var(--gold-ink);
   --color-lime: var(--lime);
-  --color-lime-deep: var(--lime-deep);
-  --color-lime-ink: var(--lime-ink);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
@@ -95,7 +114,7 @@
 
   /* Headings in Aeonik (regular.otf), running text in Manrope (satre.ttf).
      The display stack falls through to Manrope for the glyphs Aeonik's cut
-     lacks. The old serif token points at the body face. */
+     lacks. */
   --font-sans: var(--font-satre), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-regular), var(--font-satre), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-satre), ui-sans-serif, system-ui, sans-serif;
@@ -104,14 +123,12 @@
 /* ───────────────────────── base ───────────────────────── */
 
 html {
-  background: var(--canvas);
+  background: var(--paper);
   color-scheme: light;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 html.dark {
@@ -119,12 +136,11 @@ html.dark {
 }
 
 body {
-  background: var(--canvas);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
 }
 
-/* Headings and the big statements use the display face. Italic is never faked. */
 h1,
 h2,
 h3 {
@@ -134,13 +150,9 @@ h3 {
   font-style: normal;
 }
 
-::-webkit-scrollbar {
-  display: none;
-}
-
 ::selection {
-  background: var(--lime);
-  color: var(--lime-ink);
+  background: var(--gold);
+  color: var(--gold-ink);
 }
 
 button,
@@ -150,110 +162,46 @@ summary {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 999px;
+  border-radius: 4px;
+}
+
+/* A thin gold rule: the accent mark above labels and in active states. */
+.gold-rule {
+  display: inline-block;
+  width: 24px;
+  height: 2px;
+  background: var(--gold);
+}
+
+/* A faint engineering grid for hero and panel backgrounds. */
+.grid-paper {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.dark .grid-paper {
+  background-image:
+    linear-gradient(to right, rgba(157, 183, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(157, 183, 255, 0.06) 1px, transparent 1px);
 }
 
 /* ───────────────────────── highlighter ─────────────────────────
-   A lime marker stroke behind a phrase. It is drawn in full by default;
+   A thin gold underline beneath a phrase. It is drawn in full by default;
    the motion layer sweeps it in from the left when the phrase enters. */
 
 .hl {
-  background-image: linear-gradient(var(--lime), var(--lime));
+  background-image: linear-gradient(var(--gold), var(--gold));
   background-repeat: no-repeat;
-  background-position: 0 88%;
-  background-size: 100% 0.42em;
-  padding-inline: 0.06em;
-  margin-inline: -0.06em;
+  background-position: 0 100%;
+  background-size: 100% 0.07em;
+  padding-bottom: 0.04em;
+  padding-inline: 0.04em;
+  margin-inline: -0.04em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-}
-.dark .hl {
-  background-image: linear-gradient(rgba(207, 242, 127, 0.38), rgba(207, 242, 127, 0.38));
-}
-
-/* ───────────────────────── notches ─────────────────────────
-   The hero's photo card has white tabs cut into its corners. Each tab draws
-   two small inverted corners so the cut reads as one continuous curve. */
-
-.notch {
-  position: absolute;
-  background: var(--paper);
-  --r: 22px;
-}
-.notch::before,
-.notch::after {
-  content: "";
-  position: absolute;
-  width: var(--r);
-  height: var(--r);
-  pointer-events: none;
-}
-.notch-tl {
-  top: 0;
-  left: 0;
-  border-bottom-right-radius: var(--r);
-}
-.notch-tl::before {
-  top: 0;
-  left: 100%;
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), var(--paper) var(--r));
-}
-.notch-tl::after {
-  top: 100%;
-  left: 0;
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--r) - 0.5px), var(--paper) var(--r));
-}
-.notch-bc {
-  bottom: 0;
-  border-top-left-radius: var(--r);
-  border-top-right-radius: var(--r);
-}
-.notch-bc::before {
-  bottom: 0;
-  right: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), var(--paper) var(--r));
-}
-.notch-bc::after {
-  bottom: 0;
-  left: 100%;
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--r) - 0.5px), var(--paper) var(--r));
-}
-.notch-br {
-  bottom: 0;
-  right: 0;
-  border-top-left-radius: var(--r);
-}
-.notch-br::before {
-  bottom: 0;
-  right: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), var(--paper) var(--r));
-}
-.notch-br::after {
-  bottom: 100%;
-  right: 0;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), var(--paper) var(--r));
-}
-
-/* A hotspot on the hero photo: a ring that keeps breathing out. */
-@keyframes na-ping {
-  from {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  to {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-.motion .ping::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  border: 1px solid var(--lime);
-  animation: na-ping 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* ───────────────────────── layout ─────────────────────────
@@ -414,7 +362,7 @@ html:not(.motion) .flow-packets {
   transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trail-dot {
-  background: var(--lime-deep);
+  background: var(--gold);
   transition: background-color 0.4s ease;
 }
 [data-hscroll][data-pinned] [data-hscroll-viewport] {
