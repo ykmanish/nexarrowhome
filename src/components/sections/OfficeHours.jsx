@@ -81,7 +81,7 @@ export default function OfficeHours() {
         </p>
         <p className="flex items-center gap-2 text-[14px] text-ink-soft">
           <span aria-hidden="true" className={cx("size-2 rounded-full", open ? "pulse-dot bg-ok" : "bg-accent")} />
-          {home ? (open ? "We are at our desks" : "We reply within 24 hours") : "Replies within 24 hours"}
+          <span>{home ? (open ? "We are at our desks" : "We reply within 24 hours") : "Replies within 24 hours"}</span>
         </p>
       </div>
 

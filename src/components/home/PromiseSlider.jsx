@@ -52,7 +52,7 @@ export default function PromiseSlider({ items, mark = false, label }) {
           {label}
         </p>
         <p aria-live="polite" className="font-display text-[1.6rem] leading-none tracking-[-0.03em]">
-          {index + 1}
+          <span>{index + 1}</span>
           <span className="text-[0.62em] text-muted">/{items.length}</span>
         </p>
       </div>

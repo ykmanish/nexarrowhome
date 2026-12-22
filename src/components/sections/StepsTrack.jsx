@@ -8,7 +8,7 @@ import { Button, Heading, Label, cx } from "@/components/site/ui";
 export default function StepsTrack({ label = "Step by step", lead, tail, steps, action }) {
   return (
     <section data-hscroll className="edge py-1.5 md:py-2.5">
-      <div className="flex flex-col justify-between gap-12 overflow-hidden rounded-[1.75rem] bg-night py-12 text-white md:rounded-4xl md:py-16 lg:min-h-[calc(100svh-1.25rem)] lg:pb-10 lg:pt-24">
+      <div data-hscroll-band className="flex flex-col justify-between gap-12 overflow-hidden rounded-[1.75rem] bg-night py-12 text-white md:rounded-4xl md:py-16 lg:min-h-[calc(100svh-1.25rem)] lg:pb-10 lg:pt-24">
         <div className="flex flex-wrap items-end justify-between gap-8 px-5 md:px-8 lg:px-12">
           <div>
             <div data-anim="fade">

@@ -96,9 +96,7 @@ export default function ServicesSlider({ items }) {
         <div className="flex items-end justify-between gap-6 md:col-span-2 lg:col-span-1 lg:flex-col lg:items-start">
           <div aria-live="polite">
             <p className="flex items-start font-display text-[clamp(4rem,6.4vw,8rem)] leading-[0.8] tracking-[-0.055em]">
-              <span className="sr-only">
-                Service {index + 1} of {count}
-              </span>
+              <span className="sr-only">{`Service ${index + 1} of ${count}`}</span>
               <span aria-hidden="true" className="roll-mask flex">
                 {pad(index + 1)
                   .split("")

@@ -28,6 +28,10 @@ const external = company.booking ? { target: "_blank", rel: "noopener noreferrer
  * with all service lines; on phones everything sits in one full-screen sheet.
  * `services` carries only what the menus show, so the full service texts stay
  * out of the browser bundle.
+ *
+ * Every label sits in a span of its own. Browser translation swaps bare text
+ * for elements React does not know, and the dot that comes and goes in front
+ * of a label then has nothing left to stand before: the whole page crashed.
  */
 export default function Header({ services }) {
   const pathname = usePathname();
@@ -35,6 +39,8 @@ export default function Header({ services }) {
   const [away, setAway] = useState(false);
   const [panel, setPanel] = useState(false);
   const [sheet, setSheet] = useState(false);
+  // The panel's pictures are fetched once somebody reaches for the header.
+  const [reached, setReached] = useState(false);
   const headRef = useRef(null);
   const closeRef = useRef(null);
   const menuRef = useRef(null);
@@ -99,8 +105,12 @@ export default function Header({ services }) {
         ref={headRef}
         data-solid={solid || panel || undefined}
         data-away={(away && !panel) || undefined}
+        onPointerEnter={() => setReached(true)}
         onMouseLeave={() => setPanel(false)}
-        onFocus={() => setAway(false)}
+        onFocus={() => {
+          setAway(false);
+          setReached(true);
+        }}
         onBlur={(e) => {
           if (!headRef.current?.contains(e.relatedTarget)) setPanel(false);
         }}
@@ -133,7 +143,7 @@ export default function Header({ services }) {
                         className={cx(common, panel && "opacity-100")}
                       >
                         {dot}
-                        {item.label}
+                        <span>{item.label}</span>
                         <span className="rounded-full bg-accent px-1.5 py-[3px] text-[10.5px] leading-none text-accent-ink">{services.length}</span>
                       </button>
                     );
@@ -147,7 +157,7 @@ export default function Header({ services }) {
                       className={common}
                     >
                       {dot}
-                      {item.label}
+                      <span>{item.label}</span>
                     </Link>
                   );
                 })}
@@ -218,7 +228,7 @@ export default function Header({ services }) {
                     className="group flex h-full flex-col gap-4 rounded-3xl bg-paper p-3 transition-colors duration-300 hover:bg-stone"
                   >
                     <span className="relative block aspect-[2.1] overflow-hidden rounded-2xl bg-stone">
-                      <Art name={s.art} sizes="220px" className="transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.06]" />
+                      {reached && <Art name={s.art} sizes="220px" className="transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.06]" />}
                     </span>
                     <span className="px-1.5 pb-1.5">
                       <span className="block text-[15px] leading-tight">{s.name}</span>
@@ -272,7 +282,7 @@ export default function Header({ services }) {
                   <Link href={item.href} className="group flex items-center justify-between py-3.5">
                     <span className="flex items-center gap-3 font-display text-[2.1rem] leading-none">
                       {isWithin(pathname, item.href) && <span aria-hidden="true" className="size-2 rounded-full bg-accent" />}
-                      {item.label}
+                      <span>{item.label}</span>
                     </span>
                     <ArrowSwap up size={20} className="text-white/60" />
                   </Link>

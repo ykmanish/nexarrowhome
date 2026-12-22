@@ -2,7 +2,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const live = process.env.NODE_ENV === "production";
 
 /** Sent with every response. */
 const securityHeaders = [
@@ -72,15 +71,11 @@ const nextConfig = {
       { source: "/portfolio", destination: "/work", permanent: true },
       { source: "/blog", destination: "/insights", permanent: true },
       { source: "/blog/:slug", destination: "/insights/:slug", permanent: true },
-      // The two earlier drafts of the site stay open while developing. On the
-      // live site they lead to the real pages.
-      ...(live
-        ? [
-            { source: "/v2", destination: "/", permanent: true },
-            { source: "/v2/:path*", destination: "/:path*", permanent: true },
-            { source: "/newone", destination: "/", permanent: true },
-          ]
-        : []),
+      // The two earlier drafts of the site no longer fit its content, so their
+      // addresses lead to the real pages.
+      { source: "/v2", destination: "/", permanent: true },
+      { source: "/v2/:path*", destination: "/:path*", permanent: true },
+      { source: "/newone", destination: "/", permanent: true },
     ];
   },
 };

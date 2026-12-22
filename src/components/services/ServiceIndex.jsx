@@ -46,7 +46,7 @@ export default function ServiceIndex({ items }) {
             </div>
           ))}
           <span className="absolute bottom-6 left-6 rounded-full bg-white px-4 py-2.5 text-[14px] leading-none text-[#0b0c10]" style={{ zIndex: items.length }}>
-            {items[active].code} of {items.length}
+            {`${items[active].code} of ${items.length}`}
           </span>
         </div>
       </div>

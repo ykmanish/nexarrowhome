@@ -336,15 +336,21 @@ function buildCounters() {
 /* ───────────────────────── pinned horizontal track ───────────────────────── */
 
 /**
- * Pins a section and walks its track sideways as the page scrolls. Desktop
+ * Holds a band still and walks its track sideways as the page scrolls. Desktop
  * only: on touch widths the same track is a native swipeable row.
+ *
+ * What gets pinned is the band inside the section, never the section itself.
+ * GSAP moves whatever it pins into a box of its own, and React takes a page
+ * down by removing its sections from where it put them: with the section
+ * boxed in, leaving the page by a link crashed the site.
  */
 function buildHorizontal(mm) {
   mm.add("(min-width: 1024px)", () => {
     all("[data-hscroll]").forEach((section) => {
+      const band = section.querySelector("[data-hscroll-band]");
       const viewport = section.querySelector("[data-hscroll-viewport]");
       const track = section.querySelector("[data-hscroll-track]");
-      if (!viewport || !track) return;
+      if (!band || !viewport || !track) return;
 
       // Travel until the last card meets the viewport's right padding edge.
       const distance = () => {
@@ -363,7 +369,7 @@ function buildHorizontal(mm) {
           trigger: section,
           start: "top top",
           end: () => `+=${distance()}`,
-          pin: true,
+          pin: band,
           scrub: 0.6,
           invalidateOnRefresh: true,
         },
