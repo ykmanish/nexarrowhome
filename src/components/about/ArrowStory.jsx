@@ -2,8 +2,8 @@
 "use client";
 
 import { useRef } from "react";
+import { createArrow } from "@/lib/arrow";
 import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenNear } from "@/lib/motion";
-import { FRAMES, createSpinner } from "@/lib/spinner";
 import { Label, Words } from "@/components/site/ui";
 
 /**
@@ -19,13 +19,11 @@ export default function ArrowStory({ items }) {
 
   useIsomorphicLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const build = (spinner) => {
-      const turn = { f: 0 };
+    const build = (pose) => {
       const slides = gsap.utils.toArray("[data-item]");
       const tl = gsap.timeline({
         scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.7 },
         onUpdate: () => {
-          spinner.draw(turn.f);
           count.current.textContent = Math.min(slides.length, 1 + Math.floor((tl.time() + 0.45) / 2));
         },
       });
@@ -42,17 +40,18 @@ export default function ArrowStory({ items }) {
           tl.to(words, { yPercent: -125, duration: 0.5, stagger: 0.04, ease: "power2.in" }, at + 1.4)
             .to(copy, { y: -20, autoAlpha: 0, duration: 0.4, ease: "power1.in" }, at + 1.4)
             .to(slide, { autoAlpha: 0, duration: 0.01 }, at + 1.99)
-            .to(turn, { f: FRAMES * (i + 1), duration: 1.5, ease: "power1.inOut" }, at + 1.1);
+            .to(pose, { turn: i + 1, duration: 1.5, ease: "power1.inOut" }, at + 1.1);
         }
       });
       tl.to({}, { duration: 0.9 }, (slides.length - 1) * 2 + 1);
       tl.fromTo("[data-line]", { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: "none" }, 0);
     };
     return whenNear(track.current, () => {
-      const spinner = createSpinner(canvas.current, still.current);
-      const ctx = gsap.context(() => build(spinner), track);
+      const pose = { turn: 0, x: 0, y: 0 };
+      const stopArrow = createArrow(canvas.current, still.current, pose);
+      const ctx = gsap.context(() => build(pose), track);
       return () => {
-        spinner.stop();
+        stopArrow();
         ctx.revert();
       };
     });
@@ -77,16 +76,16 @@ export default function ArrowStory({ items }) {
               <div className="relative aspect-square w-[min(80vw,38svh)] lg:w-[min(42vw,70svh)]">
                 <img
                   ref={still}
-                  src="/art/spin/still.webp"
-                  srcSet="/art/spin/still-640.webp 640w, /art/spin/still.webp 1100w"
+                  src="/art/arrow.webp"
+                  srcSet="/art/arrow-640.webp 640w, /art/arrow.webp 1200w"
                   sizes="(max-width: 1023px) 80vw, 42vw"
                   alt="The Nexarrow arrow in orange, in three dimensions"
-                  width={1100}
-                  height={1100}
+                  width={1200}
+                  height={1200}
                   loading="lazy"
                   className="absolute inset-0 size-full"
                 />
-                <canvas ref={canvas} width={620} height={620} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+                <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
               </div>
             </div>
             <ul className="relative h-full space-y-12">

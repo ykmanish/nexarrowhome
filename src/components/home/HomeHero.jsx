@@ -4,9 +4,9 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { bookingHref, company } from "@/content/company";
+import { createArrow } from "@/lib/arrow";
 import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenIdle } from "@/lib/motion";
 import { paths } from "@/lib/routes";
-import { FRAMES, createSpinner } from "@/lib/spinner";
 import { ArrowSwap, GiantWordmark, Words, cx } from "@/components/site/ui";
 
 /** What goes in on the left of the arrow, and what comes out on the right. */
@@ -15,6 +15,18 @@ const PAIRS = [
   { from: "Visitor", to: "Customer", note: "Design, speed and search" },
   { from: "Launch", to: "Growth", note: "Hosting, support and new features" },
 ];
+
+/**
+ * Opens a court as a growing circle, for `p` from 0 to 1. Only the circle and
+ * its content are scaled, against each other, so nothing is painted again while
+ * it moves. At 0 the court lies there full size but unseen, ready to be used.
+ */
+function openCourt(court, p) {
+  const s = p > 0 ? 0.02 + 0.98 * p : 1;
+  court.style.opacity = p > 0 ? 1 : 0.001;
+  court.style.transform = `scale(${s})`;
+  court.firstElementChild.style.transform = `scale(${1 / s})`;
+}
 
 const external = company.booking ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
@@ -36,8 +48,8 @@ export default function HomeHero() {
     // At rest the poster needs no script, so the scene can wait for a pause.
     return whenIdle(() => {
       const root = stage.current;
-      const spinner = createSpinner(canvas.current, still.current);
-      const turn = { f: 0 };
+      const at = { turn: 0, x: 0, y: 0 };
+      const stopArrow = createArrow(canvas.current, still.current, at);
       const $ = gsap.utils.selector(root);
       let removePointer = () => {};
 
@@ -52,34 +64,34 @@ export default function HomeHero() {
         const pairs = PAIRS.map((_, i) => ({
           box: $(`[data-pair="${i}"]`),
           words: $(`[data-pair="${i}"] [data-roll]`),
-          court: $(`[data-court="${i}"]`),
+          court: $(`[data-court="${i}"]`)[0],
+          open: { p: 0 },
         }));
 
         const tl = gsap.timeline({
           defaults: { ease: "power2.inOut" },
           scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.7, invalidateOnRefresh: true },
-          onUpdate: () => spinner.draw(turn.f),
         });
 
         tl.to($("[data-out]"), { y: -70, autoAlpha: 0, duration: 1.3, ease: "power1.in" }, 0)
           .to($("[data-letter-outer]"), { yPercent: 125, duration: 1.7, stagger: 0.09, ease: "power2.in" }, 0)
-          .to(arrow.current, { x: centre.x, y: centre.y, duration: 2.6 }, 0)
-          .to(turn, { f: FRAMES, duration: 2.9, ease: "none" }, 0);
+          .to(arrow.current, { x: centre.x, y: centre.y, duration: 2.9 }, 0)
+          .to(at, { turn: 1, duration: 3.6, ease: "sine.inOut" }, 0);
 
         // Each pair is hidden in CSS and switched on for its own turn, so it stays
         // hidden when ScrollTrigger resets the timeline to measure the page.
-        pairs.forEach(({ box, words, court }, i) => {
-          const at = 2 + i * 2.7;
+        pairs.forEach(({ box, words, court, open }, i) => {
+          const from = 2.3 + i * 3;
           if (i > 0) {
-            tl.to(pairs[i - 1].words, { yPercent: -120, duration: 0.8, stagger: 0.06, ease: "power2.in" }, at - 0.5)
-              .to(turn, { f: FRAMES * (i + 1), duration: 1.7, ease: "power1.inOut" }, at - 0.6)
-              .fromTo(court, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(76% at 50% 50%)", duration: 1.5, ease: "power1.inOut" }, at - 0.45);
+            tl.to(pairs[i - 1].words, { yPercent: -120, duration: 0.8, stagger: 0.06, ease: "power2.in" }, from - 0.5)
+              .to(at, { turn: i + 1, duration: 2.7, ease: "sine.inOut" }, from - 1.1)
+              .to(open, { p: 1, duration: 1.7, ease: "power1.inOut", onUpdate: () => openCourt(court, open.p) }, from - 0.5);
           }
-          tl.to(box, { autoAlpha: 1, duration: 0.01 }, at).fromTo(
+          tl.to(box, { autoAlpha: 1, duration: 0.01 }, from).fromTo(
             words,
             { yPercent: 120 },
             { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power2.out", immediateRender: false },
-            at,
+            from,
           );
         });
 
@@ -89,29 +101,36 @@ export default function HomeHero() {
           root,
           { clipPath: "inset(0px 0px 0px 0px round 0px)" },
           { clipPath: () => `inset(0px ${edge()}px 0px ${edge()}px round 32px)`, duration: 1, ease: "power1.inOut" },
-          9.1,
+          10,
         );
 
-        /* The arrow and the court lean a little with the pointer. */
+        /* The arrow drifts and turns a little towards the pointer. */
         if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-          const ax = gsap.quickTo($("[data-lean]"), "x", { duration: 1.1, ease: "power3" });
-          const ay = gsap.quickTo($("[data-lean]"), "y", { duration: 1.1, ease: "power3" });
+          const slow = { duration: 1.1, ease: "power3" };
+          const [ax, ay] = ["x", "y"].map((axis) => gsap.quickTo($("[data-lean]"), axis, slow));
+          const [tx, ty] = ["x", "y"].map((axis) => gsap.quickTo(at, axis, slow));
           const move = (e) => {
-            ax((e.clientX / window.innerWidth - 0.5) * 34);
-            ay((e.clientY / window.innerHeight - 0.5) * 26);
+            const x = e.clientX / window.innerWidth - 0.5;
+            const y = e.clientY / window.innerHeight - 0.5;
+            ax(x * 34);
+            ay(y * 26);
+            tx(x * 2);
+            ty(y * 2);
           };
           root.addEventListener("pointermove", move);
           removePointer = () => root.removeEventListener("pointermove", move);
         }
       }, root);
 
-      // The other courts are clipped to nothing until their turn, so the browser
-      // would only decode them mid-animation. Ask for it now.
-      $("[data-court] img").forEach((img) => img.decode?.().catch(() => {}));
+      // Have the other courts painted before their turn, not in the middle of it.
+      $("[data-court]").forEach((court) => {
+        const ready = () => court.style.opacity === "" && openCourt(court, 0);
+        court.querySelector("img").decode().then(ready, ready);
+      });
 
       return () => {
         removePointer();
-        spinner.stop();
+        stopArrow();
         ctx.revert();
       };
     });
@@ -132,10 +151,14 @@ export default function HomeHero() {
           <span data-out className="veil-top absolute inset-0" style={{ "--court": "#1f7793" }} />
         </div>
         {["green", "ink"].map((name, i) => (
-          <picture key={name} data-court={i + 1} className="hero-court absolute inset-0">
-            <source media="(max-width: 767px)" srcSet={`/art/ground-${name}-tall.webp`} />
-            <img src={`/art/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
-          </picture>
+          <div key={name} data-court={i + 1} aria-hidden="true" className="hero-court">
+            <div>
+              <picture>
+                <source media="(max-width: 767px)" srcSet={`/art/ground-${name}-tall.webp`} />
+                <img src={`/art/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+              </picture>
+            </div>
+          </div>
         ))}
 
         <div className="absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
@@ -188,16 +211,16 @@ export default function HomeHero() {
                 <div data-hover className="relative aspect-square">
                 <img
                   ref={still}
-                  src="/art/spin/still.webp"
-                  srcSet="/art/spin/still-640.webp 640w, /art/spin/still.webp 1100w"
+                  src="/art/arrow.webp"
+                  srcSet="/art/arrow-640.webp 640w, /art/arrow.webp 1200w"
                   sizes="(max-width: 767px) 74vw, 39vw"
                   alt=""
-                  width={1100}
-                  height={1100}
+                  width={1200}
+                  height={1200}
                   fetchPriority="high"
                   className="absolute inset-0 size-full"
                 />
-                <canvas ref={canvas} width={620} height={620} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+                <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
                 </div>
               </div>
             </div>

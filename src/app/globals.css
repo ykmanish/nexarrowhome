@@ -665,7 +665,7 @@ summary {
   min-height: 600px;
 }
 .motion .hero-track {
-  height: 330svh;
+  height: 380svh;
 }
 .hero-arrow {
   --w: min(76vw, 42svh);
@@ -673,8 +673,28 @@ summary {
   left: calc(50% - var(--w) / 2);
   bottom: 5.5svh;
 }
+/* A circle just wider than the stage's diagonal, with a stage-sized court in it. */
 .hero-court {
-  clip-path: circle(0% at 50% 50%);
+  --d: calc((100vw + 100lvh) * 0.77);
+  position: absolute;
+  left: calc(50% - var(--d) / 2);
+  top: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+}
+.hero-court > div {
+  position: absolute;
+  left: calc(50% - 50vw);
+  top: calc(50% - 50lvh);
+  width: 100vw;
+  height: 100lvh;
+}
+.motion .hero-court,
+.motion .hero-court > div {
+  will-change: transform;
 }
 html:not(.motion) .hero-act {
   display: none;
@@ -689,7 +709,7 @@ html:not(.motion) .hero-act {
 }
 @media (width >= 48rem) {
   .motion .hero-track {
-    height: 380svh;
+    height: 450svh;
   }
   .hero-arrow {
     --w: min(41vw, 76svh);
