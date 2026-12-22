@@ -3,38 +3,41 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, ChevronRight, Code2, Menu, X } from "lucide-react";
-import { company } from "@/content/company";
-import { services } from "@/content/services";
-import { isWithin, paths } from "@/lib/routes";
+import { Menu, X } from "lucide-react";
+import { bookingHref, company } from "@/content/company";
 import { getLenis } from "@/lib/motion";
+import { isWithin, paths } from "@/lib/routes";
+import EmailLink from "./EmailLink";
 import ThemeToggle from "./ThemeToggle";
-import { SERVICE_ICONS } from "./serviceIcons";
-import { ArrowChip, Button, Logo, StarRing, cx } from "./ui";
+import { Art, ArrowSwap, Logo, cx } from "./ui";
 
 const NAV = [
-  { href: paths.home, label: "Home" },
   { href: paths.services, label: "Services", panel: true },
   { href: paths.work, label: "Playbooks" },
-  { href: paths.approach, label: "Approach" },
+  { href: paths.approach, label: "Process" },
   { href: paths.about, label: "About" },
   { href: paths.insights, label: "Insights" },
 ];
 
-const MOBILE_NAV = [...NAV, { href: paths.partners, label: "Partners" }, { href: paths.contact, label: "Contact" }];
+const external = company.booking ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 /**
- * A slim navy utility bar with the company facts, then the main bar: the
- * logo, plain text links with an EU-blue underline for the current page, and
- * the contact button with the theme switch. The bar sticks and frosts once
- * the page scrolls.
+ * The header: logo and pages on the left, theme and call to action on the
+ * right, edge to edge. Transparent over a page's opening, glass once the page
+ * scrolls, and out of the way while reading down. "Services" opens a panel
+ * with all service lines; on phones everything sits in one full-screen sheet.
+ * `services` carries only what the menus show, so the full service texts stay
+ * out of the browser bundle.
  */
-export default function Header() {
+export default function Header({ services }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const [away, setAway] = useState(false);
   const [panel, setPanel] = useState(false);
   const [sheet, setSheet] = useState(false);
-  const headerRef = useRef(null);
+  const headRef = useRef(null);
+  const closeRef = useRef(null);
+  const menuRef = useRef(null);
 
   // Close both menus when the route changes, during render, so a navigation
   // never paints a frame with the menu still open.
@@ -43,10 +46,19 @@ export default function Header() {
     setLastPath(pathname);
     setPanel(false);
     setSheet(false);
+    setAway(false);
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setSolid(y > 24);
+      // Ignore the few pixels a trackpad jitters by.
+      if (Math.abs(y - last) < 6) return;
+      setAway(y > last && y > 320);
+      last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -62,232 +74,234 @@ export default function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Freeze the page behind the mobile sheet.
+  // Freeze the page behind the mobile sheet, and hand focus back afterwards.
   useEffect(() => {
     if (!sheet) return undefined;
     const lenis = getLenis();
+    const opener = menuRef.current;
     lenis?.stop();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const behind = document.querySelectorAll(".site-head, #main, footer");
+    behind.forEach((el) => (el.inert = true));
+    closeRef.current?.focus({ preventScroll: true });
     return () => {
       lenis?.start();
       document.body.style.overflow = prev;
+      behind.forEach((el) => (el.inert = false));
+      opener?.focus({ preventScroll: true });
     };
   }, [sheet]);
 
   return (
     <>
-      {/* Utility bar: the facts a European buyer checks first. */}
-      <div className="gutter hidden h-9 items-center justify-between bg-night text-[12.5px] text-white/75 md:flex">
-        <p className="flex items-center gap-2.5">
-          <StarRing className="size-4 text-gold" strokeWidth={2.4} />
-          <span>
-            EU-registered software company · {company.city} · Reg.{" "}
-            <a href={company.registerUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
-              {company.registry}
-            </a>
-          </span>
-        </p>
-        <p className="flex items-center gap-5">
-          <span>Replies {company.reply}</span>
-          <a href={`mailto:${company.email}`} className="hover:text-white">
-            {company.email}
-          </a>
-        </p>
-      </div>
-
       <header
-        ref={headerRef}
+        ref={headRef}
+        data-solid={solid || panel || undefined}
+        data-away={(away && !panel) || undefined}
         onMouseLeave={() => setPanel(false)}
+        onFocus={() => setAway(false)}
         onBlur={(e) => {
-          if (!headerRef.current?.contains(e.relatedTarget)) setPanel(false);
+          if (!headRef.current?.contains(e.relatedTarget)) setPanel(false);
         }}
-        className={cx(
-          "sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-500",
-          scrolled || panel
-            ? "border-line bg-paper/95 shadow-[0_8px_24px_-20px_rgba(7,29,82,.45)] backdrop-blur-xl"
-            : "border-line bg-paper",
-        )}
+        className="site-head fixed inset-x-0 top-0 z-50"
       >
-        <div className="gutter flex h-[72px] items-center justify-between gap-6">
-          <Link href={paths.home} aria-label={`${company.short} home`} className="shrink-0">
-            <Logo />
-          </Link>
+        <div className="site-head-bar">
+          <div className="gutter flex h-[68px] items-center justify-between gap-6">
+            <div className="flex items-center gap-10 xl:gap-14">
+              <Link href={paths.home} aria-label={`${company.short}, home`} className="flex shrink-0 items-center">
+                <Logo compact />
+              </Link>
 
-          <nav aria-label="Primary" className="hidden h-full items-stretch gap-1 lg:flex">
-            {NAV.map((item) => {
-              const active = isWithin(pathname, item.href);
-              const common = cx(
-                "relative inline-flex items-center gap-1 px-3.5 text-[15px] transition-colors duration-300",
-                "after:absolute after:inset-x-3.5 after:bottom-0 after:h-[3px] after:origin-left after:bg-accent after:transition-transform after:duration-300 dark:after:bg-gold",
-                active ? "text-ink after:scale-x-100" : "text-ink-soft after:scale-x-0 hover:text-ink hover:after:scale-x-100",
-              );
-              if (item.panel) {
-                return (
-                  <button
-                    key={item.href}
-                    type="button"
-                    onMouseEnter={() => setPanel(true)}
-                    onFocus={() => setPanel(true)}
-                    onClick={() => setPanel((p) => !p)}
-                    aria-expanded={panel}
-                    className={cx(common, panel && "text-ink after:scale-x-100")}
-                  >
-                    {item.label}
-                    <ChevronDown size={14} strokeWidth={1.8} className={cx("transition-transform duration-300", panel && "rotate-180")} />
-                  </button>
-                );
-              }
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onMouseEnter={() => setPanel(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={common}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+              <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+                {NAV.map((item) => {
+                  const active = isWithin(pathname, item.href);
+                  const common = cx(
+                    "relative inline-flex h-[68px] items-center gap-2 text-[14.5px] transition-opacity duration-300",
+                    active ? "opacity-100" : "opacity-75 hover:opacity-100",
+                  );
+                  const dot = active && <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />;
+                  if (item.panel) {
+                    return (
+                      <button
+                        key={item.href}
+                        type="button"
+                        onMouseEnter={() => setPanel(true)}
+                        onClick={() => setPanel((p) => !p)}
+                        aria-expanded={panel}
+                        aria-controls="services-panel"
+                        className={cx(common, panel && "opacity-100")}
+                      >
+                        {dot}
+                        {item.label}
+                        <span className="rounded-full bg-accent px-1.5 py-[3px] text-[10.5px] leading-none text-accent-ink">{services.length}</span>
+                      </button>
+                    );
+                  }
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onMouseEnter={() => setPanel(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={common}
+                    >
+                      {dot}
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
 
-          <div className="flex shrink-0 items-center gap-2" onMouseEnter={() => setPanel(false)}>
-            <Link
-              href={paths.contact}
-              className="group hidden h-11 items-center gap-2 rounded-md bg-accent px-5 text-[15px] font-medium text-accent-ink transition-colors hover:bg-accent-deep sm:inline-flex"
-            >
-              Contact us
-              <ChevronRight size={15} strokeWidth={2} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-            </Link>
-            <span className="hidden sm:block">
-              <ThemeToggle />
-            </span>
-            <button
-              type="button"
-              onClick={() => setSheet(true)}
-              aria-label="Open menu"
-              aria-expanded={sheet}
-              className="grid size-11 place-items-center rounded-md border border-line-strong text-ink transition-colors hover:border-accent lg:hidden"
-            >
-              <Menu size={18} strokeWidth={1.8} />
-            </button>
+            <div className="flex shrink-0 items-center gap-2.5" onMouseEnter={() => setPanel(false)}>
+              <ThemeToggle className="hidden sm:grid" />
+              <Link
+                href={paths.contact}
+                className="hidden h-9 items-center px-3 text-[14.5px] opacity-75 transition-opacity duration-300 hover:opacity-100 xl:inline-flex"
+              >
+                Contact
+              </Link>
+              <a
+                href={bookingHref}
+                {...external}
+                className="group hidden h-9 items-center gap-3 rounded-full pl-4 pr-3.5 text-[14px] transition-colors duration-300 sm:inline-flex"
+                style={{ background: "var(--h-fg)", color: "var(--h-bg)" }}
+              >
+                Book a call
+                <ArrowSwap up size={14} />
+              </a>
+              <button
+                ref={menuRef}
+                type="button"
+                onClick={() => setSheet(true)}
+                aria-label="Open menu"
+                aria-expanded={sheet}
+                className="grid size-10 place-items-center rounded-full border lg:hidden"
+                style={{ borderColor: "var(--h-line)" }}
+              >
+                <Menu size={18} strokeWidth={1.7} />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Services panel: an introduction on EU blue beside the four service lines. */}
+        {/* Services panel */}
         <div
+          id="services-panel"
+          inert={!panel}
           className={cx(
-            "absolute inset-x-0 top-full hidden border-b border-line bg-paper shadow-[0_30px_60px_-30px_rgba(7,29,82,.35)] transition-all duration-300 ease-[cubic-bezier(.22,1,.36,1)] lg:block",
-            panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
+            "edge absolute inset-x-0 top-full hidden pt-2 text-ink transition-[opacity,transform,visibility] duration-500 ease-[var(--ease)] lg:block",
+            panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0",
           )}
         >
-          <div className="gutter grid grid-cols-[1fr_3fr] gap-8 py-8">
-            <div className="relative flex flex-col justify-between overflow-hidden rounded-lg bg-accent p-7 text-accent-ink dark:bg-night-2 dark:text-white">
-              <StarRing className="pointer-events-none absolute -bottom-16 -right-16 size-56 text-white/15" />
-              <div className="relative">
-                <p className="text-[12.5px] uppercase tracking-[0.18em] text-white/70">What we do</p>
-                <p className="mt-4 font-display text-[28px] leading-[1.08] tracking-[-0.02em]">Four disciplines, one team.</p>
-              </div>
-              <Link href={paths.services} className="group relative mt-8 inline-flex items-center gap-3 text-[15px] font-medium">
-                All services
-                <ArrowChip className="bg-white text-[#003399]" size="size-8" />
-              </Link>
-            </div>
-            <ul className="grid grid-cols-4 gap-4">
-              {services.map((s) => {
-                const Icon = SERVICE_ICONS[s.slug] || Code2;
-                return (
-                  <li key={s.slug}>
-                    <Link
-                      href={paths.service(s.slug)}
-                      className="group flex h-full flex-col rounded-lg border border-line p-5 transition-colors duration-300 hover:border-accent hover:bg-mist dark:hover:border-eu"
-                    >
-                      <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent dark:text-eu">
-                        <Icon size={18} strokeWidth={1.7} />
-                      </span>
-                      <span className="mt-6 block font-display text-[19px] leading-tight tracking-[-0.015em] text-ink">{s.name}</span>
-                      <span className="mt-1.5 block text-[14px] leading-snug text-muted">{s.short}</span>
-                      <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[14px] font-medium text-accent dark:text-eu">
-                        Learn more
-                        <ArrowUpRight size={14} strokeWidth={2} className="transition-transform duration-300 group-hover:rotate-45" />
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
+          <div className="grid grid-cols-[17rem_1fr] gap-2 rounded-4xl border border-line bg-mist p-2">
+            <Link
+              href={paths.services}
+              className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl bg-[#0b0c10] p-6 text-white"
+            >
+              <span className="text-[13px] text-white/60">What we build</span>
+              <span>
+                <span className="block font-display text-[1.9rem] leading-[1.05]">Ten services, one team.</span>
+                <span className="mt-5 inline-flex items-center gap-3 text-[14px]">
+                  <span className="link-line">See all services</span>
+                  <ArrowSwap up size={14} />
+                </span>
+              </span>
+            </Link>
+            <ul className="grid grid-cols-5 gap-2">
+              {services.map((s) => (
+                <li key={s.slug}>
+                  <Link
+                    href={paths.service(s.slug)}
+                    aria-current={pathname === paths.service(s.slug) ? "page" : undefined}
+                    className="group flex h-full flex-col gap-4 rounded-3xl bg-paper p-3 transition-colors duration-300 hover:bg-stone"
+                  >
+                    <span className="relative block aspect-[2.1] overflow-hidden rounded-2xl bg-stone">
+                      <Art name={s.art} sizes="220px" className="transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.06]" />
+                    </span>
+                    <span className="px-1.5 pb-1.5">
+                      <span className="block text-[15px] leading-tight">{s.name}</span>
+                      <span className="mt-1.5 block text-[12.5px] leading-snug text-muted">{s.short}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
       </header>
 
-      {/* Mobile sheet */}
+      {/* Phone and tablet sheet */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
         inert={!sheet}
         className={cx(
-          "fixed inset-0 z-[70] flex flex-col bg-paper transition-[opacity,visibility] duration-300 lg:hidden",
-          sheet ? "visible opacity-100" : "invisible opacity-0",
+          "fixed inset-0 z-[70] flex flex-col bg-[#0b0c10] text-white duration-700 ease-[var(--ease)] lg:hidden",
+          // Shown at once when it opens, so the close button can take the focus.
+          sheet ? "visible transition-[clip-path] [clip-path:inset(0_0_0_0)]" : "invisible transition-[clip-path,visibility] [clip-path:inset(0_0_100%_0)]",
         )}
       >
-        <div className="gutter flex h-[72px] shrink-0 items-center justify-between border-b border-line">
-          <Logo />
+        <div className="gutter flex h-[68px] shrink-0 items-center justify-between">
+          <Logo compact onDark />
           <button
+            ref={closeRef}
             type="button"
             onClick={() => setSheet(false)}
             aria-label="Close menu"
-            className="grid size-11 place-items-center rounded-md border border-line-strong text-ink"
+            className="grid size-10 place-items-center rounded-full border border-white/30"
           >
-            <X size={17} strokeWidth={1.8} />
+            <X size={17} strokeWidth={1.7} />
           </button>
         </div>
 
-        <div data-lenis-prevent className="gutter flex flex-1 flex-col overflow-y-auto pb-8">
-          <nav aria-label="Mobile" className="mt-2 border-t border-line">
-            {MOBILE_NAV.map((item, i) => (
-              <div
-                key={item.href}
-                className={cx("border-b border-line transition-all duration-500", sheet ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0")}
-                style={{ transitionDelay: sheet ? `${60 + i * 40}ms` : "0ms" }}
-              >
-                <Link href={item.href} className="flex items-center justify-between py-4">
-                  <span
-                    className={cx(
-                      "flex items-center gap-3 font-display text-[28px] leading-none tracking-[-0.02em]",
-                      isWithin(pathname, item.href) ? "text-ink" : "text-ink-soft",
-                    )}
-                  >
-                    {isWithin(pathname, item.href) && <span className="gold-rule" />}
-                    {item.label}
-                  </span>
-                  <ArrowUpRight size={18} strokeWidth={1.6} className="text-muted" />
-                </Link>
-                {item.panel && (
-                  <ul className="-mt-1 grid grid-cols-2 gap-2 pb-4">
-                    {services.map((s) => (
-                      <li key={s.slug}>
-                        <Link href={paths.service(s.slug)} className="block rounded-md bg-mist px-4 py-2.5 text-[14px] text-ink-soft">
-                          {s.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
+        <div data-lenis-prevent className="gutter flex flex-1 flex-col overflow-y-auto pb-8 pt-4">
+          <nav aria-label="Mobile">
+            <ul>
+              {[...NAV, { href: paths.contact, label: "Contact" }].map((item, i) => (
+                <li
+                  key={item.href}
+                  className={cx(
+                    "border-b border-white/12 transition-[transform,opacity] duration-700 ease-[var(--ease)]",
+                    sheet ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
+                  )}
+                  style={{ transitionDelay: sheet ? `${140 + i * 50}ms` : "0ms" }}
+                >
+                  <Link href={item.href} className="group flex items-center justify-between py-3.5">
+                    <span className="flex items-center gap-3 font-display text-[2.1rem] leading-none">
+                      {isWithin(pathname, item.href) && <span aria-hidden="true" className="size-2 rounded-full bg-accent" />}
+                      {item.label}
+                    </span>
+                    <ArrowSwap up size={20} className="text-white/60" />
+                  </Link>
+                  {item.panel && (
+                    <ul className="flex flex-wrap gap-1.5 pb-4">
+                      {services.map((s) => (
+                        <li key={s.slug}>
+                          <Link href={paths.service(s.slug)} className="inline-flex rounded-full bg-white/10 px-3.5 py-2.5 text-[13.5px] leading-none text-white/85">
+                            {s.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
           </nav>
 
-          <div className="mt-auto space-y-4 pt-10">
-            <Button href={`${paths.contact}#book`} variant="ink" className="w-full justify-between">
-              Book a call
-            </Button>
-            <div className="flex items-center justify-between gap-4">
-              <a href={`mailto:${company.email}`} className="text-[15px] text-ink-soft">
-                {company.email}
-              </a>
-              <ThemeToggle />
+          <div className="mt-auto space-y-5 pt-10">
+            <a href={bookingHref} {...external} className="btn btn-accent group w-full justify-between">
+              <span className="relative">Book a free call</span>
+              <ArrowSwap className="relative" />
+            </a>
+            <div className="flex items-center justify-between gap-4 text-[14.5px] text-white/70">
+              <EmailLink className="link-line" />
+              <span style={{ "--h-fg": "#ffffff", "--h-bg": "#0b0c10", "--h-line": "rgb(255 255 255 / .38)" }}>
+                <ThemeToggle />
+              </span>
             </div>
           </div>
         </div>

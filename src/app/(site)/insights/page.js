@@ -1,88 +1,73 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import PageHero, { HeroFigure } from "@/components/sections/PageHero";
 import InsightCard from "@/components/sections/InsightCard";
-import { Cover } from "@/components/site/visuals";
-import { Chip, Section, TextLink } from "@/components/site/ui";
-import { insights } from "@/content/insights";
-import { paths } from "@/lib/routes";
-import { pageMeta } from "@/lib/meta";
+import PageHero from "@/components/sections/PageHero";
 import JsonLd from "@/components/site/JsonLd";
+import { ArrowSwap, Art, Chip, Section, SectionHead } from "@/components/site/ui";
+import { insights } from "@/content/insights";
 import { pageSeo } from "@/content/seo";
+import { pageMeta } from "@/lib/meta";
+import { paths } from "@/lib/routes";
 import { itemList, webPage } from "@/lib/schema";
 
-export const metadata = pageMeta({ ...pageSeo.insights, path: paths.insights });
+const meta = pageMeta({ ...pageSeo.insights, path: paths.insights });
 
+export const metadata = {
+  ...meta,
+  alternates: { ...meta.alternates, types: { "application/rss+xml": [{ url: "/feed.xml", title: "Nexarrow insights" }] } },
+};
+
+/** The newest article large, then the rest. */
 export default function InsightsPage() {
   const [lead, ...rest] = insights;
-  const tags = [...new Set(insights.map((a) => a.tag))];
-
   return (
     <>
       <JsonLd
         data={[
           webPage({ type: "CollectionPage", path: paths.insights, name: pageSeo.insights.title, description: pageSeo.insights.description }),
-          itemList({ name: "Insights", items: insights.map((a) => ({ name: a.title, path: paths.article(a.slug) })) }),
+          itemList({ name: "Insights", items: insights.map((a) => ({ name: a.seoTitle || a.title, path: paths.article(a.slug) })) }),
         ]}
       />
       <PageHero
+        ground="green"
+        sprite="search"
         crumbs={[{ label: "Insights" }]}
-        label="Insights"
-        lead="Writing around"
-        tail="the work."
-        intro="Notes on product, engineering, AI and infrastructure decisions, written from delivery experience rather than theory."
-        aside={<HeroFigure value={String(insights.length).padStart(2, "0")} caption="Articles written from delivery work" />}
-        meta={tags.map((t) => (
-          <Chip key={t} tone="paper">
-            {t}
-          </Chip>
-        ))}
+        lead="Plain answers about"
+        tail="websites, apps and AI."
+        intro="Short, practical guides for people who run a business and have to make decisions about technology. No jargon, and no form to fill in first."
       />
 
-      <Section>
-        <Link
-          href={paths.article(lead.slug)}
-          data-anim="rise"
-          className="group grid border border-line transition-colors duration-300 hover:border-ink lg:grid-cols-2"
-        >
-          <Cover
-            photo={lead.photo}
-            art={lead.hero}
-            priority
-            className="aspect-[16/11] lg:aspect-auto lg:min-h-[440px]"
-            imgClassName="transition-transform duration-700 group-hover:scale-[1.03]"
-            sizes="(min-width: 1024px) 50vw, 100vw"
-          />
-          <div className="flex flex-col p-7 md:p-10 lg:p-12">
-            <div className="flex flex-wrap items-center gap-2">
-              <Chip tone="eu">Latest</Chip>
-              <Chip>{lead.tag}</Chip>
-              <Chip tone="soft">
-                {lead.date} · {lead.read} read
-              </Chip>
-            </div>
-            <h2 className="mt-8 font-display text-[clamp(1.9rem,3.2vw,2.7rem)] leading-[1.05] tracking-[-0.02em]">
-              {lead.title}
-            </h2>
-            <p className="mt-5 max-w-lg text-[15.5px] leading-relaxed text-muted">{lead.excerpt}</p>
-            <div className="mt-auto pt-10">
-              <span className="inline-flex items-center gap-1.5 text-[15.5px]">
-                <span className="border-b border-ink/25 pb-0.5 group-hover:border-ink">Read article</span>
-                <ArrowUpRight size={15} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
+      <div className="edge py-1.5 md:py-2.5">
+        <Link href={paths.article(lead.slug)} className="group grid gap-3 rounded-[1.75rem] bg-paper p-3 md:rounded-4xl lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <span className="relative block aspect-[1.25] overflow-hidden rounded-[1.25rem] md:rounded-3xl lg:aspect-auto lg:min-h-[600px]">
+            <Art name={lead.art} eager sizes="(min-width: 1024px) 54vw, 100vw" className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.04]" />
+          </span>
+          <span className="flex flex-col justify-between gap-12 p-3 md:p-6 lg:p-10">
+            <span className="flex flex-wrap gap-1.5">
+              <Chip tone="accent">Newest</Chip>
+              <Chip tone="mist">{lead.tag}</Chip>
+              <Chip tone="mist">{lead.read} read</Chip>
+            </span>
+            <span>
+              <h2 className="font-display text-[clamp(1.9rem,3.6vw,4.4rem)] leading-[1.02] tracking-[-0.042em]">{lead.title}</h2>
+              <span className="mt-5 block max-w-[34rem] text-[17px] leading-relaxed text-ink-soft">{lead.excerpt}</span>
+              <span className="mt-8 inline-flex items-center gap-2.5 text-[16px]">
+                <span className="link-line">Read the guide</span>
+                <ArrowSwap up size={17} />
               </span>
-            </div>
-          </div>
+            </span>
+          </span>
         </Link>
+      </div>
 
-        <div className="mt-16 grid gap-x-6 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
+      <Section className="pb-10 md:pb-14 lg:pb-16">
+        <SectionHead label="All articles" lead="More to read, {spark}" tail="whenever you need it." />
+        <ul data-anim="rise" data-stagger className="-mx-2.5 mt-10 grid gap-3 md:-mx-5 md:grid-cols-2 md:gap-5 lg:mt-16 lg:grid-cols-3">
           {rest.map((a) => (
-            <InsightCard key={a.slug} article={a} />
+            <li key={a.slug}>
+              <InsightCard article={a} />
+            </li>
           ))}
-        </div>
-
-        <div className="mt-16 flex justify-center border-t border-line pt-10">
-          <TextLink href={paths.contact}>Have a problem we should write about? Tell us</TextLink>
-        </div>
+        </ul>
       </Section>
     </>
   );

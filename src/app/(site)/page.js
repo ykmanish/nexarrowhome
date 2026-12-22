@@ -1,13 +1,16 @@
-import Commitments from "@/components/home/Commitments";
+import Difference from "@/components/home/Difference";
+import Engagements from "@/components/home/Engagements";
+import Europe from "@/components/home/Europe";
 import HomeHero from "@/components/home/HomeHero";
-import OfferCTA from "@/components/home/OfferCTA";
-import Problems from "@/components/home/Problems";
-import ServicesGrid from "@/components/home/ServicesGrid";
-import TrustBand from "@/components/home/TrustBand";
+import Intro from "@/components/home/Intro";
+import LatestInsights from "@/components/home/LatestInsights";
+import Playbooks from "@/components/home/Playbooks";
+import Promises from "@/components/home/Promises";
+import Services from "@/components/home/Services";
+import WeeklyDemo from "@/components/home/WeeklyDemo";
 import Audiences from "@/components/sections/Audiences";
-import CaseStudies from "@/components/sections/CaseStudies";
-import DeliveryTrail from "@/components/sections/DeliveryTrail";
 import FAQ from "@/components/sections/FAQ";
+import ProcessStack from "@/components/sections/ProcessStack";
 import JsonLd from "@/components/site/JsonLd";
 import { pageSeo } from "@/content/seo";
 import { pageMeta } from "@/lib/meta";
@@ -17,25 +20,28 @@ import { webPage } from "@/lib/schema";
 export const metadata = pageMeta({ ...pageSeo.home, path: paths.home, absolute: true });
 
 /**
- * Ordered as a client decides: the promise and the registered company, the
- * facts they can check, the problems they recognise, what we build, how we
- * deliver, how we would solve it, what they can hold us to, who we work
- * with, then one clear offer and the questions left over.
+ * Ordered as a buyer decides: what we are, facts they can check, what makes
+ * working with us different, what we build, how it feels week by week, how we
+ * would solve a problem like theirs, the steps, what they can hold us to, who
+ * it is for, how to begin, where we are, and the questions left over.
  */
 export default function HomePage() {
   return (
     <>
       <JsonLd data={webPage({ path: paths.home, name: pageSeo.home.title, description: pageSeo.home.description })} />
       <HomeHero />
-      <TrustBand />
-      <Problems />
-      <ServicesGrid />
-      <DeliveryTrail />
-      <CaseStudies tone="mist" />
-      <Commitments />
+      <Intro />
+      <Difference />
+      <Services />
+      <WeeklyDemo />
+      <Playbooks />
+      <ProcessStack />
+      <Promises />
       <Audiences />
-      <OfferCTA />
-      <FAQ tone="mist" />
+      <Engagements />
+      <Europe />
+      <LatestInsights />
+      <FAQ />
     </>
   );
 }

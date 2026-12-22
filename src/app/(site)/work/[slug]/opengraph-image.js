@@ -1,3 +1,4 @@
+import { ART_SPRITE } from "@/components/site/ui";
 import { caseStudies, getCaseStudy } from "@/content/work";
 import { OG_SIZE, OG_TYPE, ogImage } from "@/lib/og";
 
@@ -12,5 +13,5 @@ export function generateStaticParams() {
 export default async function Image({ params }) {
   const { slug } = await params;
   const cs = getCaseStudy(slug);
-  return ogImage({ eyebrow: `Playbook · ${cs.sector}`, title: cs.title });
+  return ogImage({ eyebrow: `Playbook · ${cs.sector}`, title: cs.title, ground: cs.ground, sprite: ART_SPRITE[cs.art] });
 }

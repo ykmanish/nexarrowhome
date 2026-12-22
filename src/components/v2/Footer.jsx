@@ -14,7 +14,6 @@ const COLUMNS = [
       { href: v2.about, label: "About" },
       { href: v2.approach, label: "Approach" },
       { href: v2.work, label: "Playbooks" },
-      { href: v2.partners, label: "Partner network", badge: "Open" },
       { href: v2.contact, label: "Contact" },
     ],
   },

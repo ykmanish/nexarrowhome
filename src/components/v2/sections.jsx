@@ -8,7 +8,7 @@ import { services } from "@/content/services";
 import { caseStudies } from "@/content/work";
 import { v2 } from "@/lib/routes";
 import { faqPage } from "@/lib/schema";
-import { MARKETS, PHOTOS } from "./data";
+import { MARKETS, PHOTOS, photoOf } from "./data";
 import { Faq, HeroIntro, HoverList, Reel } from "./motion";
 import { ArrowDot, Badge, BookButton, Chip, Container, Crumbs, Icon, IconBubble, IconTiles, Rail, Section, SectionHead, TextLink, Title, Words, pad } from "./ui";
 
@@ -139,7 +139,7 @@ export function PlaybookTile({ cs }) {
       data-reel-card
       className="group relative block aspect-[9/14] w-[64vw] shrink-0 snap-start overflow-hidden rounded-[14px] bg-coal sm:w-[250px] lg:w-[19vw]"
     >
-      <Image src={cs.photo.src} alt={cs.photo.alt} fill sizes="(min-width: 1024px) 19vw, 64vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+      <Image src={photoOf(cs).src} alt={photoOf(cs).alt} fill sizes="(min-width: 1024px) 19vw, 64vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.18),transparent_30%,transparent_55%,rgba(0,0,0,.75))]" />
       <span className="absolute left-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[11px] text-white backdrop-blur-md">{sectorOf(cs)}</span>
       <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 xl:size-14 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-[#111] backdrop-blur-md transition-transform duration-500 group-hover:scale-125">
@@ -359,7 +359,7 @@ export function ProjectList({ index = 4, label = "Playbooks", title = "Problems 
         action={<TextLink href={v2.work}>All playbooks</TextLink>}
       />
       <div className="mt-12">
-        <HoverList items={items.map((cs) => ({ href: v2.caseStudy(cs.slug), title: cs.title, meta: [sectorOf(cs), cs.duration], photo: cs.photo }))} />
+        <HoverList items={items.map((cs) => ({ href: v2.caseStudy(cs.slug), title: cs.title, meta: [sectorOf(cs), cs.duration], photo: photoOf(cs) }))} />
       </div>
     </Section>
   );

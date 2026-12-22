@@ -13,10 +13,15 @@ export const paths = {
   article: (slug) => `/insights/${slug}`,
   work: "/work",
   caseStudy: (slug) => `/work/${slug}`,
-  partners: "/partners",
   contact: "/contact",
   privacy: "/privacy-policy",
   terms: "/terms-and-conditions",
+  cookies: "/cookie-policy",
+  tallinn: "/web-development-tallinn",
+  europe: "/web-development-europe",
+  /** Standalone campaign landing pages, with their own header and footer. */
+  automate: "/automate",
+  launch: "/launch",
 };
 
 /**
@@ -33,7 +38,6 @@ export const v2 = {
   article: (slug) => `/v2/insights/${slug}`,
   work: "/v2/work",
   caseStudy: (slug) => `/v2/work/${slug}`,
-  partners: "/v2/partners",
   contact: "/v2/contact",
   privacy: "/v2/privacy-policy",
   terms: "/v2/terms-and-conditions",

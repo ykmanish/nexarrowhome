@@ -21,35 +21,21 @@ export function CalendlyMark({ size = "sm", className = "" }) {
 }
 
 /**
- * "Book a call" that goes straight to the Calendly booking page, in a new tab,
- * with the Calendly mark (pass `mark={false}` to leave it off). Without a
- * calendar link it goes to the booking banner on the contact page.
+ * "Book a call": straight to the Calendly booking page in a new tab, or to
+ * the contact page while no calendar link is set in content/company.js.
  */
-export default function BookCall({ children = "Book a call", variant = "eu", mark = true, className = "" }) {
-  if (!company.booking) {
-    return (
-      <Button href={bookingHref} variant={variant} className={className}>
-        {children}
-      </Button>
-    );
-  }
+export default function BookCall({ children = "Book a free call", variant = "ink", wide = false, className = "" }) {
+  const external = Boolean(company.booking);
   return (
     <Button
-      href={company.booking}
-      external
-      target="_blank"
-      rel="noopener noreferrer"
+      href={bookingHref}
+      external={external}
+      {...(external && { target: "_blank", rel: "noopener noreferrer" })}
       variant={variant}
+      wide={wide}
       className={className}
     >
-      {mark ? (
-        <span className="inline-flex items-center gap-2.5">
-          <CalendlyMark />
-          {children}
-        </span>
-      ) : (
-        children
-      )}
+      {children}
     </Button>
   );
 }

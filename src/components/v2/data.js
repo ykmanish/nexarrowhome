@@ -28,11 +28,20 @@ export const PHOTOS = {
   whiteboard: insights.find((a) => a.tag === "Engineering")?.photo || audiences[1].photo,
 };
 
+/** The newer playbooks have no photograph of their own. */
+export const photoOf = (cs) => cs.photo || PHOTOS.office;
+
 export const SERVICE_LOOK = {
   "software-development": { photo: PHOTOS.coding, icon: "code", tag: "Core service" },
   "saas-platforms": { photo: PHOTOS.whiteboard, icon: "layers", tag: "Product" },
   "cloud-infrastructure": { photo: PHOTOS.servers, icon: "cloud", tag: "Infrastructure" },
   "ai-solutions": { photo: PHOTOS.warehouse, icon: "spark", tag: "Automation" },
+  "web-development": { photo: PHOTOS.laptop, icon: "search", tag: "Websites" },
+  "web-app-development": { photo: PHOTOS.coding, icon: "layers", tag: "Web apps" },
+  "mobile-app-development": { photo: PHOTOS.devs, icon: "chat", tag: "Mobile" },
+  "ecommerce-development": { photo: PHOTOS.logistics, icon: "wallet", tag: "Online stores" },
+  "ui-ux-design": { photo: PHOTOS.whiteboard, icon: "hand", tag: "Design" },
+  "support-maintenance": { photo: PHOTOS.office, icon: "shield", tag: "Care" },
 };
 
 /** The services carousel: the four lines, then two offers people ask for by name. */

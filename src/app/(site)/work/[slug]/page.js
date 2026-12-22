@@ -1,18 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Check, X } from "lucide-react";
-import PageHero, { HeroFigure } from "@/components/sections/PageHero";
-import ContactSection from "@/components/sections/ContactSection";
+import { X } from "lucide-react";
+import PageHero from "@/components/sections/PageHero";
+import StepsTrack from "@/components/sections/StepsTrack";
 import BookCall from "@/components/site/BookCall";
-import { ServiceVisual, Sky } from "@/components/site/visuals";
-import { Chip, Frame, Section, SectionHead, TextLink, cx } from "@/components/site/ui";
-import { services } from "@/content/services";
+import JsonLd from "@/components/site/JsonLd";
+import { ART_SPRITE, Art, Button, Chip, GROUND_TEXT, Ground, Heading, Label, RoundArrow, Section, SectionHead, Statement, cx } from "@/components/site/ui";
+import { getService } from "@/content/services";
 import { caseStudies, getCaseStudy } from "@/content/work";
 import { pageMeta } from "@/lib/meta";
-import JsonLd from "@/components/site/JsonLd";
-import { playbook } from "@/lib/schema";
 import { paths } from "@/lib/routes";
+import { playbook } from "@/lib/schema";
 
 export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }));
@@ -25,268 +23,207 @@ export async function generateMetadata({ params }) {
   return pageMeta({ ...cs.seo, path: paths.caseStudy(cs.slug), type: "article", section: "Playbooks", tags: cs.seo.keywords });
 }
 
-const pad = (n) => String(n).padStart(2, "0");
+const GOAL_TILE = ["bg-accent text-[#0b0c10]", "bg-paper", "bg-[#0b0c10] text-white dark:bg-stone"];
 
 /**
- * One playbook, told in chapters: the situation, the problem, the approach,
- * what gets built, how it ships week by week, the outcome it is designed for,
- * and what happens after launch. Each chapter opens on the site's frame with
- * its number under the logo column.
+ * One playbook as a story: who it is for, what is wrong, how we would think
+ * about it, what we would build, the weeks and payments, what it aims for,
+ * and what happens after launch.
  */
-export default async function CaseStudyPage({ params }) {
+export default async function PlaybookPage({ params }) {
   const { slug } = await params;
   const cs = getCaseStudy(slug);
   if (!cs) notFound();
 
-  const index = caseStudies.indexOf(cs);
-  const next = caseStudies[(index + 1) % caseStudies.length];
-  const service = services.find((s) => s.slug === cs.service);
-  const facts = [
-    [cs.concept ? "Typical client" : "Client", cs.client],
-    ["Engagement", cs.offer],
-    ["Duration", cs.duration],
-    ["Team", cs.team],
-  ];
+  const service = getService(cs.service);
+  const next = caseStudies[(caseStudies.indexOf(cs) + 1) % caseStudies.length];
+  const white = GROUND_TEXT[cs.ground] === "text-white";
+  const nextWhite = GROUND_TEXT[next.ground] === "text-white";
 
   return (
     <>
       <JsonLd data={playbook(cs, service)} />
       <PageHero
-        crumbs={[{ label: "Playbooks", href: paths.work }, { label: cs.title }]}
-        label={cs.sector}
+        ground={cs.ground}
+        sprite={ART_SPRITE[cs.art]}
+        crumbs={[{ label: "Playbooks", href: paths.work }, { label: cs.sector }]}
         lead={cs.title}
-        size="section"
         intro={cs.summary}
-        actions={<BookCall>Discuss a similar project</BookCall>}
-        aside={<HeroFigure value={cs.metric.value} caption={cs.metric.label} />}
-        meta={
-          <>
-            {!cs.concept && <Chip tone="accent">Client project</Chip>}
-            <Chip tone="paper">{cs.duration}</Chip>
-            <Chip tone="paper">{cs.offer}</Chip>
-            {service && <Chip tone="paper">{service.name}</Chip>}
-          </>
-        }
+        size="long"
+      >
+        <BookCall variant={white ? "white" : "dark"}>Talk about yours</BookCall>
+      </PageHero>
+
+      {/* The facts, and what this page is */}
+      <Section tone="card" className="mt-1.5">
+        <dl className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            [cs.concept ? "Typical client" : "Client", cs.client],
+            ["Way of working", cs.offer],
+            ["Length", cs.duration],
+            ["Team", cs.team],
+          ].map(([k, v]) => (
+            <div key={k} className="border-t border-line pt-5">
+              <dt className="text-[14px] text-muted">{k}</dt>
+              <dd className="mt-2.5 font-display text-[clamp(1.15rem,1.4vw,1.6rem)] leading-[1.2] tracking-[-0.02em]">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {cs.concept && (
+          <p className="mt-10 max-w-[44rem] text-[15px] leading-relaxed text-muted">
+            This is an example plan. The client is typical, not a real company, and the figures are goals we would design for.
+          </p>
+        )}
+      </Section>
+
+      {/* Situation */}
+      <Section className="pb-12 md:pb-16 lg:pb-20">
+        <Label as="h2">The situation</Label>
+        <Statement className="mt-7 !text-[clamp(1.45rem,2.9vw,3.5rem)] !leading-[1.16] lg:mt-9" lead={cs.situation[0]} />
+        {cs.situation.slice(1).map((p) => (
+          <p key={p} data-anim="rise" className="mt-8 max-w-[44rem] text-[17.5px] leading-relaxed text-ink-soft lg:mt-12">
+            {p}
+          </p>
+        ))}
+      </Section>
+
+      {/* Problem */}
+      <Section tone="night">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20">
+          <div>
+            <div data-anim="fade">
+              <Label dot="bg-lime">The problem</Label>
+            </div>
+            <Heading className="mt-6 lg:mt-8" lead={cs.problem.lead} />
+          </div>
+          <ul data-anim="rise" data-stagger className="lg:pt-14">
+            {cs.problem.points.map((p) => (
+              <li key={p} className="flex items-start gap-5 border-t border-white/15 py-5 last:border-b md:py-6">
+                <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-white/12">
+                  <X size={14} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span className="text-[17px] leading-relaxed lg:text-[18.5px]">{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      {/* Approach */}
+      <Section className="pb-12 md:pb-16 lg:pb-20">
+        <SectionHead label="The approach" lead="How we would {arrow} think" tail="before we build." intro="Four decisions that shape everything that comes after them." />
+        <ol className="mt-10 lg:mt-16">
+          {cs.approach.map((a, i) => (
+            <li key={a.title} data-anim="rise" className="grid gap-4 border-t border-line-strong py-8 md:grid-cols-[minmax(0,0.34fr)_minmax(0,1fr)_minmax(0,0.9fr)] md:gap-8 md:py-10">
+              <span className="font-display text-[clamp(2.4rem,4.4vw,5rem)] leading-[0.8] tracking-[-0.055em] text-accent">0{i + 1}</span>
+              <h3 className="font-display text-[clamp(1.5rem,2.4vw,2.9rem)] leading-[1.08] tracking-[-0.035em]">{a.title}</h3>
+              <p className="text-[16.5px] leading-relaxed text-ink-soft">{a.copy}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      {/* Build */}
+      <Section tone="card">
+        <SectionHead
+          label="What we would build"
+          lead="The parts {dash}"
+          tail="that do the work."
+          action={
+            service && (
+              <Button href={paths.service(service.slug)} variant="outline">
+                {service.name}
+              </Button>
+            )
+          }
+        />
+        <div className="mt-10 grid gap-3 md:gap-4 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+          <div data-anim="clip" className="relative aspect-square overflow-hidden rounded-3xl md:aspect-[1.6] lg:aspect-auto lg:min-h-[560px]">
+            <div data-scrub="zoom" className="absolute inset-0">
+              <Art name={cs.art} sizes="(min-width: 1024px) 42vw, 100vw" />
+            </div>
+          </div>
+          <ul data-anim="rise" data-stagger className="grid gap-3 sm:grid-cols-2 md:gap-4">
+            {cs.build.map((b, i) => (
+              <li key={b.title} className={cx("flex min-h-[190px] flex-col justify-between gap-8 rounded-3xl bg-mist p-6", cs.build.length % 2 === 1 && i === cs.build.length - 1 && "sm:col-span-2")}>
+                <span className="text-[14px] text-muted">0{i + 1}</span>
+                <span>
+                  <h3 className="font-display text-[1.45rem] leading-[1.1] tracking-[-0.03em]">{b.title}</h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-ink-soft">{b.copy}</p>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      <StepsTrack
+        label="Week by week"
+        lead="The plan,"
+        tail="with dates and payments."
+        steps={cs.timeline.map((t) => ({ title: t.title, copy: t.copy, when: t.when, tag: t.payment }))}
+        action={{ href: paths.approach, label: "How we work" }}
       />
 
-      {/* Opening image */}
-      <Section className="pb-0 lg:pb-0">
-        <figure data-anim="rise">
-          {cs.photo ? (
-            <div className="relative aspect-[16/9] overflow-hidden md:aspect-[21/9]">
-              <Image src={cs.photo.src} alt={cs.photo.alt} fill sizes="100vw" className="object-cover" />
-            </div>
-          ) : (
-            <Sky className="h-[360px] md:h-[460px]" sizes="100vw">
-              <div className="absolute inset-x-6 top-1/2 mx-auto max-w-lg -translate-y-1/2">
-                <ServiceVisual name={cs.visual} />
-              </div>
-            </Sky>
-          )}
-        </figure>
-      </Section>
-
-      {/* 01 Situation */}
-      <Section>
-        <SectionHead label="01 · The situation" lead="How work" tail="gets done today." />
-        <Frame className="mt-12 grid gap-10 xl:gap-0">
-          <div className="xl:col-span-2 xl:col-start-2">
-            {cs.situation.map((p, i) => (
-              <p
-                key={p}
-                data-anim="rise"
-                className={cx(
-                  i === 0
-                    ? "font-display text-[clamp(1.35rem,2.1vw,1.75rem)] leading-[1.35] tracking-[-0.01em] text-ink"
-                    : "mt-6 text-[16.5px] leading-relaxed text-ink-soft",
-                )}
-              >
-                {p}
-              </p>
-            ))}
-          </div>
-          <dl data-anim="rise" className="border-t border-line xl:border-t-0">
-            {facts.map(([k, v]) => (
-              <div key={k} className="border-b border-line py-3.5">
-                <dt className="text-[12px] uppercase tracking-[0.16em] text-muted">{k}</dt>
-                <dd className="mt-1 text-[15.5px] leading-snug text-ink">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </Frame>
-      </Section>
-
-      {/* 02 Problem */}
-      <Section tone="mist">
-        <SectionHead label="02 · The problem" lead="What is" tail="really going wrong." />
-        <Frame className="mt-10">
-          <p
-            data-anim="rise"
-            className="font-serif text-[clamp(1.6rem,2.6vw,2.3rem)] italic leading-[1.2] text-eu xl:col-span-3 xl:col-start-2"
-          >
-            {cs.problem.lead}
-          </p>
-        </Frame>
-        <ul className="mt-12 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-4">
-          {cs.problem.points.map((p) => (
-            <li key={p} data-anim="rise" className="flex flex-col gap-6 bg-paper p-6 md:p-7">
-              <span className="grid size-9 place-items-center rounded-lg border border-line-strong text-muted">
-                <X size={15} strokeWidth={2} />
-              </span>
-              <span className="text-[16.5px] leading-relaxed text-ink">{p}</span>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* 03 Approach */}
-      <Section>
-        <SectionHead label="03 · Our approach" lead="How we would" tail="approach it." />
-        <ol className="mt-12 border-t border-line xl:-mx-6">
-          {cs.approach.map((a, i) => (
-            <li
-              key={a.title}
-              data-anim="rise"
-              className="grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-2 border-b border-line py-7 md:grid-cols-[3.5rem_1fr_1.4fr] md:gap-x-8 xl:grid-cols-[var(--frame-cols)] xl:gap-0 xl:*:px-6"
-            >
-              <span className="font-display text-[24px] leading-none text-eu">{pad(i + 1)}</span>
-              <h3 className="font-display text-[22px] leading-tight tracking-[-0.015em] md:text-[26px]">{a.title}</h3>
-              <p className="col-start-2 text-[16.5px] leading-relaxed text-muted md:col-start-auto xl:col-span-2">{a.copy}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      {/* 04 Build */}
-      <Section>
-        <SectionHead label="04 · What we'd build" lead="What we" tail="would build." />
-        <div data-anim="rise" className="mt-12 overflow-hidden">
-          <Sky className="h-[380px] md:h-[480px]" sizes="100vw">
-            <div className="absolute inset-x-6 top-1/2 mx-auto max-w-lg -translate-y-1/2">
-              <ServiceVisual name={cs.visual} />
-            </div>
-          </Sky>
-        </div>
-        <ul className="mt-px grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
-          {cs.build.map((b) => (
-            <li key={b.title} data-anim="rise" className="bg-paper p-6">
-              <span className="grid size-8 place-items-center rounded-lg bg-eu text-eu-ink">
-                <Check size={14} strokeWidth={2.4} />
-              </span>
-              <h3 className="mt-6 font-display text-[19px] leading-tight tracking-[-0.01em]">{b.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{b.copy}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* 05 Timeline */}
-      <Section tone="night">
+      {/* Goals */}
+      <Section className="pb-12 md:pb-16 lg:pb-20">
         <SectionHead
-          tone="night"
-          label="05 · How it ships"
-          lead="Week by week,"
-          tail="paid by milestone."
-          intro="A demo on staging at the end of every week, and payments tied to working software."
+          label={cs.concept ? "What it aims for" : "The result"}
+          lead="What good {ball}"
+          tail="would look like."
+          intro={cs.concept ? "Goals we would agree on before the start and measure after launch." : "Measured after launch."}
         />
-        <ol
-          className={cx(
-            "mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 md:grid-cols-2",
-            cs.timeline.length >= 5 ? "xl:grid-cols-5" : "xl:grid-cols-4",
-          )}
-        >
-          {cs.timeline.map((t) => (
-            <li key={t.when} data-anim="rise" className="flex flex-col bg-night p-6">
-              <span className="text-[13px] uppercase tracking-[0.16em] text-gold">{t.when}</span>
-              <h3 className="mt-6 font-display text-[20px] leading-tight tracking-[-0.01em] text-white">{t.title}</h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-white/60">{t.copy}</p>
-              {t.payment && (
-                <span className="mt-auto w-fit pt-6">
-                  <span className="block rounded-[4px] border border-white/15 px-2.5 py-1 text-[12.5px] text-white/75">
-                    {t.payment}
-                  </span>
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      {/* 06 Outcome */}
-      <section className="gutter bg-eu py-20 text-eu-ink lg:py-28">
-        <Frame className="grid gap-8 xl:gap-0">
-          <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-[0.18em] text-eu-ink/70 xl:border-r xl:border-eu-ink/15">
-            <span aria-hidden="true" className="gold-rule" />
-            06 · The outcome
-          </p>
-          <div className="xl:col-span-3">
-            <h2 className="font-display text-[clamp(2.2rem,4.4vw,3.6rem)] leading-[1] tracking-[-0.025em]">
-              The outcome <span className="font-serif text-[1.08em] italic text-eu-ink/75">we design for.</span>
-            </h2>
-            <div className="prose-body mt-8 max-w-2xl text-[16.5px] leading-relaxed text-eu-ink/80">
-              {cs.outcome.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </div>
-        </Frame>
-        <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-eu-ink/15 md:grid-cols-3">
-          {cs.outcomes.map((o) => (
-            <li key={o.label} data-anim="rise" className="bg-eu p-7">
-              <p className="font-display text-[clamp(2.4rem,4vw,3.4rem)] leading-none tracking-[-0.03em]">{o.value}</p>
-              <p className="mt-3 max-w-[28ch] text-[15.5px] leading-snug text-eu-ink/75">{o.label}</p>
+        <ul data-anim="rise" data-stagger className="-mx-2.5 mt-10 grid gap-3 md:-mx-5 md:gap-5 lg:mt-16 lg:grid-cols-3">
+          {cs.outcomes.map((o, i) => (
+            <li key={o.label} className={cx("flex min-h-[260px] flex-col justify-between gap-10 rounded-[1.75rem] p-6 md:rounded-4xl md:p-8 lg:min-h-[380px]", GOAL_TILE[i % 3])}>
+              <span className="whitespace-nowrap font-display text-[clamp(3.4rem,6.6vw,8rem)] leading-[0.85] tracking-[-0.055em]">{o.value}</span>
+              <span className="max-w-[20rem] text-[16.5px] leading-relaxed">{o.label}</span>
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* 07 After launch */}
-      <Section>
-        <SectionHead label="07 · After launch" lead="Launch is" tail="not the end." />
-        <Frame className="mt-10 grid gap-10 xl:gap-0">
-          <div className="xl:col-span-2 xl:col-start-2">
-            <p data-anim="rise" className="text-[18.5px] leading-relaxed text-ink-soft">
-              {cs.after}
-            </p>
-            <div data-anim="rise" className="mt-8 flex flex-wrap gap-2">
-              {cs.stack.map((t) => (
-                <Chip key={t}>{t}</Chip>
-              ))}
-            </div>
-          </div>
-          <div data-anim="rise" className="flex flex-col gap-4 xl:justify-end">
-            {service && <TextLink href={paths.service(service.slug)}>About {service.name}</TextLink>}
-            <TextLink href={paths.approach}>How we work</TextLink>
-          </div>
-        </Frame>
+        <div data-anim="rise" className="mt-12 grid gap-8 text-[17px] leading-relaxed text-ink-soft md:grid-cols-2 lg:mt-16 lg:gap-16">
+          {cs.outcome.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
       </Section>
 
-      {/* Next playbook */}
-      <Section tone="mist">
+      {/* After launch */}
+      <Section tone="lime">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
+          <div>
+            <Label dot="bg-[#0b0c10]">After launch</Label>
+            <Heading as="p" size="sub" className="mt-6 lg:mt-8" lead={cs.after} />
+          </div>
+          <div>
+            <h3 className="font-sans text-[14px]">Built with</h3>
+            <ul className="mt-4 flex flex-wrap gap-1.5">
+              {cs.stack.map((t) => (
+                <li key={t}>
+                  <Chip tone="white">{t}</Chip>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+      {/* Next */}
+      <div className="edge py-1.5 md:py-2.5">
         <Link
           href={paths.caseStudy(next.slug)}
-          className="group grid gap-6 xl:-mx-6 xl:grid-cols-[var(--frame-cols)] xl:gap-0 xl:*:px-6"
+          className={cx("group relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 md:min-h-[520px] md:rounded-4xl md:p-10 lg:p-12", GROUND_TEXT[next.ground])}
         >
-          <p className="flex items-center gap-2.5 text-[13px] uppercase tracking-[0.18em] text-muted">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-deep" />
+          <Ground name={next.ground} tall="phone" veil="corner" imgClassName="transition-transform duration-[1600ms] ease-[var(--ease)] group-hover:scale-[1.04]" />
+          <Label className="relative" dot={nextWhite ? "bg-white" : "bg-[#0b0c10]"}>
             Next playbook
-          </p>
-          <div className="xl:col-span-2">
-            <p className="text-[12.5px] uppercase tracking-[0.16em] text-muted">{next.sector}</p>
-            <p className="mt-3 font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.02] tracking-[-0.02em] transition-colors group-hover:text-eu">
-              {next.title}
-            </p>
-            <p className="mt-3 max-w-xl text-[16.5px] leading-relaxed text-muted">{next.summary}</p>
-          </div>
-          <span className="flex items-end xl:justify-end">
-            <span className="grid size-14 place-items-center rounded-lg bg-eu text-eu-ink transition-transform duration-300 group-hover:rotate-45">
-              <ArrowUpRight size={20} strokeWidth={1.7} />
-            </span>
+          </Label>
+          <span className="relative flex items-end justify-between gap-8">
+            <span className="max-w-[13em] font-display text-[clamp(2rem,4.9vw,6rem)] leading-[1] tracking-[-0.042em]">{next.title}</span>
+            <RoundArrow tone="white" className="size-16 lg:size-28" icon={28} />
           </span>
         </Link>
-      </Section>
-
-      <ContactSection />
+      </div>
     </>
   );
 }

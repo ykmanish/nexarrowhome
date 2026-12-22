@@ -8,5 +8,5 @@ export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 
 export default function Image() {
-  return ogImage({ eyebrow: page.og, title: page.ogTitle });
+  return ogImage({ eyebrow: page.og, title: page.ogTitle, ground: "ink", sprite: "lock" });
 }

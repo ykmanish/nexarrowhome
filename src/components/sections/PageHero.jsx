@@ -1,97 +1,102 @@
 import Link from "next/link";
 import JsonLd from "@/components/site/JsonLd";
-import { Heading, Label, StarRing, cx } from "@/components/site/ui";
 import { breadcrumbs } from "@/lib/schema";
+import { paths } from "@/lib/routes";
+import { GROUND_TEXT, Ground, Sprite, Words, cx } from "@/components/site/ui";
+
+const SIZES = {
+  page: "text-[clamp(2.6rem,6.1vw,7.5rem)] leading-[0.98] tracking-[-0.045em]",
+  long: "text-[clamp(2.2rem,4.9vw,6rem)] leading-[1] tracking-[-0.042em]",
+};
 
 /**
- * Opening band for every inner page, full width: a small breadcrumb, the
- * label in small capitals, a large left-aligned headline, then the intro and
- * actions. `aside` (a figure or fact, optional) sits in a soft card on the
- * right, and `meta` chips run along the bottom. The breadcrumb is also given
- * to search engines; a crumb's `name` (when set) replaces its short on-page
- * label there.
+ * The opening of every inner page: a painted court from edge to edge, the
+ * page's own 3D object floating on it, and the title set large. It folds into
+ * a rounded card as it scrolls away.
+ *
+ * `crumbs` are { label, href? } from the first level down; they are shown and
+ * marked up for search. `eyebrow` takes their place on the campaign pages.
+ * `short` makes a lower opening, for legal pages.
  */
-export default function PageHero({ crumbs = [], label, lead, tail, intro, actions, aside, meta, size = "page", children }) {
+export default function PageHero({ ground = "blue", sprite, crumbs = [], eyebrow, lead, tail, intro, children, size = "page", short = false }) {
+  const dark = GROUND_TEXT[ground] === "text-white";
+  const trail = [{ label: "Home", href: paths.home }, ...crumbs];
+
   return (
-    <section className="gutter relative overflow-hidden border-b border-line bg-mist pb-14 pt-10 lg:pb-20 lg:pt-12">
-      {/* A faint engineering grid, fading out, and a cropped ring of stars. */}
-      <span
-        aria-hidden="true"
-        className="grid-paper pointer-events-none absolute inset-0 [mask-image:linear-gradient(100deg,transparent_25%,#000_70%)]"
-      />
-      <StarRing className="pointer-events-none absolute -right-24 top-1/2 hidden size-[520px] -translate-y-1/2 text-accent/[.09] lg:block dark:text-eu/10" strokeWidth={0.9} />
-
+    <section data-hero={dark ? "dark" : "light"} data-ground={ground} data-leave data-parallax-scope className={cx("relative isolate overflow-hidden", GROUND_TEXT[ground])}>
       {crumbs.length > 0 && <JsonLd data={breadcrumbs(crumbs)} />}
-      {crumbs.length > 0 && (
-        <nav aria-label="Breadcrumb" data-anim="fade" className="relative">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted">
-            <li>
-              <Link href="/" className="transition-colors hover:text-accent">
-                Home
-              </Link>
-            </li>
-            {crumbs.map((c) => (
-              <li key={c.label} className="flex items-center gap-2">
-                <span aria-hidden="true">/</span>
-                {c.href ? (
-                  <Link href={c.href} className="transition-colors hover:text-accent">
-                    {c.label}
-                  </Link>
-                ) : (
-                  <span aria-current="page" className="text-ink-soft">
-                    {c.label}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
+      <Ground name={ground} tall="phone" eager head veil="corner" className="in-ground -z-10" imgClassName="md:origin-top-right md:scale-[1.18]" />
 
-      <div className={cx("relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-end", crumbs.length ? "mt-12 lg:mt-16" : "mt-4")}>
-        <div>
-          {label && (
-            <div data-anim="fade">
-              <Label>{label}</Label>
-            </div>
-          )}
-          <Heading as="h1" lead={lead} tail={tail} size={size} className="mt-5 max-w-[20ch]" />
-          {intro && (
-            <p data-anim="rise" data-anim-delay="0.15" className="mt-7 max-w-2xl text-[18px] leading-relaxed text-ink-soft">
-              {intro}
-            </p>
-          )}
-          {actions && (
-            <div data-anim="rise" data-anim-delay="0.22" className="mt-8 flex flex-wrap items-center gap-3">
-              {actions}
-            </div>
-          )}
-        </div>
+      <div
+        className={cx(
+          "gutter relative flex flex-col justify-between gap-10 pb-7 pt-[78px] md:pb-10",
+          short ? "min-h-[max(440px,56svh)]" : "min-h-[max(640px,92svh)] md:min-h-[max(600px,92svh)]",
+        )}
+      >
+        {eyebrow ? (
+          <p className="in-lift relative z-10 text-[12.5px] uppercase leading-relaxed tracking-[0.03em]">{eyebrow}</p>
+        ) : (
+          <nav aria-label="Breadcrumb" className="in-lift relative z-10 text-[12.5px] uppercase leading-relaxed tracking-[0.03em]">
+            <ol className="flex flex-wrap items-center gap-x-2.5">
+              {trail.map((c, i) => (
+                <li key={c.label} className="flex items-center gap-2.5">
+                  {i > 0 && (
+                    <span aria-hidden="true" className="opacity-60">
+                      /
+                    </span>
+                  )}
+                  {c.href ? (
+                    <Link href={c.href} className="foot-link">
+                      {c.label}
+                    </Link>
+                  ) : (
+                    <span aria-current="page">{c.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
 
-        {aside && (
-          <div data-anim="rise" data-anim-delay="0.3" className="relative overflow-hidden rounded-lg bg-accent p-7 text-white dark:bg-night-2">
-            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gold" />
-            {aside}
+        {sprite && (
+          <div
+            data-parallax="0.16"
+            aria-hidden="true"
+            className={cx(
+              "pointer-events-none mx-auto w-[min(72vw,38svh)] md:absolute md:right-[3.5%] md:mx-0",
+              short ? "md:top-[14%] md:w-[min(27vw,44svh)]" : "md:top-[11%] md:w-[min(41vw,74svh)]",
+            )}
+          >
+            <div className="in-toss">
+              <div data-float>
+                <Sprite name={sprite} eager className="aspect-square w-full" />
+              </div>
+            </div>
           </div>
         )}
-      </div>
 
-      {meta && (
-        <div data-anim="fade" data-anim-delay="0.3" className="relative mt-10 flex flex-wrap items-center gap-2">
-          {meta}
+        <div className="relative">
+          <h1 className={cx("in-words max-w-[11.5em] font-display", SIZES[size] || SIZES.page)}>
+            <span className="block text-balance">
+              <Words text={lead} />
+            </span>
+            {tail && (
+              <>
+                {" "}
+                <span className="block text-balance" style={{ "--d": "0.32s" }}>
+                  <Words text={tail} />
+                </span>
+              </>
+            )}
+          </h1>
+          {(intro || children) && (
+            <div className="in-lift mt-6 flex flex-col gap-7 md:mt-8 md:max-w-[44rem]" style={{ "--d": "0.7s" }}>
+              {intro && <p className="max-w-[36rem] text-pretty text-[16.5px] leading-relaxed md:text-[18px]">{intro}</p>}
+              {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
+            </div>
+          )}
         </div>
-      )}
-      {children}
+      </div>
     </section>
-  );
-}
-
-/** A figure for a page hero's aside: a large number over a short caption. */
-export function HeroFigure({ value, caption }) {
-  return (
-    <div>
-      <p className="font-display text-[60px] leading-none tracking-[-0.04em]">{value}</p>
-      <p className="mt-3 max-w-[22ch] text-[15px] leading-snug text-white/80">{caption}</p>
-    </div>
   );
 }

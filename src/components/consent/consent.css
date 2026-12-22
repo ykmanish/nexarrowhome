@@ -1,0 +1,53 @@
+/* ─────────────────────────── cookie banner ───────────────────────────
+   One look on every page (main site, landing pages, scratch routes): a flat
+   black card with white type, so it reads on light and dark pages alike.
+   Fixed colours, scoped to `.cc`. */
+
+.cc {
+  position: fixed;
+  z-index: 1000;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  max-width: 430px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 24px 24px 18px;
+  border-radius: 28px;
+  background: #0b0c10;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+  animation: cc-in 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cc:focus { outline: none; }
+.cc :focus-visible { outline: 2px solid #cff27f; outline-offset: 2px; border-radius: 8px; }
+@keyframes cc-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; } }
+
+.cc-title { font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 22px; line-height: 1.1; letter-spacing: -0.03em; }
+.cc-body { margin-top: 8px; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.75); }
+.cc-link { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+.cc-link:hover { color: #cff27f; }
+
+.cc-cats { margin-top: 16px; display: grid; gap: 2px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.cc-cats li { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.cc-cat-name { font-size: 15px; }
+.cc-cats p { margin-top: 3px; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.62); }
+
+.cc-switch { position: relative; flex-shrink: 0; width: 40px; height: 24px; margin-top: 2px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); transition: background 0.2s ease; cursor: pointer; }
+.cc-switch span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; transition: transform 0.2s ease; }
+.cc-switch[aria-checked="true"] { background: #ff4a12; }
+.cc-switch[aria-checked="true"] span { transform: translateX(16px); }
+.cc-switch:disabled { cursor: not-allowed; opacity: 0.55; }
+
+.cc-actions { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cc-btn { padding: 13px 14px; border-radius: 999px; background: #ffffff; color: #0b0c10; font-size: 15px; cursor: pointer; transition: background 0.3s ease; }
+.cc-btn:hover { background: #dfe4ef; }
+.cc-btn-accept { background: #cff27f; }
+.cc-btn-accept:hover { background: #dcf7a0; }
+.cc-text-btn { display: block; margin: 10px auto 0; padding: 4px 8px; font-size: 13.5px; color: rgba(255, 255, 255, 0.75); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cc-text-btn:hover { color: #ffffff; }
+
+@media (min-width: 640px) { .cc { left: 20px; bottom: 20px; right: auto; } }
+@media (prefers-reduced-motion: reduce) { .cc { animation: none; } }

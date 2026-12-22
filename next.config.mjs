@@ -2,14 +2,29 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const live = process.env.NODE_ENV === "production";
+
+/** Sent with every response. */
+const securityHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+  // Nobody may show this site inside a frame of theirs, or add a plugin or a
+  // <base> to it. Scripts are not listed here because the Google tag and the
+  // booking calendar load their own.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+];
+
+/** Artwork keeps its file name, so it is kept for a month rather than for good. */
+const artworkCache = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=604800" }];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactCompiler: true,
   // No "X-Powered-By: Next.js" header: it tells visitors nothing and crawlers less.
   poweredByHeader: false,
-  // Cover photos for insights and case studies are hotlinked from the free
-  // stock libraries they come from, and credited where they appear.
+  // Only the older draft pages (/v2, /newone) still show stock photographs.
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
@@ -21,15 +36,51 @@ const nextConfig = {
   turbopack: {
     root: __dirname,
   },
-  // Company details and capabilities now live on the About page; keep the old
-  // URLs working for anyone who bookmarked or linked them.
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/art/:path*", headers: artworkCache },
+      { source: "/brand/:path*", headers: artworkCache },
+    ];
+  },
   async redirects() {
     return [
+      // One address for the site: www leads to nexarrow.eu.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.nexarrow.eu" }],
+        destination: "https://nexarrow.eu/:path*",
+        permanent: true,
+      },
+      // Pages that moved or were renamed.
       { source: "/company", destination: "/about#company", permanent: true },
       { source: "/awards", destination: "/about#capabilities", permanent: true },
-      // The open roles became a partner network for freelancers and agencies.
-      { source: "/careers", destination: "/partners", permanent: true },
-      { source: "/careers/:path*", destination: "/partners", permanent: true },
+      { source: "/work/agency-cloud", destination: "/work/release-pipeline", permanent: true },
+      // The partner network (and the open roles before it) is closed: it drew
+      // unsolicited applications and spam rather than clients. Old links land
+      // on the contact page, which only takes project briefs.
+      { source: "/partners", destination: "/contact", permanent: true },
+      { source: "/partners/:path*", destination: "/contact", permanent: true },
+      { source: "/v2/partners", destination: "/contact", permanent: true },
+      { source: "/careers", destination: "/about", permanent: true },
+      { source: "/careers/:path*", destination: "/about", permanent: true },
+      // Addresses people type by hand.
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
+      { source: "/terms", destination: "/terms-and-conditions", permanent: true },
+      { source: "/cookies", destination: "/cookie-policy", permanent: true },
+      { source: "/how-we-work", destination: "/why-us", permanent: true },
+      { source: "/portfolio", destination: "/work", permanent: true },
+      { source: "/blog", destination: "/insights", permanent: true },
+      { source: "/blog/:slug", destination: "/insights/:slug", permanent: true },
+      // The two earlier drafts of the site stay open while developing. On the
+      // live site they lead to the real pages.
+      ...(live
+        ? [
+            { source: "/v2", destination: "/", permanent: true },
+            { source: "/v2/:path*", destination: "/:path*", permanent: true },
+            { source: "/newone", destination: "/", permanent: true },
+          ]
+        : []),
     ];
   },
 };

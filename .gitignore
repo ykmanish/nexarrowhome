@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Raw 3D renders; the site uses the WebP files in public/art
+/brand-assets/site-3d/out/
+
+# Holds the address of the leads sheet, and this repository is public
+/scripts/leads-sheet.gs

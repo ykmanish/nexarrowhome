@@ -4,7 +4,7 @@ import { getService, services } from "@/content/services";
 import { caseStudies } from "@/content/work";
 import { v2Meta } from "@/lib/meta";
 import { paths, v2 } from "@/lib/routes";
-import { PHOTOS, SERVICE_LOOK } from "@/components/v2/data";
+import { PHOTOS, SERVICE_LOOK, photoOf } from "@/components/v2/data";
 import { Timeline } from "@/components/v2/motion";
 import { CardGrid, CtaBlock, HeroPhoto, PageHero, PillRow, ServiceCard, Statement, sectorOf } from "@/components/v2/sections";
 import { BookButton, Button, Rail, Section, SectionHead, TextLink, Title } from "@/components/v2/ui";
@@ -47,7 +47,7 @@ export default async function V2Service({ params }) {
         <HeroPhoto photo={look.photo} caption={s.name} />
       </PageHero>
 
-      <Statement label="Overview" index={1} text={s.outcome} muted={s.body[0]} photo={playbook ? playbook.photo : PHOTOS.office}>
+      <Statement label="Overview" index={1} text={s.outcome} muted={s.body[0]} photo={playbook ? photoOf(playbook) : PHOTOS.office}>
         <div data-stagger data-anim="rise" className="mt-10 grid gap-6 border-t border-line pt-8 md:grid-cols-2">
           {s.body.slice(1).map((p) => (
             <p key={p} className="text-[14.5px] leading-relaxed text-ink-soft">
@@ -79,7 +79,7 @@ export default async function V2Service({ params }) {
           <SectionHead label="In practice" index={4} title="See it run," muted="week by week" />
           <div data-anim="rise" className="mt-12 grid gap-6 rounded-[16px] bg-card p-4 ring-1 ring-line md:p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10">
             <div className="relative min-h-[300px] overflow-hidden rounded-[12px] bg-stone">
-              <Image src={playbook.photo.src} alt={playbook.photo.alt} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
+              <Image src={photoOf(playbook).src} alt={photoOf(playbook).alt} fill sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" />
               <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] text-[#111] backdrop-blur-md">Playbook · {sectorOf(playbook)}</span>
             </div>
             <div className="flex flex-col p-2 md:p-4">

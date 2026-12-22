@@ -5,7 +5,7 @@ import { caseStudies, getCaseStudy } from "@/content/work";
 import { v2Meta } from "@/lib/meta";
 import { paths, v2 } from "@/lib/routes";
 import { cx } from "@/components/site/ui";
-import { PHOTOS, SERVICE_LOOK } from "@/components/v2/data";
+import { PHOTOS, SERVICE_LOOK, photoOf } from "@/components/v2/data";
 import { Timeline } from "@/components/v2/motion";
 import { CardGrid, CoalPanel, FactPills, HeroPhoto, NextLink, PageHero, PillRow, Statement, sectorOf } from "@/components/v2/sections";
 import { ArrowDot, BookButton, Rail, Section, SectionHead, TextLink, Title, pad } from "@/components/v2/ui";
@@ -57,7 +57,7 @@ export default async function V2Playbook({ params }) {
             ["Team", cs.team],
           ]}
         />
-        <HeroPhoto photo={cs.photo} />
+        <HeroPhoto photo={photoOf(cs)} />
       </PageHero>
 
       <Statement label="The situation" index={1} text={cs.problem.lead} muted={cs.situation[0]} photo={ALT_PHOTOS[index % ALT_PHOTOS.length]}>
@@ -150,7 +150,7 @@ export default async function V2Playbook({ params }) {
         )}
       </Statement>
 
-      <NextLink href={v2.caseStudy(next.slug)} label="Next playbook" title={next.title} photo={next.photo} />
+      <NextLink href={v2.caseStudy(next.slug)} label="Next playbook" title={next.title} photo={photoOf(next)} />
     </>
   );
 }

@@ -1,27 +1,26 @@
-import PageHero from "./PageHero";
-import { Button, TextLink } from "@/components/site/ui";
 import { paths } from "@/lib/routes";
+import { Button } from "@/components/site/ui";
+import PageHero from "./PageHero";
 
+/** 404: the ball is out. Said briefly, with the ways back. */
 export default function NotFoundView() {
   return (
     <PageHero
-      label="404"
-      lead="This page took"
-      tail="a wrong turn."
-      intro="The link may be old or the page may have moved. Everything we do is still one click away."
-      actions={
-        <>
-          <Button href={paths.home} variant="eu">
-            Back to home
-          </Button>
-          <span className="flex flex-wrap items-center gap-5 px-2">
-            <TextLink href={paths.services}>Browse services</TextLink>
-            <TextLink href={paths.contact}>Contact us</TextLink>
-          </span>
-        </>
-      }
+      ground="blue"
+      sprite="ball"
+      lead="404, this one"
+      tail="went out of court."
+      intro="The link may be old, or the page has moved. Everything we do is still one click away."
     >
-      <div className="h-10 xl:h-24" aria-hidden="true" />
+      <Button href={paths.home} variant="white">
+        Back to the start
+      </Button>
+      <Button href={paths.services} variant="ghost">
+        See our services
+      </Button>
+      <Button href={paths.contact} variant="ghost">
+        Contact
+      </Button>
     </PageHero>
   );
 }

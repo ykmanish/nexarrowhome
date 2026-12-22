@@ -1,5 +1,7 @@
 import { company, faqs } from "@/content/company";
 import { insights } from "@/content/insights";
+import { automate, launch } from "@/content/landing";
+import { locations } from "@/content/locations";
 import { marketsLine, pageSeo } from "@/content/seo";
 import { services } from "@/content/services";
 import { caseStudies } from "@/content/work";
@@ -12,7 +14,7 @@ import { paths } from "@/lib/routes";
  */
 export const dynamic = "force-static";
 
-const url = (path) => `${company.url}${path}`;
+const link = (title, path, about) => `- [${title.replace(/\.$/, "")}](${company.url}${path}): ${about}`;
 
 export function GET() {
   const text = [
@@ -20,26 +22,42 @@ export function GET() {
     "",
     `> ${pageSeo.home.description}`,
     "",
-    `${company.name} is a software development company registered in the EU (${company.address}; registry code ${company.registry}, VAT ${company.vat}). It works remotely with clients in ${marketsLine}, on fixed-price projects with weekly demos and milestone payments, and the client owns the code. Contact: ${company.email}.`,
+    `${company.name} is a web, app and software development company registered in Tallinn, Estonia (${company.address}; registry code ${company.registry}, VAT ${company.vat}). It designs and builds websites, web apps, mobile apps, online stores, custom software and AI features, and looks after them once they are live. It works remotely with clients in ${marketsLine}, at a fixed price, with a working demo every week and payment by milestone. The client owns the code. Contact: ${company.url}${paths.contact}.`,
     "",
     "## Services",
     "",
-    ...services.map((s) => `- [${s.seo.serviceType}](${url(paths.service(s.slug))}): ${s.seo.description}`),
+    ...services.map((s) => link(s.seo.serviceType, paths.service(s.slug), s.seo.description)),
     "",
-    "## Playbooks",
+    "## Where we work",
     "",
-    ...caseStudies.map((c) => `- [${c.seo.title}](${url(paths.caseStudy(c.slug))}): ${c.seo.description}`),
+    ...locations.map((l) => link(l.seo.title, `/${l.slug}`, l.seo.description)),
     "",
     "## Company",
     "",
-    `- [About](${url(paths.about)}): ${pageSeo.about.description}`,
-    `- [How we work](${url(paths.approach)}): ${pageSeo.approach.description}`,
-    `- [Contact](${url(paths.contact)}): ${pageSeo.contact.description}`,
-    `- [Partner network](${url(paths.partners)}): ${pageSeo.partners.description}`,
+    link("About", paths.about, pageSeo.about.description),
+    link("How we work", paths.approach, pageSeo.approach.description),
+    link("Contact", paths.contact, pageSeo.contact.description),
+    "",
+    "## Playbooks",
+    "",
+    "Step-by-step plans for typical projects. They are examples of how the company would run the work, not past client work.",
+    "",
+    ...caseStudies.map((c) => link(c.seo.title, paths.caseStudy(c.slug), c.seo.description)),
     "",
     "## Insights",
     "",
-    ...insights.map((a) => `- [${a.title.replace(/\.$/, "")}](${url(paths.article(a.slug))}): ${a.excerpt}`),
+    ...insights.map((a) => link(a.title, paths.article(a.slug), a.excerpt)),
+    "",
+    "## Focused offers",
+    "",
+    link(automate.seo.title, paths.automate, automate.seo.description),
+    link(launch.seo.title, paths.launch, launch.seo.description),
+    "",
+    "## Optional",
+    "",
+    link("Privacy policy", paths.privacy, pageSeo.privacy.description),
+    link("Terms and conditions", paths.terms, pageSeo.terms.description),
+    link("Cookie policy", paths.cookies, pageSeo.cookies.description),
     "",
     "## FAQ",
     "",

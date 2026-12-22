@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BRAND, MARK_ARROW, MARK_BADGE, MARK_VIEWBOX } from "@/lib/brand";
@@ -13,282 +12,347 @@ export function cx(...parts) {
 
 /**
  * The Nexarrow mark: an 18-sided badge with the curved arrow, vectorised from
- * the brand artwork. It always keeps the brand's own colours, whatever the
- * site palette around it.
+ * the brand artwork. It keeps the brand's own colours, whatever is behind it.
  */
 export function BrandMark({ className = "size-9", fill = BRAND.lime, ink = BRAND.ink }) {
   return (
     <svg viewBox={MARK_VIEWBOX} className={className} aria-hidden="true">
-      <polygon fill={fill} points={MARK_BADGE} />
+      <polygon className="brand-badge" fill={fill} points={MARK_BADGE} />
       <path fill={ink} d={MARK_ARROW} />
     </svg>
   );
 }
 
-/** Mark plus the brand wordmark. `onDark` forces the white wordmark. */
+/**
+ * Mark plus the brand wordmark. The wordmark is the brand artwork used as a
+ * mask, so it takes the text colour of whatever it sits in. `onDark` forces
+ * white.
+ */
 export function Logo({ onDark = false, compact = false, className = "" }) {
   return (
-    <span className={cx("inline-flex items-center gap-2.5", className)}>
-      <BrandMark className={compact ? "size-[28px] shrink-0" : "size-[32px] shrink-0"} />
+    <span className={cx("inline-flex items-center gap-2.5", onDark && "text-white", className)}>
+      <BrandMark className={cx("shrink-0", compact ? "size-[26px]" : "size-[30px]")} />
       <span className="sr-only">Nexarrow</span>
-      {!onDark && (
-        <Image src="/brand/wordmark-ink.png" alt="" width={112} height={16} priority className="dark:hidden" />
-      )}
-      <Image
-        src="/brand/wordmark-white.png"
-        alt=""
-        width={112}
-        height={16}
-        priority
-        className={onDark ? "" : "hidden dark:block"}
-      />
+      <span aria-hidden="true" className="wordmark" />
     </span>
   );
 }
 
-/** Points of a five-pointed star centred on (x, y). */
-function starPoints(x, y, r) {
-  const pts = [];
-  for (let k = 0; k < 10; k++) {
-    const rr = k % 2 === 0 ? r : r * 0.42;
-    const a = (k / 10) * Math.PI * 2 - Math.PI / 2;
-    pts.push(`${(x + Math.cos(a) * rr).toFixed(2)},${(y + Math.sin(a) * rr).toFixed(2)}`);
-  }
-  return pts.join(" ");
-}
-
-const RING = Array.from({ length: 12 }, (_, i) => {
-  const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-  return starPoints(100 + Math.cos(a) * 72, 100 + Math.sin(a) * 72, 9);
-});
-
-/**
- * Twelve outlined stars in a ring: a quiet European motif for backgrounds.
- * Decorative only, always faint or cropped, and never used as a logo.
+/* ─────────────────────────── pictures ───────────────────────────
+ * Every <img> here sits in a <picture>. Outside one, React announces an eager
+ * image to each page that links to this page, and visitors would download the
+ * opening pictures of pages they never visit.
  */
-export function StarRing({ className = "", stroke = "currentColor", strokeWidth = 1.4, fill = "none" }) {
+
+/** A picture set inside a heading. Written as `{name}` in heading copy. */
+export function Pic({ name, className = "" }) {
   return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden="true">
-      {RING.map((points, i) => (
-        <polygon key={i} points={points} fill={fill} stroke={stroke} strokeWidth={strokeWidth} strokeLinejoin="round" />
-      ))}
-    </svg>
+    <span data-pic aria-hidden="true" className={cx("inline-pic", className)}>
+      <picture className="contents">
+        <img src={`/art/p_${name}.webp`} alt="" width={416} height={208} decoding="async" />
+      </picture>
+    </span>
   );
 }
+
+/** One of the square 3D scenes, filling its (positioned) parent. */
+export function Art({ name, alt = "", sizes = "(min-width: 1024px) 45vw, 100vw", eager = false, className = "" }) {
+  return (
+    <picture className="contents">
+      <img
+        src={`/art/${name}.webp`}
+        srcSet={`/art/${name}-640.webp 640w, /art/${name}.webp 1080w`}
+        sizes={sizes}
+        alt={alt}
+        width={1080}
+        height={1080}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        className={cx("absolute inset-0 size-full object-cover", className)}
+      />
+    </picture>
+  );
+}
+
+/** The painted colour of each court, for the veils below. */
+const GROUND_COLOR = {
+  blue: "#186e8f",
+  orange: "#c43c10",
+  green: "#1b7241",
+  ink: "#0b0c10",
+  sky: "#bedce5",
+  lime: "#c7df73",
+  mist: "#e0e2e7",
+};
+
+/**
+ * A painted court, filling its (positioned) parent. `tall` is the upright crop
+ * for portrait cards; "phone" uses that crop on phones only. `veil` paints
+ * over the white lines where text sits, in the court's own colour: "bottom",
+ * "corner" (lower left, on phones the whole bottom) or "top" (upper left).
+ */
+export function Ground({ name = "blue", tall = false, eager = false, veil, head = false, className = "", imgClassName = "" }) {
+  const wide = `/art/ground-${name}-1280.webp 1280w, /art/ground-${name}.webp ${name === "blue" ? 2400 : 2000}w`;
+  const upright = tall === true;
+  return (
+    <span aria-hidden="true" className={cx("pointer-events-none absolute inset-0 block overflow-hidden bg-(--court)", className)} style={{ "--court": GROUND_COLOR[name] }}>
+      <picture>
+        {tall === "phone" && <source media="(max-width: 767px)" srcSet={`/art/ground-${name}-tall.webp`} />}
+        <img
+          src={upright ? `/art/ground-${name}-tall.webp` : `/art/ground-${name}.webp`}
+          srcSet={upright ? undefined : wide}
+          sizes={upright ? undefined : "100vw"}
+          alt=""
+          width={upright ? 860 : 2000}
+          height={upright ? 1387 : 1182}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
+          decoding="async"
+          className={cx("absolute inset-0 size-full object-cover", imgClassName)}
+        />
+      </picture>
+      {veil && <span className={cx("absolute inset-0", `veil-${veil}`)} />}
+      {head && <span className="veil-head absolute" />}
+    </span>
+  );
+}
+
+/** A 3D object with a transparent background. */
+export function Sprite({ name, alt = "", eager = false, className = "" }) {
+  return (
+    <picture className="contents">
+      <img
+        src={`/art/s_${name}.webp`}
+        alt={alt}
+        width={900}
+        height={900}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        className={cx("object-contain", className)}
+      />
+    </picture>
+  );
+}
+
+/** The object that goes with each square scene, for pages that open on a court. */
+export const ART_SPRITE = {
+  web: "web",
+  webapp: "webapp",
+  mobile: "mobile",
+  shop: "shop",
+  design: "shapes",
+  software: "code",
+  saas: "saas",
+  ai: "spark",
+  cloud: "cloud",
+  care: "care",
+};
+
+/** Text colour that is readable on each court. Light courts keep ink in both themes. */
+export const GROUND_TEXT = {
+  blue: "text-white",
+  orange: "text-white",
+  green: "text-white",
+  ink: "text-white",
+  sky: "text-[#0b0c10]",
+  lime: "text-[#0b0c10]",
+  mist: "text-[#0b0c10]",
+};
+
+export const isDarkGround = (name) => GROUND_TEXT[name] === "text-white";
 
 /* ─────────────────────────── layout ─────────────────────────── */
 
-/** Full-width bands; cards live inside them, never the band itself. */
-const SECTION_TONES = {
-  paper: "bg-paper text-ink",
-  mist: "bg-mist text-ink",
+const PANELS = {
+  card: "bg-paper text-ink",
   night: "bg-night text-white",
+  lime: "bg-lime text-[#0b0c10]",
   accent: "bg-accent text-accent-ink",
+  sky: "bg-sky-soft text-ink",
+  stone: "bg-stone text-ink",
 };
 
-export function Section({ id, tone = "paper", className = "", children, ...rest }) {
-  return (
-    <section
-      id={id}
-      className={cx(SECTION_TONES[tone] || SECTION_TONES.paper, "gutter scroll-mt-28 py-20 lg:py-28", className)}
-      {...rest}
-    >
-      {children}
-    </section>
-  );
-}
-
 /**
- * A four-column grid from 1280px up (--frame-cols). Children pick columns
- * with col-start/span; below that it is a plain block.
+ * A full-width band. `plain` sits straight on the page; every other tone is a
+ * rounded card that runs from one page edge to the other.
  */
-export function Frame({ as: Tag = "div", className = "", children, ...rest }) {
+export function Section({ id, tone = "plain", className = "", inner = "", children, ...rest }) {
+  if (!PANELS[tone]) {
+    return (
+      <section id={id} className={cx("gutter scroll-mt-24 py-16 md:py-24 lg:py-28", className)} {...rest}>
+        {children}
+      </section>
+    );
+  }
   return (
-    <Tag className={cx("xl:-mx-6 xl:grid xl:grid-cols-[var(--frame-cols)] xl:*:px-6", className)} {...rest}>
-      {children}
-    </Tag>
-  );
-}
-
-/**
- * Section opening: the label with its gold rule, the heading on the left,
- * and the intro and action on the right, set on the heading's baseline.
- */
-export function SectionHead({ label, lead, tail, intro, action, tone = "default", as, size, className = "" }) {
-  const night = tone === "night";
-  return (
-    <div className={cx("grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-16", className)}>
-      <div>
-        {label && (
-          <div data-anim="fade">
-            <Label tone={tone}>{label}</Label>
-          </div>
+    <section id={id} className={cx("edge scroll-mt-24 py-1.5 md:py-2.5", className)} {...rest}>
+      <div
+        className={cx(
+          "relative rounded-[1.75rem] px-5 py-12 md:rounded-4xl md:px-8 md:py-16 lg:px-12 lg:py-20",
+          PANELS[tone],
+          inner,
         )}
-        <Heading as={as} lead={lead} tail={tail} tone={tone} size={size} className={label ? "mt-5" : ""} />
+      >
+        {children}
       </div>
-      {(intro || action) && (
-        <div className="flex flex-col gap-6 lg:items-start">
-          {intro && (
-            <p data-anim="rise" className={cx("max-w-md text-[16.5px] leading-relaxed", night ? "text-white/70" : "text-ink-soft")}>
-              {intro}
-            </p>
-          )}
-          {action && <div data-anim="fade">{action}</div>}
-        </div>
-      )}
-    </div>
+    </section>
   );
 }
 
 /* ─────────────────────────── type ─────────────────────────── */
 
-/** Section label: a short gold rule, then the name in small capitals. */
-export function Label({ children, tone = "default", className = "" }) {
-  const tones = {
-    night: "text-white/75",
-    accent: "text-accent-ink/80",
-    default: "text-accent dark:text-eu",
-  };
+/** Section label: a small dot and the name in capitals. */
+export function Label({ as: Tag = "p", children, className = "", dot = "bg-sky" }) {
   return (
-    <p
-      className={cx(
-        "inline-flex w-fit items-center gap-3 text-[12.5px] font-medium uppercase tracking-[0.18em]",
-        tones[tone] || tones.default,
-        className,
-      )}
-    >
-      <span aria-hidden="true" className="gold-rule shrink-0" />
+    <Tag className={cx("flex w-fit items-center gap-2.5 font-sans text-[12.5px] uppercase leading-none tracking-[0.04em]", className)}>
+      <span aria-hidden="true" className={cx("size-1.5 shrink-0 rounded-full", dot)} />
       {children}
-    </p>
-  );
-}
-
-const HEADING_SIZES = {
-  hero: "text-[clamp(2.6rem,5.6vw,5rem)] leading-[1.02] tracking-[-0.03em]",
-  page: "text-[clamp(2.4rem,4.8vw,4.25rem)] leading-[1.04] tracking-[-0.028em]",
-  section: "text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.06] tracking-[-0.025em]",
-  sub: "text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.1] tracking-[-0.02em]",
-};
-
-/**
- * Two-part display heading: navy, then the second part in EU blue (white
- * at reduced strength on dark bands). Each line is masked and slides up.
- */
-export function Heading({ as: Tag = "h2", lead, tail, size = "section", tone = "default", className = "", delay = 0 }) {
-  const night = tone === "night";
-  const accent = tone === "accent";
-  const lines = [lead, tail].filter(Boolean);
-
-  return (
-    <Tag
-      className={cx(
-        "font-display text-balance",
-        HEADING_SIZES[size],
-        night ? "text-white" : accent ? "text-accent-ink" : "text-ink",
-        className,
-      )}
-    >
-      {lines.map((text, i) => {
-        const isTail = text === tail && i === lines.length - 1 && lines.length > 1;
-        return (
-          <span key={i} className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-            <span data-anim="mask" data-anim-delay={delay + i * 0.08} className="block">
-              {isTail ? (
-                <span className={night ? "text-white/60" : accent ? "text-accent-ink/65" : "text-accent dark:text-eu"}>{text}</span>
-              ) : (
-                text
-              )}
-            </span>
-          </span>
-        );
-      })}
     </Tag>
   );
 }
 
+const PIC = /^\{(\w+)\}$/;
+
 /**
  * Text split into words, each in its own mask, for the word-by-word rise
  * (`data-anim="words"` on a parent) or the scroll-lit statement
- * (`data-scrub="words"`).
+ * (`data-scrub="words"`). A word written as `{web}` becomes an inline picture.
  */
 export function Words({ text, className = "" }) {
   const words = String(text).split(/\s+/).filter(Boolean);
   // The space sits between the masks, not inside them: trailing whitespace
   // inside an inline-block collapses, which would run the words together.
-  return words.map((w, i) => (
-    <Fragment key={i}>
-      <span className={cx("inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom", className)}>
-        <span data-word className="inline-block will-change-transform">
-          {w}
-        </span>
-      </span>
-      {i < words.length - 1 ? " " : ""}
-    </Fragment>
-  ));
+  return words.map((w, i) => {
+    const pic = w.match(PIC);
+    return (
+      <Fragment key={i}>
+        {pic ? (
+          <Pic name={pic[1]} />
+        ) : (
+          <span className={cx("word-mask", className)}>
+            <span data-word className="inline-block" style={{ "--i": i }}>
+              {w}
+            </span>
+          </span>
+        )}
+        {i < words.length - 1 ? " " : ""}
+      </Fragment>
+    );
+  });
 }
 
-/** Large statement paragraph: navy, then a softer trailing clause. Words light up as it scrolls. */
-export function Statement({ lead, tail, tone = "default", className = "" }) {
-  const night = tone === "night";
+const HEADING_SIZES = {
+  page: "text-[clamp(2.5rem,6.1vw,7.5rem)] leading-[0.98] tracking-[-0.045em]",
+  section: "text-[clamp(2.05rem,4.25vw,5.25rem)] leading-[1.04] tracking-[-0.04em]",
+  sub: "text-[clamp(1.6rem,2.5vw,3rem)] leading-[1.08] tracking-[-0.035em]",
+  card: "text-[clamp(1.35rem,1.75vw,2.1rem)] leading-[1.12] tracking-[-0.03em]",
+};
+
+/**
+ * The display heading: one or two lines, each word rising out of its own
+ * mask, with small pictures between words that open once the words are in.
+ */
+export function Heading({ as: Tag = "h2", lead, tail, size = "section", soft = false, className = "", delay = 0 }) {
   return (
-    <p
-      data-scrub="words"
-      className={cx(
-        "font-display text-balance text-[clamp(1.5rem,2.8vw,2.4rem)] leading-[1.2] tracking-[-0.022em]",
-        night ? "text-white" : "text-ink",
-        className,
+    <Tag data-anim="words" data-anim-delay={delay || undefined} className={cx("font-display", HEADING_SIZES[size], className)}>
+      <span className="block text-balance">
+        <Words text={lead} />
+      </span>
+      {tail && (
+        <>
+          {" "}
+          <span className={cx("block text-balance", soft && "opacity-55")}>
+            <Words text={tail} />
+          </span>
+        </>
       )}
+    </Tag>
+  );
+}
+
+/**
+ * Section opening, as in the reference: label on top, the heading below it,
+ * and the short text and action lined up with its last line on the right.
+ */
+export function SectionHead({ label, lead, tail, intro, action, as, size, soft, dot, className = "" }) {
+  return (
+    <div className={className}>
+      {label && (
+        <div data-anim="fade">
+          <Label dot={dot}>{label}</Label>
+        </div>
+      )}
+      <div className={cx("grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-16", label && "mt-6 lg:mt-8")}>
+        <Heading as={as} lead={lead} tail={tail} size={size} soft={soft} />
+        {(intro || action) && (
+          <div data-anim="rise" data-anim-delay="0.15" className="flex flex-col items-start gap-6 lg:pb-2">
+            {intro && <p className="max-w-[26rem] text-[16.5px] leading-relaxed opacity-70">{intro}</p>}
+            {action}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Large statement whose words light up one by one as it scrolls through. */
+export function Statement({ as: Tag = "p", lead, tail, className = "" }) {
+  return (
+    <Tag
+      data-scrub="words"
+      className={cx("font-display text-[clamp(1.75rem,3.9vw,4.75rem)] leading-[1.12] tracking-[-0.04em]", className)}
     >
       <Words text={lead} />
       {tail && (
         <>
           {" "}
-          <span className={night ? "text-white/60" : "text-ink-soft"}>
-            <Words text={tail} />
-          </span>
+          <Words text={tail} />
         </>
       )}
-    </p>
+    </Tag>
   );
 }
 
 /* ─────────────────────────── actions ─────────────────────────── */
 
+/** An arrow that leaves through one side and comes back in from the other. */
+export function ArrowSwap({ up = false, size = 17, className = "" }) {
+  const Icon = up ? ArrowUpRight : ArrowRight;
+  return (
+    <span aria-hidden="true" className={cx("arrow-swap", up && "arrow-swap-up", className)} style={{ width: size, height: size }}>
+      <Icon size={size} strokeWidth={1.7} />
+      <Icon size={size} strokeWidth={1.7} />
+    </span>
+  );
+}
+
 const BUTTON_TONES = {
-  ink: "bg-accent text-accent-ink hover:bg-accent-deep",
-  eu: "bg-accent text-accent-ink hover:bg-accent-deep",
-  accent: "bg-accent text-accent-ink hover:bg-accent-deep",
-  gold: "bg-gold text-gold-ink hover:bg-gold-deep",
-  outline:
-    "border border-line-strong bg-paper text-ink hover:border-accent hover:text-accent dark:hover:border-eu dark:hover:text-eu",
-  white: "bg-white text-[#003399] hover:bg-[#e8eefb]",
-  ghost: "border border-white/35 text-white hover:border-white hover:bg-white/5",
+  ink: "btn-ink",
+  accent: "btn-accent",
+  white: "btn-white",
+  outline: "btn-outline",
+  ghost: "btn-ghost",
+  // On a light court, which stays light in both themes.
+  dark: "btn-dark",
+  line: "btn-line",
 };
+BUTTON_TONES.eu = BUTTON_TONES.ink;
+BUTTON_TONES.lime = BUTTON_TONES.accent;
+BUTTON_TONES.gold = BUTTON_TONES.accent;
 
 /**
- * The button: squared corners, a clear label and an arrow that nudges right
- * on hover. One shape for every call to action on the site.
+ * The button: a pill with its label on the left and an arrow on the right.
+ * On hover a second colour rises through it. One shape for every call to
+ * action on the site.
  */
-export function Button({ href, children, variant = "ink", arrow = true, external = false, className = "", ...rest }) {
-  const classes = cx(
-    "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-md px-5 py-3 text-[15.5px] font-medium leading-none transition-colors duration-300",
-    BUTTON_TONES[variant] || BUTTON_TONES.ink,
-    className,
-  );
+export function Button({ href, children, variant = "ink", arrow = true, external = false, wide = false, className = "", ...rest }) {
+  const classes = cx("btn group", BUTTON_TONES[variant] || BUTTON_TONES.ink, wide && "w-full", arrow ? "justify-between" : "justify-center", className);
   const content = (
     <>
-      <span className="whitespace-nowrap">{children}</span>
-      {arrow && (
-        <ArrowRight
-          aria-hidden="true"
-          size={16}
-          strokeWidth={2}
-          className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-        />
-      )}
+      <span className="relative whitespace-nowrap">{children}</span>
+      {arrow && <ArrowSwap className="relative" />}
     </>
   );
-
   if (external) {
     return (
       <a href={href} className={classes} {...rest}>
@@ -303,39 +367,38 @@ export function Button({ href, children, variant = "ink", arrow = true, external
   );
 }
 
-/** A small square arrow tile that slides its arrow through on hover. */
-export function ArrowChip({ className = "bg-accent text-accent-ink", size = "size-9", up = false }) {
-  const Icon = up ? ArrowUpRight : ArrowRight;
+/** The large round arrow. A picture of an action: always give it a label. */
+export function RoundArrow({ href, label, tone = "accent", up = true, external = false, className = "size-16 lg:size-[5.5rem]", icon = 24, ...rest }) {
+  const classes = cx("round-arrow group", `round-${tone}`, className);
+  const content = <ArrowSwap up={up} size={icon} />;
+  if (!href) {
+    return (
+      <span aria-hidden="true" className={classes}>
+        {content}
+      </span>
+    );
+  }
+  if (external) {
+    return (
+      <a href={href} aria-label={label} data-magnetic className={classes} {...rest}>
+        {content}
+      </a>
+    );
+  }
   return (
-    <span aria-hidden="true" className={cx("relative grid shrink-0 place-items-center overflow-hidden rounded-md", size, className)}>
-      <Icon
-        size={16}
-        strokeWidth={1.9}
-        className="transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-[180%]"
-      />
-      <Icon
-        size={16}
-        strokeWidth={1.9}
-        className="absolute -translate-x-[180%] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-x-0"
-      />
-    </span>
+    <Link href={href} aria-label={label} data-magnetic className={classes} {...rest}>
+      {content}
+    </Link>
   );
 }
 
-/** Text link in EU blue with an underline and a trailing arrow. */
-export function TextLink({ href, children, tone = "default", className = "", external = false }) {
+/** Text link with a line that redraws itself on hover. */
+export function TextLink({ href, children, className = "", external = false, arrow = true, ...rest }) {
   const Cmp = external ? "a" : Link;
   return (
-    <Cmp
-      href={href}
-      className={cx(
-        "group inline-flex items-center gap-2 text-[15.5px] font-medium",
-        tone === "night" ? "text-white" : "text-accent dark:text-eu",
-        className,
-      )}
-    >
-      <span className="border-b border-current/30 pb-0.5 transition-colors group-hover:border-current">{children}</span>
-      <ArrowRight size={15} strokeWidth={2} className="transition-transform duration-300 group-hover:translate-x-1" />
+    <Cmp href={href} className={cx("group inline-flex w-fit items-center gap-2 text-[15.5px]", className)} {...rest}>
+      <span className="link-line">{children}</span>
+      {arrow && <ArrowSwap up size={15} />}
     </Cmp>
   );
 }
@@ -343,75 +406,68 @@ export function TextLink({ href, children, tone = "default", className = "", ext
 /* ─────────────────────────── small parts ─────────────────────────── */
 
 const CHIP_TONES = {
-  outline: "border border-line-strong text-ink-soft",
-  soft: "bg-mist text-ink-soft",
-  paper: "border border-line bg-paper text-ink",
-  accent: "bg-accent-soft text-accent dark:text-eu",
-  eu: "bg-accent-soft text-accent dark:text-eu",
-  gold: "bg-gold text-gold-ink",
-  night: "border border-white/20 text-white/80",
+  paper: "bg-paper text-ink",
+  mist: "bg-mist text-ink",
+  line: "border border-line-strong text-ink-soft",
+  night: "bg-white/10 text-white",
+  glass: "bg-white/20 text-white backdrop-blur-md",
+  white: "bg-white text-[#0b0c10]",
+  accent: "bg-accent text-accent-ink",
+  lime: "bg-lime text-[#0b0c10]",
   ink: "bg-ink text-paper",
 };
+CHIP_TONES.outline = CHIP_TONES.line;
+CHIP_TONES.soft = CHIP_TONES.mist;
 
-export function Chip({ children, tone = "outline", className = "" }) {
+export function Chip({ children, icon: Icon, tone = "paper", className = "" }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[13px] leading-5",
-        CHIP_TONES[tone] || CHIP_TONES.outline,
+        "inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] leading-none",
+        CHIP_TONES[tone] || CHIP_TONES.paper,
         className,
       )}
     >
+      {Icon && <Icon size={14} strokeWidth={1.7} aria-hidden="true" className="shrink-0" />}
       {children}
     </span>
   );
 }
 
-/** Status dot used in chips and captions. */
-export function Dot({ className = "bg-gold" }) {
-  return <span className={cx("inline-block size-2 shrink-0 rounded-full", className)} aria-hidden="true" />;
-}
-
-/**
- * A figure with a caption. Numeric values count up on enter; the markup holds
- * the real number, so the figure is right even without motion.
- */
-export function Stat({ value, pad = 2, suffix = "", label, tone = "default", className = "" }) {
-  const numeric = typeof value === "number";
-  const display = numeric ? String(value).padStart(pad, "0") + suffix : value;
-  return (
-    <div className={className}>
-      <div
-        className={cx(
-          "font-display text-[clamp(2.5rem,4.4vw,3.75rem)] leading-none tracking-[-0.035em]",
-          tone === "night" ? "text-white" : "text-accent dark:text-eu",
-        )}
-        {...(numeric ? { "data-count": value, "data-count-pad": pad, "data-count-suffix": suffix } : {})}
-      >
-        {display}
-      </div>
-      <p className={cx("mt-3 max-w-[24ch] text-[14.5px] leading-relaxed", tone === "night" ? "text-white/65" : "text-muted")}>
-        {label}
-      </p>
-    </div>
-  );
-}
-
 /** Infinite, CSS-driven strip. The second copy is hidden from assistive tech. */
-export function Marquee({ items, duration = 40, renderItem, className = "" }) {
+export function Marquee({ items, duration = 40, renderItem, className = "", gap = "gap-10 pr-10" }) {
   return (
     <div className={cx("marquee fade-x overflow-hidden", className)}>
       <div className="marquee-track flex w-max" style={{ "--marquee-duration": `${duration}s` }}>
         {[0, 1].map((copy) => (
-          <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 items-center gap-10 pr-10">
-            {items.map((item) => (
-              <li key={item} className="shrink-0">
-                {renderItem ? renderItem(item) : item}
+          <ul key={copy} aria-hidden={copy === 1 || undefined} className={cx("flex shrink-0 items-center", gap)}>
+            {items.map((item, i) => (
+              <li key={i} className="shrink-0">
+                {renderItem ? renderItem(item, i) : item}
               </li>
             ))}
           </ul>
         ))}
       </div>
     </div>
+  );
+}
+
+/** "Nexarrow" across the whole width of its container, letter by letter. */
+export function GiantWordmark({ className = "" }) {
+  return (
+    <span aria-hidden="true" className={cx("giant-box", className)}>
+      <span className="giant font-display">
+        {"Nexarrow".split("").map((letter, i) => (
+          <span key={i} className="giant-mask">
+            <span data-letter-outer className="inline-block">
+              <span data-letter className="inline-block" style={{ "--i": i }}>
+                {letter}
+              </span>
+            </span>
+          </span>
+        ))}
+      </span>
+    </span>
   );
 }

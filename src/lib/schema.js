@@ -55,8 +55,7 @@ export function siteGraph() {
         },
         image: ref(LOGO_ID),
         description: pageSeo.home.description,
-        slogan: "Custom software and AI automation for growing teams.",
-        email: company.email,
+        slogan: "Web and app development from Tallinn, for all of Europe.",
         telephone: company.phone || undefined,
         vatID: company.vat,
         identifier: {
@@ -77,7 +76,6 @@ export function siteGraph() {
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "sales",
-          email: company.email,
           telephone: company.phone || undefined,
           url: absolute(paths.contact),
           areaServed,
@@ -85,7 +83,7 @@ export function siteGraph() {
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "Software development services",
+          name: "Web, app and software development services",
           itemListElement: services.map((s) => ({
             "@type": "Offer",
             itemOffered: ref(serviceId(s)),
@@ -185,6 +183,21 @@ export function service(s) {
   };
 }
 
+/** What we offer in one market, for the pages about Tallinn and Europe. */
+export function locationService(l) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${absolute(`/${l.slug}`)}#service`,
+    name: l.seo.title,
+    serviceType: "Web and app development",
+    description: l.seo.description,
+    url: absolute(`/${l.slug}`),
+    provider: ref(ORG_ID),
+    areaServed: l.area,
+  };
+}
+
 /** An insight, as a blog post by the company. */
 export function blogPosting(a) {
   const url = absolute(paths.article(a.slug));
@@ -198,7 +211,7 @@ export function blogPosting(a) {
     description: a.excerpt,
     url,
     mainEntityOfPage: url,
-    ...(a.photo && { image: [a.photo.src] }),
+    image: [absolute(`/art/${a.art}.webp`)],
     datePublished: published,
     dateModified: published,
     author: { "@type": "Organization", name: company.short, url: company.url },
@@ -224,7 +237,7 @@ export function playbook(cs, s) {
     description: cs.seo.description,
     url,
     mainEntityOfPage: url,
-    ...(cs.photo && { image: [cs.photo.src] }),
+    image: [absolute(`/art/${cs.art}.webp`)],
     author: { "@type": "Organization", name: company.short, url: company.url },
     publisher: ref(ORG_ID),
     isPartOf: ref(SITE_ID),

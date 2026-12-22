@@ -1,37 +1,30 @@
-import { Banknote, Clock, Lock, Server, UserRound } from "lucide-react";
 import { crossBorder } from "@/content/company";
-import { Section, SectionHead } from "@/components/site/ui";
+import { SectionHead, Section } from "@/components/site/ui";
+import OfficeHours from "./OfficeHours";
 
-const ICONS = [Lock, Server, Clock, UserRound, Banknote];
-
-/**
- * For UK and EU buyers: an EU-registered company working remotely, and how
- * data protection, hosting, time zones, contact and invoicing work as a
- * result. Plain cells; the facts do the persuading.
- */
+/** Working with an EU company from another country: hours, law, data and money. */
 export default function CrossBorder() {
   return (
-    <Section id="uk-eu" tone="mist">
+    <Section tone="card">
       <SectionHead
-        label="UK & EU clients"
-        lead="Across borders,"
-        tail="without the friction."
-        intro="Contract with an EU company, work with one remote team, and keep your data and your working day where they belong."
+        label="Across borders"
+        lead="Far apart {cloud} on the map,"
+        tail="close every day."
+        intro="You do not have to be in Tallinn to work with us. This is how we keep the distance simple."
       />
-      <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
-        {crossBorder.map((c, i) => {
-          const Icon = ICONS[i % ICONS.length];
-          return (
-            <li key={c.title} data-anim="rise" className="flex flex-col bg-paper p-6 md:p-7">
-              <span className="grid size-10 place-items-center rounded-lg bg-eu text-eu-ink">
-                <Icon size={17} strokeWidth={1.7} />
-              </span>
-              <h3 className="mt-8 font-display text-[21px] leading-tight tracking-[-0.015em]">{c.title}</h3>
-              <p className="mt-2.5 text-[15.5px] leading-relaxed text-muted">{c.copy}</p>
+      <div className="mt-10 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-20">
+        <div data-anim="rise" className="lg:sticky lg:top-28 lg:self-start">
+          <OfficeHours />
+        </div>
+        <ul data-anim="rise" data-stagger>
+          {crossBorder.map((c) => (
+            <li key={c.title} className="border-t border-line py-6 last:border-b md:py-7">
+              <h3 className="font-display text-[clamp(1.3rem,1.7vw,2rem)] leading-[1.1] tracking-[-0.03em]">{c.title}</h3>
+              <p className="mt-2.5 max-w-[36rem] text-[16px] leading-relaxed text-ink-soft">{c.copy}</p>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      </div>
     </Section>
   );
 }

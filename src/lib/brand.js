@@ -16,9 +16,7 @@ export const MARK_ARROW =
 /** Brand colours for generated images, which cannot read the CSS tokens. */
 export const BRAND = {
   lime: "#cff27f",
-  ink: "#0d0d0d",
-  inkSoft: "#4a4a4a",
-  eu: "#003399",
+  ink: "#0b0c10",
   paper: "#ffffff",
 };
 

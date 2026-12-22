@@ -16,14 +16,15 @@
  * same URL and `x-default` catches everyone else.
  */
 export const markets = [
-  { name: "United Kingdom", short: "UK", hreflang: "en-GB", schema: { "@type": "Country", name: "United Kingdom" } },
+  { name: "Estonia", short: "Estonia", hreflang: "en-EE", schema: { "@type": "Country", name: "Estonia" } },
   { name: "European Union", short: "Europe", hreflang: "en-IE", schema: { "@type": "Place", name: "European Union" } },
+  { name: "United Kingdom", short: "UK", hreflang: "en-GB", schema: { "@type": "Country", name: "United Kingdom" } },
   { name: "United States", short: "US", hreflang: "en-US", schema: { "@type": "Country", name: "United States" } },
   { name: "India", short: "India", hreflang: "en-IN", schema: { "@type": "Country", name: "India" } },
 ];
 
-/** "the UK, Europe, the US and India", for running copy. */
-export const marketsLine = "the UK, Europe, the US and India";
+/** Where clients are, for running copy. */
+export const marketsLine = "Estonia, Europe, the UK and the US";
 
 /**
  * Search console ownership codes. Paste the `content` value of each verification
@@ -37,38 +38,41 @@ export const verification = {
   yandex: "",
 };
 
+/**
+ * When the words on the pages last changed, for the sitemap. Move it forward
+ * when copy changes, not with every deploy.
+ */
+export const contentUpdated = "2026-12-22";
+
 /** Open Graph locales: the primary one, then the rest of our markets. */
 export const ogLocale = "en_GB";
-export const ogAlternateLocales = ["en_US", "en_IN", "en_IE"];
+export const ogAlternateLocales = ["en_IE", "en_US", "en_IN"];
 
 /** The topics the company is known for, used in structured data. */
 export const expertise = [
-  "Custom software development",
-  "Bespoke software development",
-  "SaaS product development",
-  "AI automation",
-  "AI assistants and chatbots",
-  "Retrieval-augmented generation (RAG)",
-  "LLM integration",
-  "Business process automation",
-  "Workflow automation",
+  "Website development",
   "Web application development",
-  "API development and integration",
-  "Cloud infrastructure",
-  "DevOps and CI/CD",
+  "Mobile app development",
+  "E-commerce development",
+  "UI and UX design",
+  "Custom software development",
+  "SaaS product development",
   "MVP development",
+  "AI assistants and chatbots",
+  "Workflow automation",
+  "API development and integration",
+  "Technical SEO",
+  "Web accessibility",
+  "Cloud hosting and DevOps",
 ];
 
 /** Added to every page's keywords, after the page's own. */
 export const siteKeywords = [
   "Nexarrow",
-  "custom software development company",
-  "AI automation company",
-  "software development company Europe",
-  "software development company UK",
-  "software development company USA",
-  "software development company India",
-  "EU software development company",
+  "web development company Estonia",
+  "web development Tallinn",
+  "app development company Europe",
+  "software development company Estonia",
 ];
 
 /**
@@ -77,135 +81,90 @@ export const siteKeywords = [
  */
 export const pageSeo = {
   home: {
-    title: "Custom Software Development & AI Automation | Nexarrow",
+    title: "Web and App Development Company, Estonia | Nexarrow",
     description:
-      `EU-registered custom software and AI automation company for teams in ${marketsLine}. Fixed prices, weekly demos, and you own the code.`,
-    og: "Software · SaaS · AI · Cloud",
-    ogTitle: "Custom software and AI automation for growing teams.",
+      "Nexarrow is a Tallinn-based web and app development company building websites, web apps, mobile apps and online stores across Europe. Fixed price, weekly demos.",
+    og: "Tallinn, Estonia",
+    ogTitle: "Websites, web apps and mobile apps for Europe.",
     keywords: [
-      "custom software development",
-      "bespoke software development",
-      "AI automation agency",
-      "AI development company",
-      "SaaS development company",
-      "business process automation",
-      "MVP development company",
-      "fixed price software development",
-      "outsourced software development",
-      "web application development",
+      "web development company",
+      "app development company",
+      "website development Estonia",
+      "web development company Tallinn",
+      "web app development",
+      "mobile app development",
+      "e-commerce development",
+      "software development company Europe",
+      "fixed price web development",
     ],
   },
   services: {
-    title: "Software, SaaS, Cloud & AI Development Services",
+    title: "Web, App and Software Development Services",
     description:
-      `Custom software development, SaaS platforms, cloud infrastructure and AI solutions, delivered end to end by one team for clients in ${marketsLine}.`,
+      "Website development, web apps, mobile apps, online stores, UI and UX design, custom software, SaaS, AI and cloud. One EU team from first sketch to ongoing support.",
     og: "Services",
-    ogTitle: "Software, SaaS, cloud and AI, delivered by one team.",
-    keywords: [
-      "software development services",
-      "custom software development services",
-      "SaaS development services",
-      "AI development services",
-      "cloud and DevOps services",
-      "end-to-end software development",
-      "full-stack development company",
-    ],
+    ogTitle: "Everything it takes to launch and look after it.",
+    keywords: ["web development services", "app development services", "software development services", "full-service web development company", "end-to-end product development"],
   },
   approach: {
-    title: "How We Work: Fixed-Price, Milestone-Based Delivery",
+    title: "How We Work: Fixed Price and Weekly Demos",
     description:
-      "How Nexarrow builds software: ten principles, a six-stage path from discovery to launch, weekly demos, milestone payments and engagement models that fit your stage.",
-    og: "Approach",
-    ogTitle: "Fixed prices, weekly demos, milestone payments.",
-    keywords: [
-      "fixed price software development",
-      "software development process",
-      "milestone-based software development",
-      "agile software development company",
-      "dedicated development team",
-      "software development engagement models",
-    ],
+      "How Nexarrow builds websites and apps: six clear stages from first call to ongoing care, one fixed price, milestone payments and a working demo every week.",
+    og: "Process",
+    ogTitle: "Six stages, one price, a demo every week.",
+    keywords: ["web development process", "fixed price web development", "app development process", "milestone payments software", "agile web development"],
   },
   about: {
-    title: "About Us: EU-Registered Software Development Company",
+    title: "About Nexarrow, a Tech Company from Tallinn",
     description:
-      `Nexarrow OÜ is a software company registered in Tallinn, Estonia (EU), building custom software and AI automation for teams in ${marketsLine}.`,
+      "Nexarrow is a web, app and software development company registered in Tallinn, Estonia. Who we are, what we believe, how we work, and how to check us.",
     og: "About",
-    ogTitle: "An EU-registered software company, working across borders.",
-    keywords: [
-      "EU-registered software company",
-      "Estonian software development company",
-      "software company Tallinn",
-      "remote software development team",
-      "software development partner",
-    ],
+    ogTitle: "A small European team that ships.",
+    keywords: ["about Nexarrow", "technology company Tallinn", "Estonian software company", "IT company Estonia", "EU registered software company"],
   },
   work: {
-    title: "Software & AI Project Playbooks",
+    title: "Website and App Project Playbooks",
     description:
-      "How we approach approval workflows, AI assistants, SaaS MVPs, customer portals and cloud release pipelines: scope, build plan, timeline and payments, chapter by chapter.",
+      "Eight typical projects step by step: a company website, an online store, a mobile app, a SaaS product, an AI assistant and more, with scope, timeline and payments.",
     og: "Playbooks",
-    ogTitle: "How we build it, chapter by chapter.",
-    keywords: [
-      "software development playbooks",
-      "workflow automation examples",
-      "AI assistant implementation",
-      "SaaS MVP development plan",
-      "customer portal development",
-    ],
+    ogTitle: "How we would build it, week by week.",
+    keywords: ["website project plan", "app development timeline", "e-commerce project example", "SaaS MVP plan", "web development case study"],
   },
   insights: {
-    title: "Insights on Custom Software, SaaS, AI & Cloud",
+    title: "Insights on Websites, Apps, SEO and AI",
     description:
-      "Notes on custom software, SaaS, AI automation and cloud infrastructure decisions, written from delivery experience rather than theory.",
+      "Practical guides on websites, web apps, mobile apps, technical SEO, AI and cloud hosting, written in plain language for people who run businesses.",
     og: "Insights",
-    ogTitle: "Notes from delivery, not theory.",
-    keywords: [
-      "custom software insights",
-      "SaaS development blog",
-      "AI automation articles",
-      "cloud infrastructure best practices",
-      "software engineering for business",
-    ],
+    ogTitle: "Plain answers about websites, apps and AI.",
+    keywords: ["web development blog", "app development guide", "technical SEO guide", "software for business", "website advice"],
   },
   contact: {
-    title: "Contact Us: Book an Intro Call",
+    title: "Contact: Book a Free Call or Send a Brief",
     description:
-      "Book an intro call or send a brief. We reply within 24 hours with a direction, scope and price. Calls in UK, Europe, US and India business hours.",
+      "Tell us what you want to build. Book a free 30-minute call or send a short brief, and get a reply within 24 hours with a direction and a rough price.",
     og: "Contact",
-    ogTitle: "Tell us the problem. We reply within 24 hours.",
-    keywords: [
-      "hire software developers",
-      "software development quote",
-      "contact software development company",
-      "book a software consultation",
-    ],
-  },
-  partners: {
-    title: "Partner Network: White-Label Development for Agencies",
-    description:
-      "Freelance engineers and designers, and agencies that need a white-label development team: how to partner with Nexarrow on software, SaaS, cloud and AI projects.",
-    og: "Partner network",
-    ogTitle: "White-label development, and a network for freelancers.",
-    keywords: [
-      "white label development agency",
-      "white label software development",
-      "development partner for agencies",
-      "freelance software developers network",
-    ],
+    ogTitle: "Tell us what you want to build.",
+    keywords: ["contact web development company", "website quote", "app development quote", "hire web developers Estonia", "free consultation web development"],
   },
   privacy: {
     title: "Privacy Policy",
-    description: "How Nexarrow OÜ collects, uses, stores and protects personal data under the EU and UK GDPR.",
+    description: "What personal data Nexarrow OÜ collects, why, who it is shared with, how long it is kept, and the rights you have under the EU and UK GDPR.",
     og: "Legal",
     ogTitle: "Privacy Policy",
     keywords: [],
   },
   terms: {
-    title: "Terms & Conditions",
-    description: "The terms that govern use of the Nexarrow website.",
+    title: "Terms and Conditions",
+    description: "The terms for using the Nexarrow website, and the standard terms our web, app and software projects are based on.",
     og: "Legal",
-    ogTitle: "Terms & Conditions",
+    ogTitle: "Terms and Conditions",
+    keywords: [],
+  },
+  cookies: {
+    title: "Cookie Policy",
+    description: "Every cookie and browser storage item nexarrow.eu can set, what it does, how long it lasts, and how to change your choice at any time.",
+    og: "Legal",
+    ogTitle: "Cookie Policy",
     keywords: [],
   },
 };

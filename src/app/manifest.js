@@ -3,13 +3,13 @@ import { pageSeo } from "@/content/seo";
 
 export default function manifest() {
   return {
-    name: `${company.short}: custom software and AI automation`,
+    name: `${company.short}: web and app development`,
     short_name: company.short,
     description: pageSeo.home.description,
     start_url: "/",
     display: "browser",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#f1f3f9",
+    theme_color: "#f1f3f9",
     lang: "en",
     categories: ["business", "productivity", "developer"],
     icons: [

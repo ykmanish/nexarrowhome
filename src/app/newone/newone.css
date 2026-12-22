@@ -28,7 +28,7 @@
   background: var(--n1-paper);
   color: var(--n1-ink);
   color-scheme: light;
-  font-family: var(--font-regular), var(--font-satre), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
 .n1 ::selection {

@@ -5,82 +5,96 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ───────────────────────── tokens ─────────────────────────
-   A European palette: EU blue (#003399) is the primary colour for actions,
-   links and inverted bands; EU gold (#FFCC00) is the accent, used sparingly
-   for small marks (labels, stars, the active step). Deep navy type on white
-   and cool-grey surfaces. Every colour resolves to one of these, so the dark
-   theme is a second set of values.
+   "Court": a cool off-white page, white and black cards, one hot orange, and
+   the painted-court colours of the 3D artwork (blue, green, lime). Everything
+   is flat: there are no shadows anywhere, depth comes from colour and motion.
 
-   `accent` is the primary action colour, `eu` its alias in older markup,
-   `gold` the accent. `lime` survives only for the scratch /v2 and /newone
-   routes and is never used by the live site. */
+   The page is `mist`, a card on it is `paper`. The older names (`eu`, `gold`,
+   `night`) are aliases so every class still resolves into this palette. */
 
 :root {
-  --accent: #003399;
-  --accent-deep: #002673;
-  --accent-ink: #ffffff;
-  --accent-soft: #e8eefb;
+  --accent: #ff4a12;
+  --accent-deep: #e63c06;
+  --accent-ink: #0b0c10;
+  --accent-soft: #ffe7de;
 
-  --gold: #ffcc00;
-  --gold-deep: #e6b400;
-  --gold-ink: #0a1f4d;
+  --sky: #2494c8;
+  --sky-soft: #d7ecf6;
+  --green: #237a4d;
+  --lime: #cff27f;
+  --lime-deep: #b9e35c;
+  --lime-ink: #0b0c10;
 
-  --eu: #003399;
-  --eu-ink: #ffffff;
-  --eu-deep: #002673;
-
-  --ink: #0a1b3d;
-  --ink-soft: #3a4866;
-  --muted: #56637d;
-  --line: #e3e8f0;
-  --line-strong: #cbd4e3;
+  --ink: #0b0c10;
+  --ink-soft: #3c404c;
+  --muted: #646978;
+  --line: #e2e6f0;
+  --line-strong: #ccd2e0;
 
   --paper: #ffffff;
-  --mist: #f4f6fa;
-  --stone: #e7ecf4;
-  --night: #071d52;
-  --night-2: #0c2a6b;
-  --ok: #1f9d55;
+  --mist: #f1f3f9;
+  --stone: #e6eaf3;
+  --night: #0b0c10;
+  --night-2: #181a21;
+  --ok: #1f9d5b;
 
+  --gold: var(--lime);
+  --gold-deep: var(--lime-deep);
+  --gold-ink: var(--lime-ink);
+  --eu: var(--ink);
+  --eu-ink: #ffffff;
+  --eu-deep: #2a2d37;
+
+  /* Used by the older draft routes (/v2, /newone). */
   --frame-cols: 18% 42% 20% 20%;
-
-  /* Legacy tokens for the scratch routes only. */
-  --lime: #cff27f;
   --canvas: #ffffff;
   --card: #ffffff;
   --coal: #1c1c1c;
-  --signal: #e2352f;
-  --signal-deep: #c52a25;
+  --signal: #ff5a36;
+  --signal-deep: #e04420;
+  --radius-board: 28px;
+  --radius-card: 22px;
 
-  --radius-board: 12px;
-  --radius-card: 10px;
+  /* One soft curve for every transition on the site. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Space between the page edge and every card or band. */
+  --edge: 0.625rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --edge: 1.25rem;
+  }
+}
+@media (width >= 100rem) {
+  :root {
+    --edge: 1.5rem;
+  }
 }
 
 .dark {
-  --accent: #ffcc00;
-  --accent-deep: #ffd84d;
-  --accent-ink: #071433;
-  --accent-soft: #13244d;
+  --accent-soft: #33170d;
+  --sky-soft: #10303f;
 
-  --eu: #9db7ff;
-  --eu-ink: #071433;
-  --eu-deep: #c3d3ff;
+  --ink: #f4f6fb;
+  --ink-soft: #c3c8d6;
+  --muted: #969cad;
+  --line: #262932;
+  --line-strong: #383c48;
 
-  --ink: #eaf0fa;
-  --ink-soft: #b5c0d6;
-  --muted: #8f9cb6;
-  --line: #1b2a4b;
-  --line-strong: #2a3c63;
+  --paper: #15171d;
+  --mist: #0b0c10;
+  --stone: #1e2129;
+  --night: #15171d;
+  --night-2: #20232c;
 
-  --paper: #061230;
-  --mist: #0a1a3d;
-  --stone: #12254f;
-  --night: #030b22;
-  --night-2: #0a1a3d;
+  --eu: #f4f6fb;
+  --eu-ink: #0b0c10;
+  --eu-deep: #ffffff;
 
-  --canvas: #061230;
-  --card: #0a1a3d;
-  --coal: #12254f;
+  --canvas: #0b0c10;
+  --card: #15171d;
 }
 
 @theme inline {
@@ -88,10 +102,15 @@
   --color-accent-deep: var(--accent-deep);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-green: var(--green);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
   --color-gold-ink: var(--gold-ink);
   --color-lime: var(--lime);
+  --color-lime-deep: var(--lime-deep);
+  --color-lime-ink: var(--lime-ink);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-muted: var(--muted);
@@ -112,18 +131,24 @@
   --color-signal: var(--signal);
   --color-signal-deep: var(--signal-deep);
 
-  /* Headings in Aeonik (regular.otf), running text in Manrope (satre.ttf).
-     The display stack falls through to Manrope for the glyphs Aeonik's cut
-     lacks. */
-  --font-sans: var(--font-satre), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-regular), var(--font-satre), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-satre), ui-sans-serif, system-ui, sans-serif;
+  /* regular.otf for headings, Satre for running text. The heading font has
+     letters, digits, commas, full stops and hyphens only; anything else in a
+     heading falls through to Satre. */
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
 }
 
 /* ───────────────────────── base ───────────────────────── */
 
 html {
-  background: var(--paper);
+  background: var(--mist);
   color-scheme: light;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -136,23 +161,33 @@ html.dark {
 }
 
 body {
-  background: var(--paper);
+  background: var(--mist);
   color: var(--ink);
   font-family: var(--font-sans);
+  /* The body font has a ligature that turns "(c)" into a copyright sign, which
+     would change what "Article 6(1)(c)" says. */
+  font-variant-ligatures: no-common-ligatures;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-}
-.italic {
-  font-style: normal;
+/* Both typefaces come in one weight, so nothing on the site is bold:
+   hierarchy is size and colour. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+  .font-display {
+    font-weight: 400;
+    letter-spacing: -0.035em;
+  }
 }
 
 ::selection {
-  background: var(--gold);
-  color: var(--gold-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 button,
@@ -164,58 +199,543 @@ summary {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* A thin gold rule: the accent mark above labels and in active states. */
-.gold-rule {
+/* ───────────────────────── brand ───────────────────────── */
+
+/* The brand wordmark as a mask, so it takes the current text colour. */
+.wordmark {
+  display: block;
+  width: 101px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("/brand/wordmark-ink.png") left center / contain no-repeat;
+  mask: url("/brand/wordmark-ink.png") left center / contain no-repeat;
+}
+
+/* "Nexarrow" set to exactly the width of its container. The figures come from
+   the heading font: the word is 3.938em wide at this tracking, and the N
+   starts 0.068em in. */
+.giant-box {
+  container-type: inline-size;
+  display: block;
+}
+.giant {
+  display: block;
+  white-space: nowrap;
+  font-size: calc(100cqw / 3.938);
+  line-height: 0.72;
+  letter-spacing: -0.04em;
+  margin-left: -0.068em;
+}
+.giant-mask {
   display: inline-block;
-  width: 24px;
-  height: 2px;
-  background: var(--gold);
+  clip-path: inset(-4% -15% -3% -15%);
 }
 
-/* A faint engineering grid for hero and panel backgrounds. */
-.grid-paper {
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-.dark .grid-paper {
-  background-image:
-    linear-gradient(to right, rgba(157, 183, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(157, 183, 255, 0.06) 1px, transparent 1px);
+/* ───────────────────────── type details ───────────────────────── */
+
+/* Each word of a heading in its own window, open at the sides so tight
+   tracking never shaves a letter. */
+.word-mask {
+  display: inline-block;
+  clip-path: inset(-12% -20% -16% -20%);
 }
 
-/* ───────────────────────── highlighter ─────────────────────────
-   A thin gold underline beneath a phrase. It is drawn in full by default;
-   the motion layer sweeps it in from the left when the phrase enters. */
+/* A picture set inside a heading, as a small pill between two words. The
+   motion layer opens it once the words are in, so they part to let it in. */
+.inline-pic {
+  position: relative;
+  display: inline-block;
+  width: 1.62em;
+  height: 0.76em;
+  margin-inline: 0.04em;
+  border-radius: 999px;
+  overflow: hidden;
+  vertical-align: -0.04em;
+}
+.inline-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-.hl {
-  background-image: linear-gradient(var(--gold), var(--gold));
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 0.07em;
-  padding-bottom: 0.04em;
-  padding-inline: 0.04em;
-  margin-inline: -0.04em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+/* ───────────────────────── actions ───────────────────────── */
+
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.75rem;
+  min-height: 52px;
+  padding-inline: 1.4rem;
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1;
+  transition:
+    color 0.4s var(--ease),
+    border-color 0.4s var(--ease);
+}
+/* The hover colour rises through the pill like a filling glass. */
+.btn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  background: var(--btn-hover);
+  border-radius: 50% 50% 0 0 / 90% 90% 0 0;
+  transform: translateY(104%);
+  transition:
+    transform 0.6s var(--ease),
+    border-radius 0.6s var(--ease);
+}
+.btn-ink {
+  background: var(--ink);
+  color: var(--paper);
+  --btn-hover: var(--accent);
+  --btn-hover-ink: #0b0c10;
+}
+.btn-accent {
+  background: var(--accent);
+  color: #0b0c10;
+  --btn-hover: var(--ink);
+  --btn-hover-ink: var(--paper);
+}
+.btn-white {
+  background: #ffffff;
+  color: #0b0c10;
+  --btn-hover: var(--accent);
+  --btn-hover-ink: #0b0c10;
+}
+.btn-outline {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  --btn-hover: var(--ink);
+  --btn-hover-ink: var(--paper);
+}
+.btn-ghost {
+  border: 1px solid rgb(255 255 255 / 0.4);
+  color: #ffffff;
+  --btn-hover: #ffffff;
+  --btn-hover-ink: #0b0c10;
+}
+
+.btn-dark {
+  background: #0b0c10;
+  color: #ffffff;
+  --btn-hover: var(--accent);
+  --btn-hover-ink: #0b0c10;
+}
+.btn-line {
+  border: 1px solid rgb(11 12 16 / 0.35);
+  color: #0b0c10;
+  --btn-hover: #0b0c10;
+  --btn-hover-ink: #ffffff;
+}
+
+.round-arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  transition:
+    background-color 0.45s var(--ease),
+    color 0.45s var(--ease),
+    border-color 0.45s var(--ease);
+}
+.round-accent {
+  background: var(--accent);
+  color: #ffffff;
+}
+.round-white {
+  background: #ffffff;
+  color: #0b0c10;
+}
+.round-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+.round-outline {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+.round-ghost {
+  border: 1px solid rgb(255 255 255 / 0.35);
+  color: #ffffff;
+}
+
+/* An arrow that leaves on one side and returns from the other. */
+.arrow-swap {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.arrow-swap svg {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.55s var(--ease);
+}
+.arrow-swap svg:last-child {
+  transform: translateX(-115%);
+}
+.arrow-swap-up svg:last-child {
+  transform: translate(-115%, 115%);
+}
+
+.link-line {
+  padding-bottom: 3px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+}
+@keyframes na-line {
+  0% {
+    background-size: 100% 1px;
+    background-position: right bottom;
+  }
+  45% {
+    background-size: 0% 1px;
+    background-position: right bottom;
+  }
+  46% {
+    background-size: 0% 1px;
+    background-position: left bottom;
+  }
+  100% {
+    background-size: 100% 1px;
+    background-position: left bottom;
+  }
+}
+
+/* Quiet links in lists: the line draws in from the left. */
+.foot-link {
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+  transition: background-size 0.6s var(--ease);
+}
+.foot-link:hover,
+.foot-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Hover states only where there is a pointer that can hover; on touch they
+   would stick after a tap. */
+@media (hover: hover) {
+  .btn:hover {
+    color: var(--btn-hover-ink);
+  }
+  .btn-outline:hover,
+  .btn-ghost:hover,
+  .btn-line:hover {
+    border-color: transparent;
+  }
+  .btn:hover::before {
+    transform: none;
+    border-radius: 0;
+  }
+  .round-accent:hover,
+  a:hover > .round-accent {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .round-white:hover,
+  .round-ink:hover,
+  .round-outline:hover,
+  .round-ghost:hover {
+    background: var(--accent);
+    border-color: transparent;
+    color: #ffffff;
+  }
+  .group:hover .arrow-swap svg:first-child {
+    transform: translateX(115%);
+  }
+  .group:hover .arrow-swap-up svg:first-child {
+    transform: translate(115%, -115%);
+  }
+  .group:hover .arrow-swap svg:last-child {
+    transform: none;
+  }
+  .group:hover .link-line,
+  a.link-line:hover {
+    animation: na-line 0.8s var(--ease);
+  }
+}
+
+/* ───────────────────────── header ─────────────────────────
+   The header reads its colours from here. Over a painted opening it takes the
+   opening's text colour (set with data-hero on the section, so it is right in
+   the server-rendered page); once the page scrolls it turns to glass. */
+
+.site-head {
+  --h-fg: var(--ink);
+  --h-bg: var(--paper);
+  --h-line: var(--line-strong);
+  color: var(--h-fg);
+  transition:
+    color 0.4s var(--ease),
+    transform 0.6s var(--ease);
+}
+:root:has([data-hero="dark"]) .site-head:not([data-solid]) {
+  --h-fg: #ffffff;
+  --h-bg: #0b0c10;
+  --h-line: rgb(255 255 255 / 0.38);
+}
+:root:has([data-hero="light"]) .site-head:not([data-solid]) {
+  --h-fg: #0b0c10;
+  --h-bg: #ffffff;
+  --h-line: rgb(11 12 16 / 0.22);
+}
+/* The lime badge would vanish on the lime court. */
+.site-head .brand-badge {
+  transition: fill 0.4s var(--ease);
+}
+:root:has([data-hero][data-ground="lime"]) .site-head:not([data-solid]) .brand-badge {
+  fill: #ffffff;
+}
+.site-head-bar {
+  position: relative;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.4s var(--ease);
+}
+/* The glass sits on its own layer: a backdrop filter on the bar itself would
+   trap the services panel inside it. */
+.site-head-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--mist) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+  backdrop-filter: saturate(1.4) blur(18px);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.site-head[data-solid] .site-head-bar {
+  border-color: var(--line);
+}
+.site-head[data-solid] .site-head-bar::before {
+  opacity: 1;
+}
+.site-head[data-away] {
+  transform: translateY(-101%);
+}
+
+.theme-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 68px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--h-line, var(--line-strong));
+  border-radius: 999px;
+}
+.theme-switch > svg {
+  position: relative;
+  justify-self: center;
+  transition: color 0.4s var(--ease);
+}
+.theme-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--h-fg, var(--ink));
+  transform: translateX(32px);
+  transition: transform 0.5s var(--ease);
+}
+.dark .theme-switch::before {
+  transform: none;
+}
+.theme-switch > svg:last-child,
+.dark .theme-switch > svg:first-child {
+  color: var(--h-bg, var(--paper));
+}
+.dark .theme-switch > svg:last-child {
+  color: inherit;
+}
+
+/* ───────────────────────── courts ─────────────────────────
+   The white lines stop where text begins: a wash of the court's own colour,
+   strongest under the words and gone before the 3D object. */
+
+.veil-bottom {
+  background: linear-gradient(
+    0deg,
+    var(--court) 0%,
+    color-mix(in srgb, var(--court) 90%, transparent) 34%,
+    transparent 66%
+  );
+}
+.veil-corner {
+  background: linear-gradient(
+    0deg,
+    var(--court) 0%,
+    color-mix(in srgb, var(--court) 90%, transparent) 40%,
+    transparent 72%
+  );
+}
+@media (width >= 48rem) {
+  .veil-corner {
+    background: radial-gradient(
+      68% 86% at 14% 92%,
+      var(--court) 0%,
+      color-mix(in srgb, var(--court) 90%, transparent) 46%,
+      transparent 100%
+    );
+  }
+}
+/* Keeps the white court lines from running through the menu. */
+.veil-head {
+  inset: 0 0 auto;
+  height: 104px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--court) 92%, transparent) 0%,
+    color-mix(in srgb, var(--court) 78%, transparent) 52%,
+    transparent 100%
+  );
+}
+.veil-top {
+  background: radial-gradient(
+    60% 52% at 25% 20%,
+    color-mix(in srgb, var(--court) 94%, transparent) 0%,
+    color-mix(in srgb, var(--court) 82%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+/* ───────────────────────── entrances ─────────────────────────
+   What is on screen first arrives in CSS, so it plays with the first paint
+   and does not wait for scripts. `--d` delays a whole group. */
+
+@keyframes na-word {
+  from {
+    transform: translateY(125%);
+  }
+}
+@keyframes na-lift {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+@keyframes na-toss {
+  from {
+    transform: translateY(26%) scale(0.7) rotate(-18deg);
+    opacity: 0;
+  }
+}
+@keyframes na-ground {
+  from {
+    transform: scale(1.14);
+  }
+}
+.motion .in-words [data-word],
+.motion .in-letters [data-letter] {
+  animation: na-word 1.25s var(--ease) both;
+  animation-delay: calc(var(--d, 0.15s) + var(--i, 0) * 42ms);
+}
+.motion .in-lift {
+  animation: na-lift 1.1s var(--ease) both;
+  animation-delay: var(--d, 0.6s);
+}
+.motion .in-toss {
+  animation: na-toss 1.8s var(--ease) both;
+  animation-delay: var(--d, 0.25s);
+}
+.motion .in-ground {
+  animation: na-ground 2.6s var(--ease) both;
+}
+
+/* ───────────────────────── home opening ─────────────────────────
+   The track is taller than the window and the stage sticks to it, so the
+   scroll plays the scene. Without motion it is one plain screen. */
+
+.hero-track {
+  height: 100svh;
+  min-height: 600px;
+}
+.motion .hero-track {
+  height: 330svh;
+}
+.hero-arrow {
+  --w: min(76vw, 42svh);
+  width: var(--w);
+  left: calc(50% - var(--w) / 2);
+  bottom: 5.5svh;
+}
+.hero-court {
+  clip-path: circle(0% at 50% 50%);
+}
+html:not(.motion) .hero-act {
+  display: none;
+}
+.hero-pair {
+  visibility: hidden;
+  opacity: 0;
+}
+.roll-mask {
+  display: block;
+  clip-path: inset(-6% -12% -6% -12%);
+}
+@media (width >= 48rem) {
+  .motion .hero-track {
+    height: 380svh;
+  }
+  .hero-arrow {
+    --w: min(41vw, 76svh);
+    left: calc(74.5% - var(--w) / 2);
+    top: calc(51% - var(--w) / 2);
+    bottom: auto;
+  }
+}
+
+/* ───────────────────────── arrow story ─────────────────────────
+   About page: the arrow turns once for each of its meanings while the stage
+   is held. Without motion the meanings are simply listed. */
+
+.motion .story-track {
+  height: 340svh;
+}
+.motion .story-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 600px;
+}
+.motion .story-item {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+.motion .story-item:first-child {
+  visibility: visible;
+  opacity: 1;
 }
 
 /* ───────────────────────── layout ─────────────────────────
-   Side padding for every full-bleed band. Backgrounds run edge to edge; past
-   ~1470px the padding grows so content stays centred at 1360px wide. */
+   Everything runs the full width of the window: `edge` is the only side
+   margin, and `gutter` lines text on the page up with text inside cards. */
+
+@utility edge {
+  padding-inline: var(--edge);
+}
 
 @utility gutter {
-  padding-inline: 1.25rem;
+  padding-inline: calc(var(--edge) + 0.625rem);
 
   @media (width >= 48rem) {
-    padding-inline: 2.5rem;
-  }
-  @media (width >= 64rem) {
-    padding-inline: max(3.5rem, calc((100% - 1480px) / 2));
+    padding-inline: calc(var(--edge) + 1.25rem);
   }
 }
 
@@ -285,27 +805,6 @@ html.lenis body {
   }
 }
 
-/* The "one system" flow: rings pulse out of the mark, and packets travel the
-   paths. Without motion the rings stay still and the packets are left off. */
-@keyframes na-ring {
-  from {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  to {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-
-.motion .flow-ring {
-  animation: na-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-html:not(.motion) .flow-packets {
-  display: none;
-}
-
 .marquee-track {
   animation: na-marquee var(--marquee-duration, 40s) linear infinite;
 }
@@ -344,7 +843,7 @@ html:not(.motion) .flow-packets {
 .disclosure {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 0.6s var(--ease);
 }
 .disclosure > div {
   min-height: 0;
@@ -354,26 +853,63 @@ html:not(.motion) .flow-packets {
   grid-template-rows: 1fr;
 }
 
-/* ───────────────────────── delivery trail ─────────────────────────
-   Every step reads as reached by default (phones, reduced motion). Only while
-   the section is pinned do steps start unlit and light up as they arrive. */
+/* ───────────────────────── pinned track ─────────────────────────
+   A row of cards that walks sideways while the section is pinned (desktop);
+   everywhere else it is a native swipeable row. */
 
-.trail-fill {
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+.track-viewport {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
 }
-.trail-dot {
-  background: var(--gold);
-  transition: background-color 0.4s ease;
+.track-viewport::-webkit-scrollbar {
+  display: none;
 }
-[data-hscroll][data-pinned] [data-hscroll-viewport] {
+[data-hscroll][data-pinned] .track-viewport {
   overflow: visible;
   scroll-snap-type: none;
 }
-[data-pinned] .trail-step:not([data-active]) .trail-fill {
-  transform: scaleX(0);
+
+/* ───────────────────────── range slider ───────────────────────── */
+
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
 }
-[data-pinned] .trail-step:not([data-active]) .trail-dot {
-  background: var(--line-strong);
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--fill), var(--line-strong) var(--fill));
+}
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--fill), var(--line-strong) var(--fill));
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: scale 0.3s var(--ease);
+}
+.range::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.range:active::-webkit-slider-thumb {
+  scale: 1.12;
 }
 
 /* ───────────────────────── prose ───────────────────────── */

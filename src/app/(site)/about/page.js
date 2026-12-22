@@ -1,178 +1,181 @@
-import Image from "next/image";
-import { Building2 } from "lucide-react";
-import PageHero, { HeroFigure } from "@/components/sections/PageHero";
-import CrossBorder from "@/components/sections/CrossBorder";
-import Expertise from "@/components/sections/Expertise";
-import { CodeVisual, FlowVisual, Sky } from "@/components/site/visuals";
-import { Button, Chip, Frame, Label, Section, SectionHead, Statement, cx } from "@/components/site/ui";
-import { capabilities, company, companyFacts, principles } from "@/content/company";
+import ArrowStory from "@/components/about/ArrowStory";
+import PageHero from "@/components/sections/PageHero";
 import BookCall from "@/components/site/BookCall";
-import { paths } from "@/lib/routes";
-import { pageMeta } from "@/lib/meta";
 import JsonLd from "@/components/site/JsonLd";
+import { ArrowSwap, Button, Chip, GROUND_TEXT, Ground, Heading, Label, RoundArrow, Section, SectionHead, Sprite, Statement, cx } from "@/components/site/ui";
+import { arrowMeaning, bookingHref, capabilities, company, companyFacts, founder, manifesto, principles } from "@/content/company";
 import { pageSeo } from "@/content/seo";
+import { pageMeta } from "@/lib/meta";
+import { paths } from "@/lib/routes";
 import { webPage } from "@/lib/schema";
 
 export const metadata = pageMeta({ ...pageSeo.about, path: paths.about });
 
+/**
+ * Who we are, without a wall of stock faces: what we are for, what the arrow
+ * means, what we hold ourselves to, what we can do, who you deal with, and
+ * where anyone can check that the company is real.
+ */
 export default function AboutPage() {
-  const [entity, ...facts] = companyFacts;
-
+  const external = company.booking ? { target: "_blank", rel: "noopener noreferrer" } : {};
   return (
     <>
       <JsonLd data={webPage({ type: "AboutPage", path: paths.about, name: pageSeo.about.title, description: pageSeo.about.description })} />
       <PageHero
+        ground="sky"
+        sprite="pin"
         crumbs={[{ label: "About" }]}
-        label="About"
-        lead="A software company"
-        tail="built for real execution."
-        intro={`${company.name} is registered in ${company.city} (EU) and works remotely with clients in the UK, Europe, the US and India. We help growing teams turn workflows and operational problems into dependable software.`}
-        actions={<BookCall>Book a call</BookCall>}
-        aside={<HeroFigure value="EU" caption={`Registered in ${company.city}, working worldwide`} />}
-      />
+        lead="A small tech company"
+        tail="with a clear direction."
+        intro="Nexarrow designs, builds and looks after websites, apps and software. We are registered in Tallinn, Estonia, and work with companies all over Europe and beyond."
+      >
+        <BookCall variant="dark">Meet us on a call</BookCall>
+        <Button href="#company" variant="line">
+          Check the company
+        </Button>
+      </PageHero>
 
-      {/* Story */}
-      <Section>
-        <Frame className="grid gap-8 xl:gap-0">
-          <div data-anim="fade" className="xl:border-r xl:border-line">
-            <Label>Our story</Label>
-          </div>
-          <div className="xl:col-span-2">
-            <Statement
-              className="xl:-mt-1.5"
-              lead="Every engagement starts with the business problem, not the technology."
-              tail="So the system we build reflects how work actually happens inside your organisation."
-            />
-            <div className="prose-body mt-10 max-w-xl text-[17.5px] leading-relaxed text-muted">
-              <p data-anim="rise">
-                Our work spans custom software, SaaS product engineering, AI-powered tools and the cloud
-                infrastructure that keeps them running.
-              </p>
-              <p data-anim="rise">
-                We value clean architecture, practical user experiences, maintainable code and delivery decisions that
-                still make sense long after launch day.
-              </p>
-            </div>
-          </div>
-        </Frame>
-
-        <Frame className="mt-14 grid gap-4 sm:grid-cols-2 xl:gap-0">
-          <span aria-hidden="true" className="hidden xl:block" />
-          <figure data-anim="rise" className="relative overflow-hidden">
-            <Sky className="aspect-[4/3.4]">
-              <div className="absolute inset-x-5 top-1/2 mx-auto max-w-sm -translate-y-1/2">
-                <FlowVisual />
-              </div>
-            </Sky>
-            <figcaption className="absolute bottom-0 left-0 bg-paper px-3.5 py-2 text-[12.5px] uppercase tracking-[0.14em]">
-              Workflow-first
-            </figcaption>
-          </figure>
-          <figure data-anim="rise" className="relative grid place-items-center overflow-hidden bg-night p-5 sm:p-8 xl:col-span-2">
-            <CodeVisual className="w-full max-w-md" />
-            <figcaption className="absolute bottom-0 left-0 bg-paper px-3.5 py-2 text-[12.5px] uppercase tracking-[0.14em] text-ink">
-              Built to last
-            </figcaption>
-          </figure>
-        </Frame>
-      </Section>
-
-      {/* Principles */}
-      <Section tone="mist" id="principles">
-        <SectionHead
-          label="Principles"
-          lead="What guides the work"
-          tail="behind every project."
-          intro="Five working rules we hold ourselves to, from the first scoping call to the hundredth release."
+      <Section className="pb-12 md:pb-16 lg:pb-20">
+        <Label as="h2">What we are for</Label>
+        <Statement
+          className="mt-7 lg:mt-9"
+          lead="Good companies deserve better than slow websites, {web} apps nobody finishes and projects without an end. Nexarrow is here to build the other kind, {phone} simple to use, quick to open, and still easy {arrow} to change years from now."
         />
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong sm:grid-cols-2 xl:grid-cols-5">
-          {principles.map(([title, copy], i) => (
-            <article
-              key={title}
-              data-anim="rise"
-              className={cx("flex min-h-[260px] flex-col p-6", i === 0 ? "bg-eu text-eu-ink" : "bg-paper")}
-            >
-              <span className={cx("text-[12.5px] uppercase tracking-[0.18em]", i === 0 ? "text-eu-ink/60" : "text-muted")}>
-                P-{String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-auto pt-10 font-display text-[24px] tracking-[-0.015em]">{title}</h3>
-              <p className={cx("mt-2.5 text-[15px] leading-relaxed", i === 0 ? "text-eu-ink/75" : "text-muted")}>{copy}</p>
-            </article>
-          ))}
+        <div data-anim="rise" data-stagger className="mt-14 grid gap-8 text-[17px] leading-relaxed text-ink-soft md:grid-cols-3 md:gap-10 lg:mt-20 lg:gap-16">
+          <p>
+            We are small on purpose. The person you meet on the first call is the person who plans your project, shows you the work every week
+            and answers when something needs fixing.
+          </p>
+          <p>
+            We are European in the way we work. Contracts are written in plain language, personal data is handled with care, and what we build
+            should be usable by everyone, on any device.
+          </p>
+          <p>
+            And we would rather be useful than busy. If a smaller job or a ready-made product answers your question, that is what we suggest,
+            even when it means there is less for us to build.
+          </p>
         </div>
       </Section>
 
-      <Expertise />
+      <ArrowStory items={arrowMeaning} />
 
-      {/* Capabilities */}
-      <Section id="capabilities">
+      {/* Principles */}
+      <Section className="pb-12 md:pb-16 lg:pb-20">
         <SectionHead
-          label="Capabilities"
-          lead="Core strengths"
-          tail="across the stack."
-          intro="What we bring to an engagement, from interface work through backend systems to production infrastructure."
+          label="What we value"
+          lead="Five words {ball} we"
+          tail="measure our work by."
+          intro="They are easy to say. That is why we wrote down what each of them means in practice."
         />
-        <Frame className="mt-14">
-          <ul className="border-t border-line xl:col-span-3 xl:col-start-2">
-            {capabilities.map((c) => (
-              <li
-                key={c.area}
-                data-anim="rise"
-                className="grid gap-3 border-b border-line py-6 md:grid-cols-[110px_1fr_auto] md:items-center md:gap-8 md:py-7"
-              >
-                <span>
-                  <Chip tone="eu">{c.area}</Chip>
-                </span>
-                <span className="font-display text-[21px] leading-snug tracking-[-0.015em] md:text-[24px]">{c.what}</span>
-                <span className="text-[14.5px] text-muted md:text-right">{c.note}</span>
-              </li>
-            ))}
-          </ul>
-        </Frame>
+        <ul className="mt-10 lg:mt-16">
+          {principles.map(([word, copy]) => (
+            <li key={word} className="group grid items-end gap-4 border-t border-line-strong py-7 last:border-b md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-12 md:py-9">
+              <Heading
+                as="h3"
+                size="page"
+                lead={word}
+                className="transition-[transform,color] duration-700 ease-[var(--ease)] md:group-hover:translate-x-5 md:group-hover:text-accent"
+              />
+              <p data-anim="rise" className="max-w-[34rem] text-[17px] leading-relaxed text-ink-soft lg:pb-2">
+                {copy}
+              </p>
+            </li>
+          ))}
+        </ul>
       </Section>
 
-      {/* Company */}
-      <Section id="company" tone="night">
+      {/* Manifesto */}
+      <Section tone="accent">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.5fr)_minmax(0,1.5fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Label dot="bg-[#0b0c10]">What we believe</Label>
+            <Sprite name="ball" className="mt-10 hidden w-[80%] max-w-[260px] lg:block" />
+          </div>
+          <ol data-scrub="lines" className="space-y-6 lg:space-y-9">
+            {manifesto.map((line) => (
+              <li key={line} className="font-display text-[clamp(1.75rem,4.25vw,5.25rem)] leading-[1.04] tracking-[-0.042em]">
+                {line}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Section>
+
+      {/* Capabilities */}
+      <Section className="pb-12 md:pb-16 lg:pb-20">
         <SectionHead
-          tone="night"
-          label="Company"
-          lead="An Estonian company,"
-          tail="working worldwide."
-          intro="Registration in Estonia gives you an EU contract, EU invoicing and a company anyone can look up. The work is delivered remotely, for clients anywhere."
+          label="What we can do"
+          lead="One team {dash} for"
+          tail="the whole product."
+          intro="Design, code and operations sit together, so you do not have to manage three suppliers to launch one thing."
           action={
-            <Button href={company.registerUrl} external variant="ghost" target="_blank" rel="noopener noreferrer">
-              Verify in the e-Business Register
+            <Button href={paths.services} variant="outline">
+              All services
             </Button>
           }
         />
-
-        <div className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 lg:grid-cols-[1fr_1.4fr]">
-          <article data-anim="rise" className="relative flex min-h-[300px] flex-col overflow-hidden bg-eu p-7 text-eu-ink md:p-9">
-            <span className="grid size-11 place-items-center rounded-md bg-white/15 text-white">
-              <Building2 size={18} strokeWidth={1.7} />
-            </span>
-            <p className="mt-10 text-[12.5px] uppercase tracking-[0.18em] text-eu-ink/60">{entity.label}</p>
-            <h3 className="mt-3 font-display text-[clamp(2rem,3.4vw,2.8rem)] leading-none tracking-[-0.02em]">{entity.value}</h3>
-            <p className="mt-3 text-[16px] text-eu-ink/75">{entity.detail}</p>
-            <div className="mt-auto flex items-center gap-3 pt-10 text-[14.5px] text-eu-ink/75">
-              <Image src="/eu.jpg" alt="European Union flag" width={36} height={24} className="h-6 w-auto rounded-[2px]" />
-              {company.region}
-            </div>
-          </article>
-
-          <dl className="grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 sm:grid-cols-2">
-            {facts.map((f) => (
-              <div key={f.label} data-anim="rise" className="bg-night p-6 md:p-7">
-                <dt className="text-[12.5px] uppercase tracking-[0.18em] text-white/45">{f.label}</dt>
-                <dd className="mt-6 font-display text-[22px] leading-tight tracking-[-0.015em]">{f.value}</dd>
-                <dd className="mt-1.5 text-[14.5px] text-white/50">{f.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <ul data-anim="rise" data-stagger className="-mx-2.5 mt-10 grid gap-3 sm:grid-cols-2 md:-mx-5 md:gap-5 lg:mt-16 lg:grid-cols-3">
+          {capabilities.map((c) => (
+            <li key={c.area} className="flex min-h-[220px] flex-col justify-between gap-10 rounded-[1.75rem] bg-paper p-6 md:rounded-4xl md:p-8">
+              <h3 className="font-display text-[clamp(2.2rem,3.4vw,4rem)] leading-[0.9] tracking-[-0.045em]">{c.area}</h3>
+              <span>
+                <span className="block text-[16.5px] leading-snug">{c.what}</span>
+                <span className="mt-2 block text-[14.5px] text-muted">{c.note}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </Section>
 
-      <CrossBorder />
+      {/* Who you deal with, and where to check us */}
+      <div id="company" className="edge scroll-mt-24 py-1.5 md:py-2.5">
+        <div className="grid gap-3 md:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+          <a
+            href={bookingHref}
+            {...external}
+            className={cx("group relative flex min-h-[480px] flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 md:rounded-4xl md:p-9 lg:min-h-[640px]", GROUND_TEXT.green)}
+          >
+            <Ground name="green" tall veil="bottom" />
+            <Sprite
+              name="phone"
+              className="absolute left-1/2 top-[36%] w-[70%] max-w-[430px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-[54%] group-hover:rotate-[-3deg]"
+            />
+            <Chip tone="white" className="relative w-fit">
+              Who you deal with
+            </Chip>
+            <span className="relative">
+              <span className="block font-display text-[clamp(1.8rem,2.9vw,3.4rem)] leading-[1.04] tracking-[-0.04em]">
+                {founder.name ? `${founder.name} runs every project.` : "The founder runs every project."}
+              </span>
+              <span className="mt-4 flex items-end justify-between gap-6">
+                <span className="max-w-[24rem] text-[16px] leading-relaxed">
+                  The same person from the first call to handover, with no account manager in between. Meet before you decide anything.
+                </span>
+                <RoundArrow tone="white" className="size-16 lg:size-20" icon={24} />
+              </span>
+            </span>
+          </a>
+          <div className="flex flex-col justify-between gap-10 rounded-[1.75rem] bg-paper p-6 md:rounded-4xl md:p-9 lg:p-12">
+            <div>
+              <Label>Check us</Label>
+              <Heading className="mt-6 lg:mt-8" lead="You do not have to" tail="take our word for it." />
+            </div>
+            <dl>
+              {companyFacts.map((f) => (
+                <div key={f.label} className="grid gap-1 border-t border-line py-4 last:border-b sm:grid-cols-[minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-6">
+                  <dt className="text-[14.5px] text-muted">{f.label}</dt>
+                  <dd className="text-[16px]">{f.value}</dd>
+                  <dd className="text-[14.5px] leading-relaxed text-ink-soft">{f.detail}</dd>
+                </div>
+              ))}
+            </dl>
+            <a href={company.registerUrl} target="_blank" rel="noopener noreferrer" className="group inline-flex w-fit items-center gap-2.5 text-[16px]">
+              <span className="link-line">Open our entry in the Estonian e-Business Register</span>
+              <ArrowSwap up size={16} />
+            </a>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

@@ -107,7 +107,7 @@ export const USE_CASES = caseStudies.map((cs, i) => ({
   title: cs.title,
   summary: cs.summary,
   sector: cs.sector.split("·")[0].trim(),
-  photo: cs.photo,
+  photo: cs.photo || audiences[i % audiences.length].photo,
   panel: PANEL[i % PANEL.length],
 }));
 
@@ -173,7 +173,6 @@ export const NAV = {
     { href: paths.work, name: "Playbooks", note: "How we solve common problems" },
     { href: paths.insights, name: "Insights", note: "Notes on building software" },
     { href: paths.about, name: "About", note: "The company behind the work" },
-    { href: paths.partners, name: "Partners", note: "Agencies and freelancers" },
   ],
 };
 
@@ -188,7 +187,6 @@ export const FOOTER = [
       { href: paths.about, label: "About" },
       { href: paths.work, label: "Playbooks" },
       { href: paths.insights, label: "Insights" },
-      { href: paths.partners, label: "Partners" },
       { href: paths.contact, label: "Contact" },
     ],
   },

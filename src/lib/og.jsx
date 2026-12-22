@@ -2,44 +2,53 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { company } from "@/content/company";
-import { markets } from "@/content/seo";
+import sharp from "sharp";
 import { BRAND, markDataUri } from "./brand";
 
 /**
- * Share cards (Open Graph and X), drawn at build time by each route's
- * opengraph-image file. The site's look in a 1200×630 frame: the sky as a
- * soft gradient (a photograph would push the PNG past what WhatsApp will
- * preview), the frame's hairlines, the logo, the page's label and title, and
- * the markets along the bottom.
+ * Share cards (Open Graph and X), made at build time by each route's
+ * opengraph-image file: the page's own court and object, the logo, and the
+ * page's label and title. The words are set by ImageResponse on a clear
+ * ground, laid over the artwork, and saved as a JPEG, because the texture of
+ * the courts would make a PNG too heavy for WhatsApp to preview.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 };
-export const OG_TYPE = "image/png";
+export const OG_TYPE = "image/jpeg";
+
+const LIGHT = ["sky", "lime", "mist"];
 
 let assets;
 function loadAssets() {
-  // Literal paths, so the build traces these three files and nothing else.
+  // Literal paths, so the build traces these files and nothing else.
   assets ??= Promise.all([
     readFile(join(process.cwd(), "src/app/font/regular.otf")),
     readFile(join(process.cwd(), "src/app/font/satre.ttf")),
     readFile(join(process.cwd(), "public/brand/wordmark-ink.png")),
-  ]).then(([display, body, wordmark]) => ({
+    readFile(join(process.cwd(), "public/brand/wordmark-white.png")),
+  ]).then(([display, body, ink, white]) => ({
     display,
     body,
-    wordmark: `data:image/png;base64,${wordmark.toString("base64")}`,
+    ink: `data:image/png;base64,${ink.toString("base64")}`,
+    white: `data:image/png;base64,${white.toString("base64")}`,
   }));
   return assets;
 }
 
-const HAIRLINE = "rgba(255,255,255,.9)";
-const PAD = 104;
+/** Shorter titles are set larger. */
+function titleSize(title) {
+  if (title.length <= 30) return 94;
+  if (title.length <= 46) return 80;
+  if (title.length <= 64) return 68;
+  if (title.length <= 90) return 57;
+  return 50;
+}
 
-export async function ogImage({ eyebrow, title }) {
-  const { display, body, wordmark } = await loadAssets();
-  const size = title.length > 64 ? 56 : title.length > 40 ? 66 : 76;
+export async function ogImage({ eyebrow, title, ground = "blue", sprite = "arrow" }) {
+  const { display, body, ink, white } = await loadAssets();
+  const light = LIGHT.includes(ground);
 
-  return new ImageResponse(
+  const words = new ImageResponse(
     (
       <div
         style={{
@@ -47,93 +56,29 @@ export async function ogImage({ eyebrow, title }) {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          position: "relative",
-          background: "linear-gradient(180deg, #f7f9fc 0%, #e6edf6 52%, #c9d8eb 100%)",
+          justifyContent: "space-between",
+          padding: "56px 60px 60px",
           fontFamily: "Manrope",
-          color: BRAND.ink,
+          color: light ? BRAND.ink : BRAND.paper,
         }}
       >
-        <div style={{ position: "absolute", top: 0, bottom: 0, left: 72, width: 1, background: HAIRLINE }} />
-        <div style={{ position: "absolute", top: 0, bottom: 0, right: 72, width: 1, background: HAIRLINE }} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 112, height: 1, background: HAIRLINE }} />
-
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: 112, padding: `0 ${PAD}px` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <img src={markDataUri()} width={52} height={52} alt="" />
-            <img src={wordmark} width={194} height={27} alt="" />
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              padding: "9px 20px 9px 14px",
-              borderRadius: 999,
-              border: `1px solid ${HAIRLINE}`,
-              background: "rgba(255,255,255,.6)",
-              fontSize: 20,
-              color: BRAND.inkSoft,
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column", width: 28, height: 18, borderRadius: 4, overflow: "hidden" }}>
-              <div style={{ flex: 1, background: "#0072ce" }} />
-              <div style={{ flex: 1, background: "#0d0d0d" }} />
-              <div style={{ flex: 1, background: "#ffffff" }} />
-            </div>
-            EU-registered software company
-          </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <img src={markDataUri(light ? { fill: BRAND.paper } : undefined)} width={54} height={54} alt="" />
+          <img src={light ? ink : white} width={201} height={28} alt="" />
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flex: 1, padding: `0 ${PAD}px` }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 22, letterSpacing: "0.03em", textTransform: "uppercase" }}>{eyebrow}</div>
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 14,
-              fontSize: 19,
-              letterSpacing: "0.16em",
-              textTransform: "uppercase",
-              color: BRAND.inkSoft,
-            }}
-          >
-            <div style={{ width: 10, height: 10, background: BRAND.eu }} />
-            {eyebrow}
-          </div>
-          <div
-            style={{
-              marginTop: 26,
-              maxWidth: 960,
+              marginTop: 18,
+              maxWidth: 660,
               fontFamily: "Aeonik, Manrope",
-              fontSize: size,
-              lineHeight: 1.04,
-              letterSpacing: "-0.03em",
+              fontSize: titleSize(title),
+              lineHeight: 1,
+              letterSpacing: "-0.045em",
             }}
           >
             {title}
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            height: 92,
-            padding: `0 ${PAD}px`,
-            borderTop: `1px solid ${HAIRLINE}`,
-            background: "rgba(255,255,255,.5)",
-            fontSize: 20,
-            color: BRAND.inkSoft,
-          }}
-        >
-          <div style={{ display: "flex" }}>{company.url.replace(/^https?:\/\//, "")}</div>
-          <div style={{ display: "flex", gap: 26 }}>
-            {markets.map((m) => (
-              <div key={m.short} style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <div style={{ width: 7, height: 7, background: BRAND.eu }} />
-                {m.short}
-              </div>
-            ))}
           </div>
         </div>
       </div>
@@ -146,6 +91,24 @@ export async function ogImage({ eyebrow, title }) {
       ],
     },
   );
+
+  const art = join(process.cwd(), "public/art");
+  const object = await sharp(await readFile(join(art, `s_${sprite}.webp`))).resize(500, 500).toBuffer();
+  const card = await sharp(await readFile(join(art, `ground-${ground}.webp`)))
+    .resize(OG_SIZE.width, OG_SIZE.height, { fit: "cover" })
+    // Mirrored, so the court's second colour lies behind the object and not
+    // behind the words.
+    .flop()
+    .composite([
+      { input: object, left: 700, top: 48 },
+      { input: Buffer.from(await words.arrayBuffer()), left: 0, top: 0 },
+    ])
+    .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: "4:4:4" })
+    .toBuffer();
+
+  return new Response(new Uint8Array(card), {
+    headers: { "Content-Type": OG_TYPE, "Cache-Control": "public, max-age=86400" },
+  });
 }
 
 /** A square image of the mark: the favicon family and the logo in structured data. */

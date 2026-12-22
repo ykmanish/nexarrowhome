@@ -1,33 +1,29 @@
-import { FileSignature, GitBranch, Lock, MessageSquareReply, MonitorPlay, Wallet } from "lucide-react";
+import { CalendarCheck, FileSignature, GitBranch, Lock, MessageCircle, Wallet } from "lucide-react";
 import { safeguards } from "@/content/company";
-import { Section, SectionHead } from "@/components/site/ui";
+import { SectionHead, Section } from "@/components/site/ui";
 
-const ICONS = [FileSignature, Lock, Wallet, GitBranch, MonitorPlay, MessageSquareReply];
+const ICONS = [FileSignature, Lock, Wallet, GitBranch, CalendarCheck, MessageCircle];
 
-/** "How we keep you safe": the protections every engagement runs on, as hairline cells on night. */
+/** Six doubts a careful buyer has, each answered by something we do every time. */
 export default function Safeguards() {
   return (
-    <Section id="safety" tone="night">
+    <Section className="pb-12 md:pb-16 lg:pb-20" id="safeguards">
       <SectionHead
-        tone="night"
         label="How we keep you safe"
-        lead="Every risk"
-        tail="written down."
-        intro="The same protections on every engagement, so you know what you are covered by before you pay anything."
+        lead="Nothing left {cloud}"
+        tail="to good faith."
+        intro="Trust is easier when it is written down. These six things are the same in every project, whatever its size."
       />
-      <ul className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-white/10 md:grid-cols-2 xl:grid-cols-3">
+      <ul data-anim="rise" data-stagger className="-mx-2.5 mt-10 grid gap-3 sm:grid-cols-2 md:-mx-5 md:gap-5 lg:mt-16 lg:grid-cols-3">
         {safeguards.map((s, i) => {
-          const Icon = ICONS[i % ICONS.length];
+          const Icon = ICONS[i];
           return (
-            <li key={s.title} data-anim="rise" className="flex flex-col bg-night p-7 md:p-8">
-              <div className="flex items-center justify-between">
-                <span className="grid size-11 place-items-center rounded-md border border-white/20 text-gold">
-                  <Icon size={18} strokeWidth={1.7} />
-                </span>
-                <span className="text-[13px] text-white/35">{String(i + 1).padStart(2, "0")}</span>
-              </div>
-              <h3 className="mt-10 font-display text-[24px] leading-tight tracking-[-0.015em] text-white">{s.title}</h3>
-              <p className="mt-2.5 text-[15.5px] leading-relaxed text-white/60">{s.copy}</p>
+            <li key={s.title} className="flex min-h-[230px] flex-col justify-between gap-10 rounded-[1.75rem] bg-paper p-6 md:rounded-4xl md:p-8 lg:min-h-[290px]">
+              <Icon size={26} strokeWidth={1.3} aria-hidden="true" className="text-accent" />
+              <span>
+                <h3 className="font-display text-[clamp(1.4rem,1.8vw,2.1rem)] leading-[1.08] tracking-[-0.03em]">{s.title}</h3>
+                <p className="mt-3 text-[15.5px] leading-relaxed text-ink-soft">{s.copy}</p>
+              </span>
             </li>
           );
         })}

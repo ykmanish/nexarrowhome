@@ -1,36 +1,45 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, BadgeCheck, FileCheck2, MonitorPlay } from "lucide-react";
 import { certifications, company, founder } from "@/content/company";
 import { services } from "@/content/services";
 import { paths } from "@/lib/routes";
+import CookieSettings from "@/components/consent/CookieSettings";
 import BookCall from "./BookCall";
-import { Label, Logo, StarRing, Words, cx } from "./ui";
+import EmailLink from "./EmailLink";
+import { ArrowSwap, Button, Chip, GiantWordmark, Ground, Heading, Label, RoundArrow, Sprite } from "./ui";
 
+/** Four columns; the last one holds two short lists. */
 const COLUMNS = [
-  {
-    title: "Services",
-    links: services.map((s) => ({ href: paths.service(s.slug), label: s.name })),
-  },
-  {
-    title: "Company",
-    links: [
-      { href: paths.about, label: "About" },
-      { href: paths.work, label: "Playbooks" },
-      { href: paths.approach, label: "Approach" },
-      { href: paths.partners, label: "Partner network" },
-      { href: paths.contact, label: "Contact" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { href: paths.insights, label: "Insights" },
-      { href: `${paths.home}#faq`, label: "FAQ" },
-      { href: paths.privacy, label: "Privacy Policy" },
-      { href: paths.terms, label: "Terms & Conditions" },
-    ],
-  },
+  [{ title: "Build", links: services.slice(0, 5).map((s) => ({ href: paths.service(s.slug), label: s.name })) }],
+  [{ title: "Grow", links: services.slice(5).map((s) => ({ href: paths.service(s.slug), label: s.name })) }],
+  [
+    {
+      title: "Company",
+      links: [
+        { href: paths.about, label: "About" },
+        { href: paths.approach, label: "Process" },
+        { href: paths.work, label: "Playbooks" },
+        { href: paths.insights, label: "Insights" },
+        { href: paths.contact, label: "Contact" },
+      ],
+    },
+  ],
+  [
+    {
+      title: "Where we work",
+      links: [
+        { href: paths.tallinn, label: "Tallinn and Estonia" },
+        { href: paths.europe, label: "All of Europe" },
+      ],
+    },
+    {
+      title: "Start small",
+      links: [
+        { href: paths.automate, label: "AI automation pilot" },
+        { href: paths.launch, label: "First version for founders" },
+      ],
+    },
+  ],
 ];
 
 /** Where anyone can check the company is real; empty links are left out. */
@@ -45,131 +54,148 @@ const VERIFY = [
   ...certifications.map((c) => ({ href: c.href, label: c.name })),
 ].filter((v) => v.href);
 
-const PILL =
-  "inline-flex h-9 items-center gap-1.5 rounded-md border border-white/20 px-3.5 text-[13.5px] text-white/75 transition-colors duration-300 hover:border-white hover:text-white";
-
-function LinkGroup({ title, links }) {
-  return (
-    <div>
-      <h2 className="text-[12.5px] font-medium uppercase tracking-[0.18em] text-white/55">{title}</h2>
-      <ul className="mt-5 space-y-3" data-anim="rise" data-stagger>
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link
-              href={link.href}
-              className="group inline-flex items-center gap-2 text-[15.5px] text-white/85 transition-colors hover:text-white"
-            >
-              <span aria-hidden="true" className="h-px w-0 bg-gold transition-all duration-300 group-hover:w-3" />
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 /**
- * The deep navy close to every page: the call to action, the link columns,
- * where to verify the company, and the legal line. A faint ring of stars sits
- * behind the call to action.
+ * The close to every page, as one white card: a picture that starts a
+ * project, the last invitation, every link, the company's details, and the
+ * name rising across the full width.
  */
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#041235] text-white dark:bg-night">
-      <StarRing className="pointer-events-none absolute -right-40 -top-40 size-[640px] text-white/[.06]" strokeWidth={0.8} />
-
-      {/* Call to action */}
-      <div className="gutter relative grid gap-10 border-b border-white/10 py-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:items-end lg:gap-16 lg:py-24">
-        <div>
-          <div data-anim="fade">
-            <Label tone="night">Start a project</Label>
-          </div>
-          <p
-            data-anim="words"
-            className="mt-6 max-w-[22ch] font-display text-[clamp(2rem,4vw,3.4rem)] leading-[1.06] tracking-[-0.028em] text-white"
+    <footer className="edge pb-[var(--edge)] pt-1.5 md:pt-2.5">
+      <div className="overflow-hidden rounded-[1.75rem] bg-paper px-5 pt-5 md:rounded-4xl md:px-8 md:pt-8 lg:px-10 lg:pt-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-14 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+          {/* Picture card */}
+          <Link
+            href={paths.contact}
+            className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-3xl p-5 text-white lg:min-h-0"
           >
-            <Words text="Got a project in mind? Tell us what slows your team down, and we will reply" />{" "}
-            <span className="hl" data-hl>
-              <Words text={company.reply + "."} />
-            </span>
-          </p>
-        </div>
-        <div data-anim="rise" className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
-          <BookCall variant="white" className="justify-between" />
-          <a
-            href={`mailto:${company.email}`}
-            className="inline-flex min-h-12 items-center justify-between gap-3 rounded-md border border-white/30 px-5 text-[15.5px] text-white transition-colors hover:border-white"
-          >
-            {company.email}
-            <ArrowUpRight size={16} strokeWidth={2} />
-          </a>
-        </div>
-      </div>
-
-      {/* Links */}
-      <div className="gutter relative grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16 lg:py-16">
-        <div className="max-w-sm">
-          <Link href={paths.home} aria-label={`${company.short} home`}>
-            <Logo onDark />
-          </Link>
-          <p className="mt-6 text-[15px] leading-relaxed text-white/70">
-            Custom software and AI automation for growing teams. Registered in {company.city} (EU), working with
-            clients in the UK, Europe, the US and India.
-          </p>
-          <div className="mt-6 flex items-center gap-3 rounded-md border border-white/15 px-4 py-3 text-[13.5px] text-white/75">
-            <Image src="/eu.jpg" alt="European Union flag" width={36} height={24} className="h-6 w-auto rounded-[3px]" />
-            <span>
-              Registered in the {company.region}
-              <br />
-              <span className="text-white/55">
-                Reg. {company.registry} · VAT {company.vat}
+            <Ground name="orange" tall veil="bottom" />
+            <Sprite
+              name="doc"
+              className="absolute left-1/2 top-[45%] w-[62%] max-w-[260px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-[56%] group-hover:rotate-[-4deg] lg:w-[74%]"
+            />
+            <Label dot="bg-white" className="relative">
+              New project
+            </Label>
+            <span className="relative flex items-end justify-between gap-4">
+              <span className="font-display text-[1.9rem] leading-[1.02]">
+                Send us
+                <br />a brief
               </span>
+              <RoundArrow tone="white" className="size-14" icon={20} />
             </span>
-          </div>
-        </div>
+          </Link>
 
-        <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
-          {COLUMNS.map((c) => (
-            <LinkGroup key={c.title} {...c} />
-          ))}
-          <div>
-            <h2 className="text-[12.5px] font-medium uppercase tracking-[0.18em] text-white/55">Verify us</h2>
-            <ul className="mt-5 space-y-3">
-              {VERIFY.map((v) => (
-                <li key={v.label}>
-                  <a
-                    href={v.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1.5 text-[15.5px] text-white/85 hover:text-white"
-                  >
-                    {v.label}
-                    <ArrowUpRight size={14} strokeWidth={1.8} className="transition-transform duration-300 group-hover:rotate-45" />
-                  </a>
-                </li>
+          <div className="flex flex-col">
+            <div className="flex items-start justify-between gap-8">
+              <Heading as="p" lead="Bring the idea, {arrow} and" tail="we will bring the rest." />
+              <a href="#top" aria-label="Back to the top" data-magnetic className="round-arrow round-accent hidden size-20 md:grid xl:size-24">
+                <ArrowUp size={26} strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            </div>
+            <p data-anim="rise" className="mt-6 max-w-[34rem] text-[16.5px] leading-relaxed text-ink-soft">
+              Tell us what you want to launch, improve or fix. You get an answer {company.reply}, with questions, a direction and a rough
+              price.
+            </p>
+            <div data-anim="rise" className="mt-7 flex flex-wrap gap-2.5">
+              <BookCall>Book a free call</BookCall>
+              <Button href={paths.contact} variant="outline">
+                Send a brief
+              </Button>
+            </div>
+            <div className="mt-7 flex flex-wrap gap-1.5">
+              <Chip tone="mist" icon={FileCheck2}>
+                One fixed price
+              </Chip>
+              <Chip tone="mist" icon={MonitorPlay}>
+                Weekly demos
+              </Chip>
+              <Chip tone="mist" icon={BadgeCheck}>
+                EU company
+              </Chip>
+            </div>
+
+            <nav aria-label="Footer" className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-8 md:grid-cols-4">
+              {COLUMNS.map((groups) => (
+                <div key={groups[0].title} className="space-y-8">
+                  {groups.map((group) => (
+                    <div key={group.title}>
+                      <h2 className="font-sans text-[13px] text-muted">{group.title}</h2>
+                      <ul className="mt-4 space-y-2.5">
+                        {group.links.map((link) => (
+                          <li key={link.href}>
+                            <Link href={link.href} className="foot-link text-[14.5px] leading-snug">
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               ))}
-            </ul>
-            <p className="mt-6 text-[14px] leading-relaxed text-white/55">{company.address}</p>
+            </nav>
           </div>
         </div>
-      </div>
 
-      {/* Legal line */}
-      <div className="gutter relative flex flex-col gap-5 border-t border-white/10 py-6 text-[13.5px] text-white/55 md:flex-row md:items-center md:justify-between">
-        <p>
-          © {new Date().getFullYear()} {company.name} · All rights reserved
-        </p>
-        <div className={cx("flex flex-wrap gap-2")}>
-          <Link href={paths.privacy} className={PILL}>
-            Privacy
-          </Link>
-          <Link href={paths.terms} className={PILL}>
-            Terms
-          </Link>
-          <a href="#top" className={PILL}>
-            Top <ArrowUp size={12} strokeWidth={1.8} />
-          </a>
+        {/* Company details */}
+        <div className="mt-12 grid gap-x-8 gap-y-6 text-[14px] leading-relaxed text-ink-soft sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+          <address className="not-italic">
+            <span className="text-ink">{company.name}</span>
+            <br />
+            Tornimäe tn 5, 10145 Tallinn
+            <br />
+            Estonia, European Union
+          </address>
+          <p>
+            Registry code {company.registry}
+            <br />
+            VAT {company.vat}
+          </p>
+          <ul className="space-y-1">
+            {VERIFY.map((v) => (
+              <li key={v.label}>
+                <a href={v.href} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 text-ink">
+                  <span className="link-line">{v.label}</span>
+                  <ArrowSwap up size={13} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="lg:text-right">
+            <EmailLink className="link-line text-ink" />
+            {company.phone && (
+              <>
+                <br />
+                <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="link-line text-ink">
+                  {company.phone}
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+
+        {/* Legal line */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 border-t border-line py-4 text-[13px] text-ink-soft">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href={paths.privacy} className="foot-link">
+              Privacy Policy
+            </Link>
+            <Link href={paths.terms} className="foot-link">
+              Terms and Conditions
+            </Link>
+            <Link href={paths.cookies} className="foot-link">
+              Cookie Policy
+            </Link>
+            <CookieSettings className="foot-link" />
+          </div>
+          <p>
+            © {new Date().getFullYear()} {company.name}. All rights reserved.
+          </p>
+        </div>
+
+        <div data-wordmark className="pb-5 pt-4 md:pb-8 md:pt-6">
+          <GiantWordmark />
         </div>
       </div>
     </footer>

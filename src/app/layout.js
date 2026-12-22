@@ -1,26 +1,32 @@
 import localFont from "next/font/local";
+import Script from "next/script";
+import ConsentBanner from "@/components/consent/ConsentBanner";
+import { GTM_ID } from "@/lib/analytics";
+import { CONSENT_BOOT } from "@/lib/consent";
 import { company } from "@/content/company";
 import { ogAlternateLocales, ogLocale, pageSeo, siteKeywords, verification } from "@/content/seo";
 import "./globals.css";
 
 /**
- * The one typeface: Aeonik Pro Regular, shipped as regular.otf. It sets both
- * headings and running text. Manrope (satre.ttf) is loaded only as the
- * fallback for the few glyphs this cut lacks (? ' & : and the dashes).
+ * The type system: regular.otf for headings and Satre for running text, one
+ * weight each. Both files are served from this site, so no visitor request
+ * goes to a font provider (which matters under the GDPR). To change the
+ * heading typeface, swap the one file and nothing else.
  */
-const regular = localFont({
+const heading = localFont({
   src: "./font/regular.otf",
-  variable: "--font-regular",
+  variable: "--font-heading",
   weight: "400",
   display: "swap",
-  adjustFontFallback: false,
+  adjustFontFallback: "Arial",
 });
 
-const satre = localFont({
-  src: "./font/satre.ttf",
-  variable: "--font-satre",
+const body = localFont({
+  src: "./font/satre.woff2",
+  variable: "--font-body",
   weight: "400",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
 /**
@@ -78,8 +84,8 @@ export const metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#061230" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f3f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0c10" },
   ],
 };
 
@@ -90,13 +96,36 @@ export const viewport = {
  */
 const BOOT = `(function(){try{var d=document.documentElement;if(location.pathname.indexOf('/invitation')===0)return;var t=localStorage.getItem('nexarrow-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='dark')d.classList.add('dark');d.style.colorScheme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')}catch(e){}})();`;
 
+/**
+ * The Google tag for the Ads campaign, loaded after the page is interactive
+ * so it never slows first paint. It already carries the Ads account as a
+ * destination, so the lead conversion (lib/analytics.js) needs no other script.
+ * Consent defaults (lib/consent.js) are set in <head> before it loads.
+ */
+const GTM_BOOT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${regular.variable} ${satre.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${heading.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_BOOT }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+            title="Google Tag Manager"
+          />
+        </noscript>
+        {children}
+        <ConsentBanner />
+        <Script id="gtm-boot" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: GTM_BOOT }} />
+        <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+      </body>
     </html>
   );
 }

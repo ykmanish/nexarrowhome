@@ -1,72 +1,52 @@
-import PageHero, { HeroFigure } from "@/components/sections/PageHero";
-import DeliveryTrail from "@/components/sections/DeliveryTrail";
+import CrossBorder from "@/components/sections/CrossBorder";
 import FAQ from "@/components/sections/FAQ";
+import PageHero from "@/components/sections/PageHero";
+import Payments from "@/components/sections/Payments";
+import Problems from "@/components/sections/Problems";
+import ProcessStack from "@/components/sections/ProcessStack";
 import Safeguards from "@/components/sections/Safeguards";
-import { Section, SectionHead } from "@/components/site/ui";
-import { faqs, manifesto, problems } from "@/content/company";
-import { paths } from "@/lib/routes";
-import { pageMeta } from "@/lib/meta";
-import JsonLd from "@/components/site/JsonLd";
-import { pageSeo } from "@/content/seo";
-import { webPage } from "@/lib/schema";
 import BookCall from "@/components/site/BookCall";
+import JsonLd from "@/components/site/JsonLd";
+import { Button, Label, Section, Statement } from "@/components/site/ui";
+import { faqs } from "@/content/company";
+import { pageSeo } from "@/content/seo";
+import { pageMeta } from "@/lib/meta";
+import { paths } from "@/lib/routes";
+import { webPage } from "@/lib/schema";
 
 export const metadata = pageMeta({ ...pageSeo.approach, path: paths.approach });
 
+/** How a project runs: the reasons for the process, the steps, the money and the safety net. */
 export default function ApproachPage() {
   return (
     <>
       <JsonLd data={webPage({ path: paths.approach, name: pageSeo.approach.title, description: pageSeo.approach.description })} />
       <PageHero
-        crumbs={[{ label: "Approach" }]}
-        label="Approach"
-        lead="How we work,"
-        tail="and why it works."
-        intro="The working beliefs and delivery habits that shape scoping, architecture and delivery decisions on every engagement."
-        actions={<BookCall>Book a call</BookCall>}
-        aside={<HeroFigure value={String(manifesto.length).padStart(2, "0")} caption="Principles behind every build" />}
-      />
-
-      {/* Why teams come to us */}
-      <Section>
-        <SectionHead label="Why teams come to us" lead="The problems" tail="worth solving." />
-        <ol className="mt-14 grid gap-3 *:overflow-hidden *:rounded-lg *:border *:border-line-strong md:grid-cols-3">
-          {problems.map((p, i) => (
-            <li key={p.title} data-anim="rise" className="flex flex-col bg-paper p-7 md:p-8">
-              <span className="grid size-11 place-items-center rounded-lg bg-eu text-[14.5px] text-eu-ink">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-10 font-display text-[22px] leading-[1.2] tracking-[-0.015em]">{p.title}</h3>
-              <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{p.note}</p>
-            </li>
-          ))}
-        </ol>
+        ground="blue"
+        sprite="clock"
+        crumbs={[{ label: "Process" }]}
+        lead="One price, six steps,"
+        tail="a demo every week."
+        intro="Good projects are a little boring: clear steps, no surprises, and something new to look at every week. This is how we keep them that way."
+      >
+        <BookCall variant="white">Book a free call</BookCall>
+        <Button href="#payments" variant="ghost">
+          See how payments work
+        </Button>
+      </PageHero>
+      <Section className="pb-10 md:pb-14 lg:pb-16">
+        <Label as="h2">The idea</Label>
+        <Statement
+          className="mt-7 lg:mt-9"
+          lead="Most projects do not fail because of code. {dash} They fail because nobody said what was being built, what it would cost, or when it would be done. {arrow} So we say all three before we begin."
+        />
       </Section>
-
-      {/* Manifesto */}
-      <Section tone="night">
-        <SectionHead tone="night" label="Ten principles" lead="What we believe" tail="about building software." />
-        <ol className="mt-16 border-t border-white/10 xl:-mx-6">
-          {manifesto.map((line, i) => (
-            <li
-              key={line}
-              className="grid grid-cols-[2.5rem_1fr] items-baseline gap-4 border-b border-white/10 py-6 md:grid-cols-[5rem_1fr] md:py-8 xl:grid-cols-[var(--frame-cols)] xl:gap-0 xl:*:px-6"
-            >
-              <span className="text-[14.5px] text-gold">{String(i + 1).padStart(2, "0")}</span>
-              <span
-                data-scrub="text"
-                className="font-display text-[clamp(1.5rem,3.4vw,2.9rem)] leading-[1.1] tracking-[-0.02em] text-white xl:col-span-3"
-              >
-                {line}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <DeliveryTrail />
+      <Problems />
+      <ProcessStack action={false} />
       <Safeguards />
-      <FAQ limit={faqs.length} />
+      <Payments />
+      <CrossBorder />
+      <FAQ items={faqs.slice(8)} lead="The practical {dash}" tail="questions, answered." ground="orange" sprite="lock" />
     </>
   );
 }

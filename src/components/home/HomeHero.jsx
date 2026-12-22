@@ -1,110 +1,232 @@
-import Image from "next/image";
-import { Check, CircleCheck, MonitorPlay } from "lucide-react";
-import { company } from "@/content/company";
-import { paths } from "@/lib/routes";
-import BookCall from "@/components/site/BookCall";
-import { DashboardVisual, Sky } from "@/components/site/visuals";
-import { Button, Label } from "@/components/site/ui";
+/* eslint-disable @next/next/no-img-element -- Pre-sized artwork, served as plain files so it is cached at the edge. */
+"use client";
 
-const PROMISES = ["Fixed price", "You own the code", `Reply ${company.reply}`];
+import { useRef } from "react";
+import Link from "next/link";
+import { bookingHref, company } from "@/content/company";
+import { ScrollTrigger, gsap, prefersReducedMotion, useIsomorphicLayoutEffect } from "@/lib/motion";
+import { paths } from "@/lib/routes";
+import { FRAMES, createSpinner } from "@/lib/spinner";
+import { ArrowSwap, GiantWordmark, Words, cx } from "@/components/site/ui";
+
+/** What goes in on the left of the arrow, and what comes out on the right. */
+const PAIRS = [
+  { from: "Idea", to: "Product", note: "Websites, web apps and mobile apps" },
+  { from: "Visitor", to: "Customer", note: "Design, speed and search" },
+  { from: "Launch", to: "Growth", note: "Hosting, support and new features" },
+];
+
+const external = company.booking ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 /**
- * The opening, set like a European consultancy: the promise and two actions
- * on the left; on the right, an example interface on an EU-blue stage with
- * the registered company and this week's demo pinned to it, so the first
- * screen already answers "is this a real company, and how do they work?".
+ * The opening. At rest it is a poster: the painted court, the name across the
+ * full width and the arrow in front of it. As the page scrolls the name sinks,
+ * the arrow turns into the middle, and the court changes colour with every
+ * turn while the arrow connects what a client brings to what they get.
  */
 export default function HomeHero() {
+  const track = useRef(null);
+  const stage = useRef(null);
+  const arrow = useRef(null);
+  const canvas = useRef(null);
+  const still = useRef(null);
+
+  useIsomorphicLayoutEffect(() => {
+    if (prefersReducedMotion()) return undefined;
+    const root = stage.current;
+    const spinner = createSpinner(canvas.current, still.current);
+    const turn = { f: 0 };
+    const $ = gsap.utils.selector(root);
+    let removePointer = () => {};
+
+    const ctx = gsap.context(() => {
+      gsap.to($("[data-hover]"), { y: -14, rotation: 1.6, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.6 });
+
+      /* Scroll: ten beats, scrubbed over the length of the track. */
+      const centre = {
+        x: () => root.clientWidth / 2 - (arrow.current.offsetLeft + arrow.current.offsetWidth / 2),
+        y: () => arrow.current.offsetParent.clientHeight / 2 - (arrow.current.offsetTop + arrow.current.offsetHeight / 2),
+      };
+      const pairs = PAIRS.map((_, i) => ({
+        box: $(`[data-pair="${i}"]`),
+        words: $(`[data-pair="${i}"] [data-roll]`),
+        court: $(`[data-court="${i}"]`),
+      }));
+
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.inOut" },
+        scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.7, invalidateOnRefresh: true },
+        onUpdate: () => spinner.draw(turn.f),
+      });
+
+      tl.to($("[data-out]"), { y: -70, autoAlpha: 0, duration: 1.3, ease: "power1.in" }, 0)
+        .to($("[data-letter-outer]"), { yPercent: 125, duration: 1.7, stagger: 0.09, ease: "power2.in" }, 0)
+        .to(arrow.current, { x: centre.x, y: centre.y, duration: 2.6 }, 0)
+        .to(turn, { f: FRAMES, duration: 2.9, ease: "none" }, 0);
+
+      // Each pair is hidden in CSS and switched on for its own turn, so it stays
+      // hidden when ScrollTrigger resets the timeline to measure the page.
+      pairs.forEach(({ box, words, court }, i) => {
+        const at = 2 + i * 2.7;
+        if (i > 0) {
+          tl.to(pairs[i - 1].words, { yPercent: -120, duration: 0.8, stagger: 0.06, ease: "power2.in" }, at - 0.5)
+            .to(turn, { f: FRAMES * (i + 1), duration: 1.7, ease: "power1.inOut" }, at - 0.6)
+            .fromTo(court, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(76% at 50% 50%)", duration: 1.5, ease: "power1.inOut" }, at - 0.45);
+        }
+        tl.to(box, { autoAlpha: 1, duration: 0.01 }, at).fromTo(
+          words,
+          { yPercent: 120 },
+          { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power2.out", immediateRender: false },
+          at,
+        );
+      });
+
+      // Fold into a card before letting go.
+      const edge = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--edge")) * 16;
+      tl.fromTo(
+        root,
+        { clipPath: "inset(0px 0px 0px 0px round 0px)" },
+        { clipPath: () => `inset(0px ${edge()}px 0px ${edge()}px round 32px)`, duration: 1, ease: "power1.inOut" },
+        9.1,
+      );
+
+      /* The arrow and the court lean a little with the pointer. */
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const ax = gsap.quickTo($("[data-lean]"), "x", { duration: 1.1, ease: "power3" });
+        const ay = gsap.quickTo($("[data-lean]"), "y", { duration: 1.1, ease: "power3" });
+        const move = (e) => {
+          ax((e.clientX / window.innerWidth - 0.5) * 34);
+          ay((e.clientY / window.innerHeight - 0.5) * 26);
+        };
+        root.addEventListener("pointermove", move);
+        removePointer = () => root.removeEventListener("pointermove", move);
+      }
+    }, root);
+
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    // The other courts are clipped to nothing until their turn, so the browser
+    // would only decode them mid-animation. Ask for it now.
+    $("[data-court] img").forEach((img) => img.decode?.().catch(() => {}));
+
+    return () => {
+      removePointer();
+      spinner.stop();
+      ctx.revert();
+    };
+  }, []);
+
   return (
-    <section className="relative overflow-hidden border-b border-line bg-paper">
-      <span
-        aria-hidden="true"
-        className="grid-paper pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_20%_10%,#000_10%,transparent_65%)]"
-      />
+    <section ref={track} data-hero="dark" className="hero-track relative">
+      <link rel="preload" as="image" href="/art/ground-blue-tall.webp" media="(max-width: 767px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/art/ground-blue.webp" media="(min-width: 768px)" fetchPriority="high" />
 
-      <div className="gutter relative grid gap-14 pb-16 pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:pb-24 lg:pt-20">
-        <div>
-          <div data-anim="fade">
-            <Label>EU-registered software company</Label>
-          </div>
-
-          <h1
-            data-anim="rise"
-            className="mt-6 max-w-[16ch] text-balance font-display text-[clamp(2.5rem,4.9vw,4.6rem)] leading-[1.04] tracking-[-0.032em] text-ink"
-          >
-            Custom software &amp; AI automation for teams{" "}
-            <span className="text-accent dark:text-eu">that outgrew spreadsheets.</span>
-          </h1>
-
-          <p data-anim="rise" data-anim-delay="0.2" className="mt-7 max-w-[54ch] text-[18px] leading-relaxed text-ink-soft">
-            We build the system your business actually runs on, so your team stops re-typing, chasing and
-            copy-pasting. Fixed price, weekly demos, and every line of code is yours.
-          </p>
-
-          <div data-anim="rise" data-anim-delay="0.28" className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <BookCall className="sm:w-auto">Book a free 30-min call</BookCall>
-            <Button href={paths.work} variant="outline">
-              See how we build
-            </Button>
-          </div>
-
-          <ul data-anim="rise" data-anim-delay="0.34" className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-[15px] text-ink-soft">
-            {PROMISES.map((p) => (
-              <li key={p} className="flex items-center gap-2">
-                <Check size={16} strokeWidth={2.4} className="text-accent dark:text-eu" />
-                {p}
-              </li>
-            ))}
-          </ul>
+      <div ref={stage} className="sticky top-0 h-[100lvh] min-h-[600px] overflow-clip bg-[#1c6c8f] text-white">
+        {/* The courts: blue at rest, then green and ink with the turns */}
+        <div aria-hidden="true" className="in-ground absolute inset-0">
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/art/ground-blue-tall.webp" />
+            <img src="/art/ground-blue.webp" alt="" width={2400} height={1500} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+          </picture>
+          <span data-out className="veil-top absolute inset-0" style={{ "--court": "#1f7793" }} />
         </div>
+        {["green", "ink"].map((name, i) => (
+          <picture key={name} data-court={i + 1} className="hero-court absolute inset-0">
+            <source media="(max-width: 767px)" srcSet={`/art/ground-${name}-tall.webp`} />
+            <img src={`/art/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+          </picture>
+        ))}
 
-        {/* The stage */}
-        <div data-anim="rise" data-anim-delay="0.2" className="relative">
-          <Sky className="rounded-xl px-6 pb-28 pt-10 sm:px-10 sm:pb-32 sm:pt-14">
-            <div className="relative mx-auto max-w-md">
-              <DashboardVisual />
+        <div className="absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
+          {/* Second line of the header */}
+          <div data-out className="gutter absolute inset-x-0 top-[74px]">
+            <div style={{ "--d": "0.8s" }} className="in-lift flex items-center justify-between text-[12.5px] uppercase tracking-[0.03em]">
+              <p>Web, app and AI development</p>
+              <Link href={paths.contact} className="link-line">
+                Get in touch
+              </Link>
             </div>
-          </Sky>
-
-          {/* Registered company */}
-          <div className="absolute -bottom-8 left-4 right-4 rounded-lg border border-line bg-paper p-5 shadow-[0_30px_60px_-30px_rgba(7,29,82,.45)] sm:left-6 sm:right-auto sm:w-[340px]">
-            <div className="flex items-center gap-3">
-              <Image src="/eu.jpg" alt="European Union flag" width={36} height={24} className="h-6 w-auto rounded-[3px]" />
-              <p className="text-[12.5px] font-medium uppercase tracking-[0.16em] text-muted">Registered in the EU</p>
-            </div>
-            <p className="mt-3 font-display text-[22px] leading-tight tracking-[-0.015em] text-ink">{company.name}</p>
-            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13.5px]">
-              <dt className="text-muted">Registry code</dt>
-              <dd className="text-right">
-                <a
-                  href={company.registerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-accent underline decoration-accent/30 underline-offset-2 hover:decoration-accent dark:text-eu"
-                >
-                  {company.registry}
-                </a>
-              </dd>
-              <dt className="text-muted">VAT</dt>
-              <dd className="text-right text-ink">{company.vat}</dd>
-              <dt className="text-muted">Office</dt>
-              <dd className="text-right text-ink">{company.city}</dd>
-            </dl>
           </div>
 
-          {/* This week's demo */}
-          <div className="absolute -top-5 right-4 hidden w-[250px] rounded-lg border border-line bg-paper p-4 shadow-[0_24px_50px_-28px_rgba(7,29,82,.5)] sm:block lg:-right-4">
-            <p className="flex items-center gap-2 text-[12.5px] text-muted">
-              <MonitorPlay size={14} strokeWidth={1.8} className="text-accent dark:text-eu" /> Friday demo
-            </p>
-            <p className="mt-2 text-[14.5px] leading-snug text-ink">Milestone 3 is live on staging.</p>
-            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-ok">
-              <CircleCheck size={13} strokeWidth={2} /> Approved by client
-            </p>
+          <div data-out className="gutter absolute inset-x-0 top-[calc(74px+7svh)] md:top-[calc(74px+11svh)]">
+            <div className="md:ml-[7.5vw]">
+              <h1 style={{ "--d": "0.4s" }} className="in-words max-w-[13.5em] font-display text-[clamp(2.05rem,3.3vw,4.2rem)] leading-[1.04] tracking-[-0.035em]">
+                <span className="block text-balance">
+                  <Words text="Web and app development from Tallinn, for all of Europe." />
+                </span>
+              </h1>
+              <p style={{ "--d": "0.85s" }} className="in-lift mt-5 flex items-center gap-2.5 text-[15px] leading-snug">
+                <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent text-[#0b0c10]">
+                  <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <path d="M2.4 6.3 5 8.8l4.7-5.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                One fixed price, a demo every week, and the code is yours
+              </p>
+              <div style={{ "--d": "0.95s" }} className="in-lift mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a href={bookingHref} {...external} className="btn btn-white group justify-between">
+                  <span className="relative">Book a free call</span>
+                  <ArrowSwap className="relative" />
+                </a>
+                <Link href={paths.services} className="link-line hidden text-[15px] sm:inline">
+                  See what we build
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* The name, wall to wall */}
+          <div style={{ "--d": "0.1s" }} className="in-letters edge absolute inset-x-0 bottom-[max(1.1rem,2.6svh)]">
+            <GiantWordmark />
+          </div>
+
+          {/* The arrow, in front of it */}
+          <div ref={arrow} className="hero-arrow pointer-events-none absolute">
+            <div data-lean>
+              <div className="in-toss">
+                <div data-hover className="relative aspect-square">
+                <img
+                  ref={still}
+                  src="/art/spin/still.webp"
+                  srcSet="/art/spin/still-640.webp 640w, /art/spin/still.webp 1100w"
+                  sizes="(max-width: 767px) 74vw, 39vw"
+                  alt=""
+                  width={1100}
+                  height={1100}
+                  fetchPriority="high"
+                  className="absolute inset-0 size-full"
+                />
+                <canvas ref={canvas} width={620} height={620} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Second act */}
+          <p className="sr-only">We turn an idea into a product, a visitor into a customer, and a launch into growth.</p>
+          <div aria-hidden="true" className="hero-act pointer-events-none absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
+            {PAIRS.map((pair, i) => (
+              <div key={pair.from} data-pair={i} className="hero-pair absolute inset-0 font-display text-[clamp(3.4rem,16vw,6rem)] leading-none tracking-[-0.045em] md:text-[6vw]">
+                <span className={cx("roll-mask absolute left-1/2 top-[16%] -translate-x-1/2", "md:left-auto md:right-[calc(50%+min(22vw,40svh))] md:top-1/2 md:-translate-y-1/2 md:translate-x-0")}>
+                  <span data-roll className="block">
+                    {pair.from}
+                  </span>
+                </span>
+                <span className={cx("roll-mask absolute bottom-[18%] left-1/2 -translate-x-1/2", "md:bottom-auto md:left-[calc(50%+min(22vw,40svh))] md:top-1/2 md:-translate-y-1/2 md:translate-x-0")}>
+                  <span data-roll className="block">
+                    {pair.to}
+                  </span>
+                </span>
+                <span className="roll-mask absolute bottom-[7%] left-1/2 w-max max-w-[90vw] -translate-x-1/2 text-center font-sans text-[15px] leading-normal tracking-normal md:bottom-[8%] md:text-[17px]">
+                  <span data-roll className="block">
+                    {pair.note}
+                  </span>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
     </section>
   );
 }
-
