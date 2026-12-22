@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { officeHours } from "@/content/company";
-import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect } from "@/lib/motion";
+import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenNear } from "@/lib/motion";
 import { cx } from "@/components/site/ui";
 
 /** The chart runs from 8 in the morning in Tallinn to 2 at night. */
@@ -56,14 +56,17 @@ export default function OfficeHours() {
 
   useIsomorphicLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const ctx = gsap.context(() => {
+    const build = () => {
       gsap.fromTo(
         "[data-hours]",
         { scaleX: 0, transformOrigin: "0% 50%" },
         { scaleX: 1, duration: 1.3, ease: "power3.inOut", stagger: 0.12, scrollTrigger: { trigger: root.current, start: "top 82%", once: true } },
       );
-    }, root);
-    return () => ctx.revert();
+    };
+    return whenNear(root.current, () => {
+      const ctx = gsap.context(build, root);
+      return () => ctx.revert();
+    });
   }, []);
 
   const home = now && clock(HOME, now);

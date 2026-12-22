@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Check, Play } from "lucide-react";
-import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect } from "@/lib/motion";
+import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenNear } from "@/lib/motion";
 
 /** An online store, week by week. An example, and labelled as one. */
 const WEEKS = [
@@ -23,7 +23,7 @@ export default function DemoCard() {
 
   useIsomorphicLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const ctx = gsap.context(() => {
+    const build = () => {
       const rows = gsap.utils.toArray("[data-row]");
       const week = root.current.querySelector("[data-week]");
       const state = { n: 1 };
@@ -38,8 +38,11 @@ export default function DemoCard() {
           .fromTo(row.querySelector("[data-tick]"), { scale: 0 }, { scale: 1, duration: 0.6, ease: "back.out(1.8)" }, i + 0.15);
       });
       tl.fromTo("[data-open]", { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7 }, rows.length - 0.7);
-    }, root);
-    return () => ctx.revert();
+    };
+    return whenNear(root.current, () => {
+      const ctx = gsap.context(build, root);
+      return () => ctx.revert();
+    });
   }, []);
 
   return (

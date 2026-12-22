@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Check } from "lucide-react";
-import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect } from "@/lib/motion";
+import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenNear } from "@/lib/motion";
 
 /**
  * Four things come in on the left and are finished on the right. The scroll
@@ -14,7 +14,7 @@ export default function FlowDemo({ rows, note }) {
 
   useIsomorphicLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const ctx = gsap.context(() => {
+    const build = () => {
       gsap.utils.toArray("[data-flow]").forEach((row) => {
         const $ = gsap.utils.selector(row);
         gsap
@@ -25,8 +25,11 @@ export default function FlowDemo({ rows, note }) {
           .fromTo($("[data-to]"), { opacity: 0.25 }, { opacity: 1, duration: 0.5 }, 1)
           .fromTo($("[data-tick]"), { scale: 0 }, { scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 1.1);
       });
-    }, root);
-    return () => ctx.revert();
+    };
+    return whenNear(root.current, () => {
+      const ctx = gsap.context(build, root);
+      return () => ctx.revert();
+    });
   }, []);
 
   return (

@@ -25,6 +25,11 @@
  *
  * Reveal targets are hidden by CSS before first paint (see globals.css), so
  * every reveal here animates *to* a visible state rather than from one.
+ *
+ * Nothing is prepared before it is needed. A reveal is created when it plays,
+ * a scene when it is a screen away, and the scroll-linked effects below the
+ * first screen in the pauses between frames. Setting up everything at once
+ * froze a mid-range phone for most of a second as the page started.
  */
 
 import { useEffect, useLayoutEffect } from "react";
@@ -35,7 +40,9 @@ import Lenis from "lenis";
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
   // The address bar sliding away on phones must not re-measure every pin.
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  // Measuring again once the page has settled is done here, once, not on every
+  // load event.
+  ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: "visibilitychange,resize" });
   // Starting states are written at once instead of at the end of the frame:
   // a lazy one is lost when a neighbouring effect is torn down in between.
   gsap.defaults({ lazy: false });
@@ -52,7 +59,52 @@ export function prefersReducedMotion() {
 }
 
 const all = (selector, scope) => gsap.utils.toArray(selector, scope);
-const inView = (el, share = 0.94) => el.getBoundingClientRect().top < window.innerHeight * share;
+
+/* ───────────────────────── timing ───────────────────────── */
+
+const whenFree = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 300 }) : window.setTimeout(fn, 24));
+const forget = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
+
+/** Works through `jobs` between frames, a few milliseconds at a time. Returns how to stop. */
+function inPauses(jobs, done) {
+  let id;
+  const work = () => {
+    const until = performance.now() + 8;
+    while (jobs.length && performance.now() < until) jobs.shift()();
+    if (jobs.length) id = whenFree(work);
+    else done?.();
+  };
+  id = whenFree(work);
+  return () => forget(id);
+}
+
+/** Builds something in the browser's next free moment. Returns how to undo it. */
+export function whenIdle(build) {
+  let undo;
+  const cancel = inPauses([() => (undo = build())]);
+  return () => {
+    cancel();
+    undo?.();
+  };
+}
+
+/** Builds a component's own scene once `el` is within a screen of the window. Returns how to undo it. */
+export function whenNear(el, build) {
+  let undo;
+  const watch = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      watch.disconnect();
+      undo = build();
+    },
+    { rootMargin: "100% 0px" },
+  );
+  watch.observe(el);
+  return () => {
+    watch.disconnect();
+    undo?.();
+  };
+}
 
 /* ───────────────────────── smooth scroll ───────────────────────── */
 
@@ -91,7 +143,7 @@ export function useSmoothScroll() {
   }, []);
 }
 
-/* ───────────────────────── reveals ───────────────────────── */
+/* ───────────────────────── entrances ───────────────────────── */
 
 const FROM = {
   rise: { y: 36, autoAlpha: 0 },
@@ -109,15 +161,18 @@ const TO = {
 
 /**
  * One heading: words rise out of their masks, then the pictures between them
- * open and push the words apart.
+ * open and push the words apart. The heading keeps the height it ends with
+ * meanwhile, so a line that breaks later never moves the text below it.
  */
-export function revealWords(el, { delay = 0, scrollTrigger } = {}) {
+function revealWords(el, delay) {
   gsap.set(el, { autoAlpha: 1 });
   const words = el.querySelectorAll("[data-word]");
   const pics = el.querySelectorAll("[data-pic]");
-  const tl = gsap.timeline({ delay, scrollTrigger });
+  const tl = gsap.timeline({ delay });
   tl.fromTo(words, { yPercent: 125 }, { yPercent: 0, duration: 1.15, ease: "power3.out", stagger: 0.04 }, 0);
   if (pics.length) {
+    gsap.set(el, { minHeight: el.offsetHeight });
+    tl.eventCallback("onComplete", () => gsap.set(el, { clearProps: "minHeight" }));
     tl.fromTo(
       pics,
       { width: 0, marginLeft: 0, marginRight: 0 },
@@ -134,48 +189,122 @@ export function revealWords(el, { delay = 0, scrollTrigger } = {}) {
   return tl;
 }
 
-function buildReveals() {
-  all("[data-anim]").forEach((el) => {
-    const delay = parseFloat(el.dataset.animDelay || "0");
-    // Content already on screen plays as a load-in sequence instead of waiting
-    // on a ScrollTrigger whose start clamps to scroll 0.
-    const onScreen = inView(el);
-
-    if (el.dataset.anim === "words") {
-      revealWords(el, { delay, scrollTrigger: onScreen ? undefined : { trigger: el, start: "top 88%", once: true } });
-      return;
-    }
-
-    const kind = FROM[el.dataset.anim] ? el.dataset.anim : "rise";
-    const stagger = el.hasAttribute("data-stagger");
-    // A staggered parent is itself shown at once; its children carry the motion.
-    if (stagger) gsap.set(el, { autoAlpha: 1 });
-    const targets = stagger ? Array.from(el.children) : el;
-
-    gsap.fromTo(targets, FROM[kind], {
-      ...TO[kind],
-      duration: kind === "clip" ? 1.3 : 1,
-      delay,
-      ease: EASE,
-      stagger: stagger ? 0.08 : 0,
-      ...(onScreen ? {} : { scrollTrigger: { trigger: el, start: "top 90%", once: true } }),
-    });
+function revealBlock(el, delay) {
+  const kind = FROM[el.dataset.anim] ? el.dataset.anim : "rise";
+  const stagger = el.hasAttribute("data-stagger");
+  // A staggered parent is itself shown at once; its children carry the motion.
+  if (stagger) gsap.set(el, { autoAlpha: 1 });
+  return gsap.fromTo(stagger ? Array.from(el.children) : el, FROM[kind], {
+    ...TO[kind],
+    duration: kind === "clip" ? 1.3 : 1,
+    delay,
+    ease: EASE,
+    stagger: stagger ? 0.08 : 0,
   });
+}
+
+const figure = (el, v) => String(Math.round(v)).padStart(parseInt(el.dataset.countPad || "0", 10), "0") + (el.dataset.countSuffix || "");
+
+function countUp(el) {
+  const counter = { v: 0 };
+  return gsap.to(counter, {
+    v: parseFloat(el.dataset.count || "0"),
+    duration: 1.8,
+    ease: "power2.out",
+    onUpdate: () => {
+      el.textContent = figure(el, counter.v);
+    },
+  });
+}
+
+/** Plays the entrance of one element, or with `at` 1 puts it straight at its end. */
+function enter(el, at = 0) {
+  const delay = parseFloat(el.dataset.animDelay || "0");
+  const motion = el.hasAttribute("data-count") ? countUp(el) : el.dataset.anim === "words" ? revealWords(el, delay) : revealBlock(el, delay);
+  if (at) motion.progress(at);
+}
+
+/**
+ * One observer for everything that plays once, on entering. Its area reaches
+ * far above the window, so what a jump down the page skips counts as entered
+ * too, and is simply there when the reader scrolls back up.
+ */
+function watchEntrances(ctx) {
+  const root = document.documentElement;
+  const targets = all("[data-anim], [data-count]");
+
+  // On a slow connection the CSS fallback may have shown the page before this
+  // ran. What the visitor is already reading then stays as it is.
+  const first = targets.find((el) => el.hasAttribute("data-anim"));
+  const shown = first && !root.hasAttribute("data-live") && getComputedStyle(first).visibility === "visible";
+  const seen = shown ? targets.filter((el) => el.getBoundingClientRect().top < window.innerHeight) : [];
+  ctx.add(() => seen.forEach((el) => enter(el, 1)));
+  root.setAttribute("data-live", "");
+
+  const watch = new IntersectionObserver(
+    (entries) => {
+      const now = entries.filter((e) => e.isIntersecting);
+      now.forEach((e) => watch.unobserve(e.target));
+      if (now.length) ctx.add(() => now.forEach((e) => enter(e.target, e.boundingClientRect.bottom < 0 ? 1 : 0)));
+    },
+    { rootMargin: "100000px 0px -10% 0px" },
+  );
+  targets.forEach((el) => {
+    if (seen.includes(el)) return;
+    // The markup holds the final figure, so it is right without scripts too.
+    if (el.hasAttribute("data-count")) el.textContent = figure(el, 0);
+    watch.observe(el);
+  });
+  return () => watch.disconnect();
 }
 
 /* ───────────────────────── scroll-linked ───────────────────────── */
 
-function buildScrubbed() {
-  // A picture that eases from close-up to rest while it crosses the view.
-  all('[data-scrub="zoom"]').forEach((el) => {
-    gsap.fromTo(
-      el,
-      { scale: 1.22 },
-      { scale: 1, ease: "none", scrollTrigger: { trigger: el.parentElement || el, start: "top bottom", end: "bottom top", scrub: 0.8 } },
-    );
-  });
+/**
+ * Gives a statement the height it has with all its pictures open, so the text
+ * below stays where it is while they open. Done again when the page is
+ * measured again, since another width breaks the lines elsewhere.
+ */
+function holdHeight(el, pics) {
+  const hold = () => {
+    const styles = pics.map((pic) => pic.style.cssText);
+    pics.forEach((pic) => (pic.style.cssText = ""));
+    el.style.minHeight = "";
+    const height = el.offsetHeight;
+    pics.forEach((pic, i) => (pic.style.cssText = styles[i]));
+    el.style.minHeight = `${height}px`;
+  };
+  hold();
+  ScrollTrigger.addEventListener("refreshInit", hold);
+  return () => {
+    ScrollTrigger.removeEventListener("refreshInit", hold);
+    el.style.minHeight = "";
+  };
+}
 
-  all('[data-scrub="line"]').forEach((el) => {
+/**
+ * Every scroll-linked effect on the page as a job: `on` is the element whose
+ * place on the page decides how soon it is needed, `run` builds it.
+ */
+function scrubbed() {
+  const jobs = [];
+  // What a job returns, GSAP's context calls when the page is left.
+  const each = (selector, run, on = (el) => el) => all(selector).forEach((el) => jobs.push({ on: on(el), run: () => run(el) }));
+
+  // A picture that eases from close-up to rest while it crosses the view.
+  each(
+    '[data-scrub="zoom"]',
+    (el) => {
+      gsap.fromTo(
+        el,
+        { scale: 1.22 },
+        { scale: 1, ease: "none", scrollTrigger: { trigger: el.parentElement || el, start: "top bottom", end: "bottom top", scrub: 0.8 } },
+      );
+    },
+    (el) => el.parentElement || el,
+  );
+
+  each('[data-scrub="line"]', (el) => {
     gsap.fromTo(
       el,
       { scaleX: 0, transformOrigin: "0% 50%" },
@@ -185,8 +314,9 @@ function buildScrubbed() {
 
   // A statement whose words light up one by one, and whose pictures open as
   // the light reaches them.
-  all('[data-scrub="words"]').forEach((el) => {
+  each('[data-scrub="words"]', (el) => {
     const parts = el.querySelectorAll("[data-word], [data-pic]");
+    const release = holdHeight(el, [...el.querySelectorAll("[data-pic]")]);
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: 0.6 } });
     parts.forEach((part, i) => {
       if (part.hasAttribute("data-pic")) {
@@ -195,19 +325,18 @@ function buildScrubbed() {
         tl.fromTo(part, { opacity: 0.16 }, { opacity: 1, duration: 3, ease: "none" }, i);
       }
     });
+    return release;
   });
 
   // A list read line by line: each line is lit while it crosses the middle.
-  all('[data-scrub="lines"]').forEach((list) => {
-    Array.from(list.children).forEach((line) => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: line, start: "top 74%", end: "bottom 30%", scrub: 0.4 } });
-      tl.fromTo(line, { opacity: 0.22 }, { opacity: 1, duration: 1, ease: "none" }).to(line, { opacity: 0.22, duration: 1, ease: "none" }, "+=1.2");
-    });
+  each('[data-scrub="lines"] > *', (line) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: line, start: "top 74%", end: "bottom 30%", scrub: 0.4 } });
+    tl.fromTo(line, { opacity: 0.22 }, { opacity: 1, duration: 1, ease: "none" }).to(line, { opacity: 0.22, duration: 1, ease: "none" }, "+=1.2");
   });
 
   // Bars that grow to their share while they come into view. They are uncovered
   // rather than stretched, so the figures inside keep their shape.
-  all('[data-scrub="grow"]').forEach((el) => {
+  each('[data-scrub="grow"]', (el) => {
     gsap.fromTo(
       el.children,
       { clipPath: "inset(0% 100% 0% 0% round 24px)" },
@@ -215,16 +344,21 @@ function buildScrubbed() {
     );
   });
 
-  all("[data-parallax]").forEach((el) => {
-    gsap.to(el, {
-      yPercent: parseFloat(el.dataset.parallax || "0.15") * 100,
-      ease: "none",
-      scrollTrigger: { trigger: el.closest("[data-parallax-scope]") || el, start: "top bottom", end: "bottom top", scrub: true },
-    });
-  });
+  const scope = (el) => el.closest("[data-parallax-scope]") || el;
+  each(
+    "[data-parallax]",
+    (el) => {
+      gsap.to(el, {
+        yPercent: parseFloat(el.dataset.parallax || "0.15") * 100,
+        ease: "none",
+        scrollTrigger: { trigger: scope(el), start: "top bottom", end: "bottom top", scrub: true },
+      });
+    },
+    scope,
+  );
 
   // An opening that fills the window folds into a rounded card as it leaves.
-  all("[data-leave]").forEach((el) => {
+  each("[data-leave]", (el) => {
     const edge = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--edge")) * 16;
     gsap.fromTo(
       el,
@@ -238,13 +372,15 @@ function buildScrubbed() {
   });
 
   // The footer's wordmark climbs out of the floor as the page ends.
-  all("[data-wordmark]").forEach((el) => {
+  each("[data-wordmark]", (el) => {
     gsap.fromTo(
       el.querySelectorAll("[data-letter]"),
       { yPercent: 105 },
       { yPercent: 0, ease: "power2.out", stagger: 0.06, scrollTrigger: { trigger: el, start: "top bottom", end: "bottom bottom", scrub: 0.8 } },
     );
   });
+
+  return jobs;
 }
 
 /**
@@ -277,10 +413,15 @@ function buildStacks(mm) {
 
 /* ───────────────────────── idle and pointer ───────────────────────── */
 
+/** 3D objects drift slowly, and rest while they are out of sight. */
 function buildFloats() {
+  const drifts = new Map();
+  const watch = new IntersectionObserver((entries) => entries.forEach((e) => drifts.get(e.target)?.paused(!e.isIntersecting)));
   all("[data-float]").forEach((el, i) => {
-    gsap.to(el, { y: -14, rotation: i % 2 ? -1.6 : 1.6, duration: 3.6 + (i % 3) * 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    drifts.set(el, gsap.to(el, { y: -14, rotation: i % 2 ? -1.6 : 1.6, duration: 3.6 + (i % 3) * 0.5, ease: "sine.inOut", yoyo: true, repeat: -1, paused: true }));
+    watch.observe(el);
   });
+  return () => watch.disconnect();
 }
 
 function buildMagnets() {
@@ -305,32 +446,6 @@ function buildMagnets() {
     };
   });
   return () => offs.forEach((off) => off());
-}
-
-/* ───────────────────────── counters ───────────────────────── */
-
-function buildCounters() {
-  all("[data-count]").forEach((el) => {
-    const end = parseFloat(el.dataset.count || "0");
-    const pad = parseInt(el.dataset.countPad || "0", 10);
-    const suffix = el.dataset.countSuffix || "";
-    const format = (v) => String(Math.round(v)).padStart(pad, "0") + suffix;
-    const counter = { v: 0 };
-
-    // The markup already holds the final figure, so it is correct without
-    // motion; rewind to zero only now that the count-up is certain to run.
-    el.textContent = format(0);
-
-    gsap.to(counter, {
-      v: end,
-      duration: 1.8,
-      ease: "power2.out",
-      scrollTrigger: { trigger: el, start: "top 90%", once: true },
-      onUpdate: () => {
-        el.textContent = format(counter.v);
-      },
-    });
-  });
 }
 
 /* ───────────────────────── pinned horizontal track ───────────────────────── */
@@ -385,36 +500,43 @@ function buildHorizontal(mm) {
 /* ───────────────────────── page wiring ───────────────────────── */
 
 /**
- * Builds the whole declarative layer for the current page. Keyed on the
- * pathname so a navigation tears down the old page's triggers before the new
- * page's are measured. Pins come first: everything below a pinned section has
- * to be measured with the pin's extra length already in place.
+ * Wires the whole declarative layer for the current page. Keyed on the
+ * pathname, so a navigation tears down the old page's effects before the new
+ * page's are measured. Pins come first and at once: everything below a held
+ * band has to be measured with the band's extra length already in place. What
+ * the first screen needs follows, and the rest is built in the pauses.
  */
 export function usePageMotion(key) {
   useIsomorphicLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined;
 
     const mm = gsap.matchMedia();
-    let releaseMagnets = () => {};
-    const ctx = gsap.context(() => {
-      buildHorizontal(mm);
-      buildScrubbed();
-      buildStacks(mm);
-      buildReveals();
-      buildCounters();
-      buildFloats();
-      releaseMagnets = buildMagnets();
-    });
-
-    // Fonts and images settle after mount and move things; re-measure then.
-    const settle = setTimeout(() => ScrollTrigger.refresh(), 250);
+    const ctx = gsap.context(() => {});
+    const undo = [];
     let live = true;
-    document.fonts?.ready.then(() => live && ScrollTrigger.refresh());
+
+    buildHorizontal(mm);
+    undo.push(watchEntrances(ctx));
+
+    // Read every position first, then write: one layout instead of dozens.
+    const jobs = scrubbed().map((job) => ({ ...job, top: job.on.getBoundingClientRect().top }));
+    jobs.sort((a, b) => a.top - b.top);
+    const near = window.innerHeight * 1.2;
+    jobs.filter((job) => job.top < near).forEach((job) => ctx.add(job.run));
+
+    const later = jobs.filter((job) => job.top >= near).map((job) => () => ctx.add(job.run));
+    later.push(
+      () => buildStacks(mm),
+      () => ctx.add(() => undo.push(buildFloats())),
+      () => undo.push(buildMagnets()),
+    );
+    // Fonts settle after the first paint and move things; measure again then.
+    const settle = () => document.fonts.ready.then(() => live && undo.push(whenIdle(() => ScrollTrigger.refresh())));
+    undo.push(inPauses(later, settle));
 
     return () => {
       live = false;
-      clearTimeout(settle);
-      releaseMagnets();
+      undo.forEach((fn) => fn());
       mm.revert();
       ctx.revert();
     };

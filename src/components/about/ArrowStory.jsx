@@ -2,7 +2,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect } from "@/lib/motion";
+import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenNear } from "@/lib/motion";
 import { FRAMES, createSpinner } from "@/lib/spinner";
 import { Label, Words } from "@/components/site/ui";
 
@@ -19,9 +19,8 @@ export default function ArrowStory({ items }) {
 
   useIsomorphicLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const spinner = createSpinner(canvas.current, still.current);
-    const turn = { f: 0 };
-    const ctx = gsap.context(() => {
+    const build = (spinner) => {
+      const turn = { f: 0 };
       const slides = gsap.utils.toArray("[data-item]");
       const tl = gsap.timeline({
         scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.7 },
@@ -48,11 +47,15 @@ export default function ArrowStory({ items }) {
       });
       tl.to({}, { duration: 0.9 }, (slides.length - 1) * 2 + 1);
       tl.fromTo("[data-line]", { scaleX: 0 }, { scaleX: 1, duration: tl.duration(), ease: "none" }, 0);
-    }, track);
-    return () => {
-      spinner.stop();
-      ctx.revert();
     };
+    return whenNear(track.current, () => {
+      const spinner = createSpinner(canvas.current, still.current);
+      const ctx = gsap.context(() => build(spinner), track);
+      return () => {
+        spinner.stop();
+        ctx.revert();
+      };
+    });
   }, []);
 
   return (

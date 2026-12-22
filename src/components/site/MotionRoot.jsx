@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { usePageMotion, useSmoothScroll } from "@/lib/motion";
+import { useIsomorphicLayoutEffect, usePageMotion, useSmoothScroll } from "@/lib/motion";
 
 /**
  * Lives in the site layout. Smooth scrolling is set up once; the reveal layer
@@ -10,6 +10,7 @@ import { usePageMotion, useSmoothScroll } from "@/lib/motion";
  */
 export default function MotionRoot() {
   const pathname = usePathname();
+  useIsomorphicLayoutEffect(() => window.nxBoot?.(), []);
   useSmoothScroll();
   usePageMotion(pathname);
   return null;

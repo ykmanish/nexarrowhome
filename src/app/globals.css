@@ -759,12 +759,21 @@ html.lenis body {
    `motion` is added to <html> before paint when the visitor has not asked for
    reduced motion. Reveal targets start hidden so server-rendered content does
    not flash in and then disappear when the reveal layer takes over. The
-   fallback animation shows them anyway if scripts never run. */
+   fallback animation shows them anyway if scripts never run; the layer sets
+   `data-live` once it does, and each target then waits for its own entrance. */
 
 .motion [data-anim],
 .motion [data-intro] {
   visibility: hidden;
+}
+.motion:not([data-live]) [data-anim],
+.motion:not([data-live]) [data-intro] {
   animation: na-reveal-fallback 0s linear 3.5s forwards;
+}
+@media print {
+  .motion [data-anim] {
+    visibility: visible;
+  }
 }
 
 @keyframes na-reveal-fallback {

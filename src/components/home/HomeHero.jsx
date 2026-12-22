@@ -4,7 +4,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { bookingHref, company } from "@/content/company";
-import { ScrollTrigger, gsap, prefersReducedMotion, useIsomorphicLayoutEffect } from "@/lib/motion";
+import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenIdle } from "@/lib/motion";
 import { paths } from "@/lib/routes";
 import { FRAMES, createSpinner } from "@/lib/spinner";
 import { ArrowSwap, GiantWordmark, Words, cx } from "@/components/site/ui";
@@ -33,87 +33,88 @@ export default function HomeHero() {
 
   useIsomorphicLayoutEffect(() => {
     if (prefersReducedMotion()) return undefined;
-    const root = stage.current;
-    const spinner = createSpinner(canvas.current, still.current);
-    const turn = { f: 0 };
-    const $ = gsap.utils.selector(root);
-    let removePointer = () => {};
+    // At rest the poster needs no script, so the scene can wait for a pause.
+    return whenIdle(() => {
+      const root = stage.current;
+      const spinner = createSpinner(canvas.current, still.current);
+      const turn = { f: 0 };
+      const $ = gsap.utils.selector(root);
+      let removePointer = () => {};
 
-    const ctx = gsap.context(() => {
-      gsap.to($("[data-hover]"), { y: -14, rotation: 1.6, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.6 });
+      const ctx = gsap.context(() => {
+        gsap.to($("[data-hover]"), { y: -14, rotation: 1.6, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.6 });
 
-      /* Scroll: ten beats, scrubbed over the length of the track. */
-      const centre = {
-        x: () => root.clientWidth / 2 - (arrow.current.offsetLeft + arrow.current.offsetWidth / 2),
-        y: () => arrow.current.offsetParent.clientHeight / 2 - (arrow.current.offsetTop + arrow.current.offsetHeight / 2),
-      };
-      const pairs = PAIRS.map((_, i) => ({
-        box: $(`[data-pair="${i}"]`),
-        words: $(`[data-pair="${i}"] [data-roll]`),
-        court: $(`[data-court="${i}"]`),
-      }));
-
-      const tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
-        scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.7, invalidateOnRefresh: true },
-        onUpdate: () => spinner.draw(turn.f),
-      });
-
-      tl.to($("[data-out]"), { y: -70, autoAlpha: 0, duration: 1.3, ease: "power1.in" }, 0)
-        .to($("[data-letter-outer]"), { yPercent: 125, duration: 1.7, stagger: 0.09, ease: "power2.in" }, 0)
-        .to(arrow.current, { x: centre.x, y: centre.y, duration: 2.6 }, 0)
-        .to(turn, { f: FRAMES, duration: 2.9, ease: "none" }, 0);
-
-      // Each pair is hidden in CSS and switched on for its own turn, so it stays
-      // hidden when ScrollTrigger resets the timeline to measure the page.
-      pairs.forEach(({ box, words, court }, i) => {
-        const at = 2 + i * 2.7;
-        if (i > 0) {
-          tl.to(pairs[i - 1].words, { yPercent: -120, duration: 0.8, stagger: 0.06, ease: "power2.in" }, at - 0.5)
-            .to(turn, { f: FRAMES * (i + 1), duration: 1.7, ease: "power1.inOut" }, at - 0.6)
-            .fromTo(court, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(76% at 50% 50%)", duration: 1.5, ease: "power1.inOut" }, at - 0.45);
-        }
-        tl.to(box, { autoAlpha: 1, duration: 0.01 }, at).fromTo(
-          words,
-          { yPercent: 120 },
-          { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power2.out", immediateRender: false },
-          at,
-        );
-      });
-
-      // Fold into a card before letting go.
-      const edge = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--edge")) * 16;
-      tl.fromTo(
-        root,
-        { clipPath: "inset(0px 0px 0px 0px round 0px)" },
-        { clipPath: () => `inset(0px ${edge()}px 0px ${edge()}px round 32px)`, duration: 1, ease: "power1.inOut" },
-        9.1,
-      );
-
-      /* The arrow and the court lean a little with the pointer. */
-      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        const ax = gsap.quickTo($("[data-lean]"), "x", { duration: 1.1, ease: "power3" });
-        const ay = gsap.quickTo($("[data-lean]"), "y", { duration: 1.1, ease: "power3" });
-        const move = (e) => {
-          ax((e.clientX / window.innerWidth - 0.5) * 34);
-          ay((e.clientY / window.innerHeight - 0.5) * 26);
+        /* Scroll: ten beats, scrubbed over the length of the track. */
+        const centre = {
+          x: () => root.clientWidth / 2 - (arrow.current.offsetLeft + arrow.current.offsetWidth / 2),
+          y: () => arrow.current.offsetParent.clientHeight / 2 - (arrow.current.offsetTop + arrow.current.offsetHeight / 2),
         };
-        root.addEventListener("pointermove", move);
-        removePointer = () => root.removeEventListener("pointermove", move);
-      }
-    }, root);
+        const pairs = PAIRS.map((_, i) => ({
+          box: $(`[data-pair="${i}"]`),
+          words: $(`[data-pair="${i}"] [data-roll]`),
+          court: $(`[data-court="${i}"]`),
+        }));
 
-    const refresh = () => ScrollTrigger.refresh();
-    document.fonts?.ready.then(refresh);
-    // The other courts are clipped to nothing until their turn, so the browser
-    // would only decode them mid-animation. Ask for it now.
-    $("[data-court] img").forEach((img) => img.decode?.().catch(() => {}));
+        const tl = gsap.timeline({
+          defaults: { ease: "power2.inOut" },
+          scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.7, invalidateOnRefresh: true },
+          onUpdate: () => spinner.draw(turn.f),
+        });
 
-    return () => {
-      removePointer();
-      spinner.stop();
-      ctx.revert();
-    };
+        tl.to($("[data-out]"), { y: -70, autoAlpha: 0, duration: 1.3, ease: "power1.in" }, 0)
+          .to($("[data-letter-outer]"), { yPercent: 125, duration: 1.7, stagger: 0.09, ease: "power2.in" }, 0)
+          .to(arrow.current, { x: centre.x, y: centre.y, duration: 2.6 }, 0)
+          .to(turn, { f: FRAMES, duration: 2.9, ease: "none" }, 0);
+
+        // Each pair is hidden in CSS and switched on for its own turn, so it stays
+        // hidden when ScrollTrigger resets the timeline to measure the page.
+        pairs.forEach(({ box, words, court }, i) => {
+          const at = 2 + i * 2.7;
+          if (i > 0) {
+            tl.to(pairs[i - 1].words, { yPercent: -120, duration: 0.8, stagger: 0.06, ease: "power2.in" }, at - 0.5)
+              .to(turn, { f: FRAMES * (i + 1), duration: 1.7, ease: "power1.inOut" }, at - 0.6)
+              .fromTo(court, { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(76% at 50% 50%)", duration: 1.5, ease: "power1.inOut" }, at - 0.45);
+          }
+          tl.to(box, { autoAlpha: 1, duration: 0.01 }, at).fromTo(
+            words,
+            { yPercent: 120 },
+            { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power2.out", immediateRender: false },
+            at,
+          );
+        });
+
+        // Fold into a card before letting go.
+        const edge = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--edge")) * 16;
+        tl.fromTo(
+          root,
+          { clipPath: "inset(0px 0px 0px 0px round 0px)" },
+          { clipPath: () => `inset(0px ${edge()}px 0px ${edge()}px round 32px)`, duration: 1, ease: "power1.inOut" },
+          9.1,
+        );
+
+        /* The arrow and the court lean a little with the pointer. */
+        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          const ax = gsap.quickTo($("[data-lean]"), "x", { duration: 1.1, ease: "power3" });
+          const ay = gsap.quickTo($("[data-lean]"), "y", { duration: 1.1, ease: "power3" });
+          const move = (e) => {
+            ax((e.clientX / window.innerWidth - 0.5) * 34);
+            ay((e.clientY / window.innerHeight - 0.5) * 26);
+          };
+          root.addEventListener("pointermove", move);
+          removePointer = () => root.removeEventListener("pointermove", move);
+        }
+      }, root);
+
+      // The other courts are clipped to nothing until their turn, so the browser
+      // would only decode them mid-animation. Ask for it now.
+      $("[data-court] img").forEach((img) => img.decode?.().catch(() => {}));
+
+      return () => {
+        removePointer();
+        spinner.stop();
+        ctx.revert();
+      };
+    });
   }, []);
 
   return (
