@@ -166,7 +166,7 @@ export default function HomeHero() {
             <div>
               <picture>
                 <source media="(max-width: 767px)" srcSet={`/pictures/ground-${name}-tall.webp`} />
-                <img src={`/pictures/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+                <img src={`/pictures/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" fetchPriority="low" decoding="async" className="absolute inset-0 size-full object-cover" />
               </picture>
               <span className="veil-pair absolute inset-0" />
             </div>

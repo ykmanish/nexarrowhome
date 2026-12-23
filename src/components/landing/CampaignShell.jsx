@@ -17,7 +17,6 @@ import CampaignHeader from "./CampaignHeader";
 export default function CampaignShell({ cta, action, sprite = "phone", children }) {
   return (
     <div id="top" className="relative w-full overflow-x-clip bg-mist text-ink">
-      <JsonLd data={siteGraph()} />
       <a
         href="#main"
         className="fixed left-3 top-3 z-[90] -translate-y-20 rounded-full bg-accent px-5 py-3 text-[15px] text-accent-ink transition-transform focus:translate-y-0"
@@ -73,6 +72,7 @@ export default function CampaignShell({ cta, action, sprite = "phone", children 
           </li>
         </ul>
       </footer>
+      <JsonLd data={siteGraph()} />
       <MotionRoot />
     </div>
   );
