@@ -15,6 +15,15 @@ export function languageAlternates(path) {
   };
 }
 
+/** Viewport settings for a page without a painted opening: plain browser bars around it. */
+export const plainBars = {
+  viewportFit: "auto",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f1f3f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0c10" },
+  ],
+};
+
 /** The page's own keywords first, then the site-wide ones, without repeats. */
 function keywordsFor(keywords = []) {
   return [...new Set([...keywords, ...siteKeywords])];

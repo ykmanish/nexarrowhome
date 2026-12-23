@@ -1,5 +1,6 @@
 import { company } from "@/content/company";
 import { pageSeo } from "@/content/seo";
+import { COURT } from "@/lib/brand";
 
 export default function manifest() {
   return {
@@ -9,7 +10,7 @@ export default function manifest() {
     start_url: "/",
     display: "browser",
     background_color: "#f1f3f9",
-    theme_color: "#f1f3f9",
+    theme_color: COURT.blue,
     lang: "en",
     categories: ["business", "productivity", "developer"],
     icons: [

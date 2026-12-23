@@ -28,6 +28,7 @@ export default function GlobalError() {
     <html lang="en">
       <body style={{ margin: 0, minHeight: "100svh", display: "flex", alignItems: "flex-end", boxSizing: "border-box", padding: "2rem clamp(1.25rem, 3vw, 3rem)", background: "#186e8f", color: "#ffffff", fontFamily: "system-ui, sans-serif" }}>
         <title>This page did not load | Nexarrow</title>
+        <meta name="theme-color" content="#186e8f" />
         <main>
           <p style={{ margin: 0, fontSize: 15 }}>{company.short}</p>
           <h1 style={{ margin: "1rem 0 0", maxWidth: "11em", fontSize: "clamp(2.6rem, 7vw, 7rem)", fontWeight: 400, lineHeight: 1, letterSpacing: "-0.045em" }}>Sorry, this page did not load.</h1>

@@ -82,12 +82,11 @@ export const metadata = {
   },
 };
 
-export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f3f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c10" },
-  ],
-};
+/**
+ * Pages reach under the strip a phone lays over the lower edge of its screen.
+ * The colour of the browser's bars comes with each page's opening (lib/bars.js).
+ */
+export const viewport = { viewportFit: "cover" };
 
 /**
  * Runs before first paint: applies the saved (or system) theme and flags that

@@ -35,7 +35,7 @@ export default function MenuSheet({ items, services, pathname, open, onClose, cl
         </button>
       </div>
 
-      <div data-lenis-prevent className="gutter flex flex-1 flex-col overflow-y-auto pb-8 pt-4">
+      <div data-lenis-prevent className="gutter flex flex-1 flex-col overflow-y-auto pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-4">
         <nav aria-label="Mobile">
           <ul>
             {[...items, { href: paths.contact, label: "Contact" }].map((item, i) => (

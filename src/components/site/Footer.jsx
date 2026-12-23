@@ -61,7 +61,7 @@ const VERIFY = [
  */
 export default function Footer() {
   return (
-    <footer className="edge pb-[var(--edge)] pt-1.5 md:pt-2.5">
+    <footer className="edge pb-[max(var(--edge),env(safe-area-max-inset-bottom,env(safe-area-inset-bottom,0px)))] pt-1.5 md:pt-2.5">
       <div className="overflow-hidden rounded-[1.75rem] bg-paper px-5 pt-5 md:rounded-4xl md:px-8 md:pt-8 lg:px-10 lg:pt-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-14 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           {/* Picture card */}

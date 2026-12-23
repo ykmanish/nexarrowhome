@@ -1,6 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
+import { repaintBars } from "@/lib/bars";
 import { cx } from "./ui";
 
 export const THEME_KEY = "nexarrow-theme";
@@ -17,6 +18,7 @@ export default function ThemeToggle({ className = "" }) {
     const next = root.classList.contains("dark") ? "light" : "dark";
     root.classList.toggle("dark", next === "dark");
     root.style.colorScheme = next;
+    repaintBars();
     try {
       window.localStorage.setItem(THEME_KEY, next);
     } catch {

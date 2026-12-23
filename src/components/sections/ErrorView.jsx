@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import { RotateCw } from "lucide-react";
 import EmailLink from "@/components/site/EmailLink";
 import { Button, Ground, Logo, Sprite, Words, cx } from "@/components/site/ui";
+import { repaintBars } from "@/lib/bars";
+import { COURT } from "@/lib/brand";
 import { paths } from "@/lib/routes";
 
 /**
@@ -11,9 +14,13 @@ import { paths } from "@/lib/routes";
  * a fresh one is. `bare` brings the logo along where there is no site header.
  */
 export default function ErrorView({ bare = false }) {
+  // It takes the place of a page without a change of address.
+  useEffect(() => repaintBars(), []);
+
   return (
     <section data-hero="dark" data-ground="blue" className="relative isolate overflow-hidden text-white">
       <title>This page did not load | Nexarrow</title>
+      <meta name="theme-color" content={COURT.blue} />
       <Ground name="blue" tall="phone" eager head veil="corner" className="in-ground -z-10" imgClassName="md:origin-top-right md:scale-[1.18]" />
 
       {bare && (

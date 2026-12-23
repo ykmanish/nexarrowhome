@@ -5,6 +5,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { bookingHref, company } from "@/content/company";
 import { createArrow } from "@/lib/arrow";
+import { repaintBars } from "@/lib/bars";
 import { COURT } from "@/lib/brand";
 import { SIDES_OPEN, gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenIdle } from "@/lib/motion";
 import { paths } from "@/lib/routes";
@@ -28,6 +29,9 @@ function openCourt(court, p) {
   court.style.transform = `scale(${s})`;
   court.firstElementChild.style.transform = `scale(${1 / s})`;
 }
+
+/** The courts of the opening in their order: one at rest, then one with each turn. */
+const GROUNDS = ["blue", "green", "ink"];
 
 const external = company.booking ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
@@ -70,6 +74,15 @@ export default function HomeHero() {
           open: { p: 0 },
         }));
 
+        // The browser's bars take the colour of a new court once it has reached the upper edge.
+        const turnCourt = (court, p) => {
+          openCourt(court, p);
+          const name = GROUNDS.findLast((_, i) => i === 0 || pairs[i].open.p > 0.9);
+          if (scene.dataset.now === name) return;
+          scene.dataset.now = name;
+          repaintBars();
+        };
+
         // Everything the scene needs is painted now, while nothing moves: a layer
         // that is painted when it first shows costs a frame in mid-scroll. The
         // words wait below their masks, the sides of the card beside the stage.
@@ -105,7 +118,7 @@ export default function HomeHero() {
           if (i > 0) {
             tl.to(pairs[i - 1].words, { yPercent: -120, duration: 0.8, stagger: 0.06, ease: "power2.in" }, from - 0.5)
               .to(at, { turn: i + 1, duration: 2.7, ease: "sine.inOut" }, from - 1.1)
-              .to(open, { p: 1, duration: 1.7, ease: "power1.inOut", onUpdate: () => openCourt(court, open.p) }, from - 0.5);
+              .to(open, { p: 1, duration: 1.7, ease: "power1.inOut", onUpdate: () => turnCourt(court, open.p) }, from - 0.5);
           }
           tl.fromTo(words, { yPercent: 120 }, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power2.out", immediateRender: false }, from);
         });
@@ -142,12 +155,14 @@ export default function HomeHero() {
         stopArrow();
         ctx.revert();
         scene.removeAttribute("data-held");
+        delete scene.dataset.now;
       };
     });
   }, []);
 
   return (
-    <section ref={track} data-hero="dark" className="hero-track relative">
+    <section ref={track} data-hero="dark" data-ground={GROUNDS[0]} className="hero-track relative">
+      <meta name="theme-color" content={COURT.blue} />
       <link rel="preload" as="image" href="/pictures/ground-blue-tall.webp" media="(max-width: 767px)" fetchPriority="high" />
       <link rel="preload" as="image" href="/pictures/ground-blue.webp" media="(min-width: 768px)" fetchPriority="high" />
 
@@ -162,7 +177,7 @@ export default function HomeHero() {
             <span data-veil="out" className="veil-hero absolute inset-0 will-change-[opacity]" />
             <span data-veil="in" className="veil-pair absolute inset-0 opacity-[0.001] will-change-[opacity]" />
           </div>
-          {["green", "ink"].map((name, i) => (
+          {GROUNDS.slice(1).map((name, i) => (
             <div key={name} data-court={i + 1} aria-hidden="true" className="hero-court" style={{ "--court": COURT[name] }}>
               <div>
                 <picture>

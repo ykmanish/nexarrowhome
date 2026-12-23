@@ -1,5 +1,6 @@
 import Link from "next/link";
 import JsonLd from "@/components/site/JsonLd";
+import { COURT } from "@/lib/brand";
 import { breadcrumbs } from "@/lib/schema";
 import { paths } from "@/lib/routes";
 import { FoldSides, GROUND_TEXT, Ground, Sprite, Words, cx, objectShape } from "@/components/site/ui";
@@ -60,6 +61,7 @@ export default function PageHero({ ground = "blue", sprite, crumbs = [], eyebrow
 
   return (
     <section data-hero={dark ? "dark" : "light"} data-ground={ground} data-leave data-parallax-scope className={cx("relative isolate", GROUND_TEXT[ground])}>
+      <meta name="theme-color" content={COURT[ground]} />
       {crumbs.length > 0 && <JsonLd data={breadcrumbs(crumbs)} />}
       <div className="relative isolate overflow-hidden">
         <Ground name={ground} tall="phone" eager head veil="corner" className="in-ground -z-10" imgClassName="md:origin-top-right md:scale-[1.18]" />

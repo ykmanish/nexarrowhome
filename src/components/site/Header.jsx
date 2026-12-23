@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { bookingHref, company } from "@/content/company";
+import { coverBars, pageRunsUnder } from "@/lib/bars";
 import { getLenis } from "@/lib/motion";
 import { isWithin, paths } from "@/lib/routes";
 import MenuSheet from "./MenuSheet";
@@ -25,8 +26,11 @@ const external = company.booking ? { target: "_blank", rel: "noopener noreferrer
 /**
  * The header: logo and pages on the left, theme and call to action on the
  * right, edge to edge. Transparent over a page's opening, glass once the page
- * scrolls, and out of the way while reading down. "Services" opens a panel
- * with all service lines; on phones everything sits in one full-screen sheet.
+ * scrolls, and out of the way while reading down. On small screens it takes
+ * the colour of the browser's bar instead, which is the opening's own while
+ * the opening is there (`data-over`; lib/bars.js looks after both).
+ * "Services" opens a panel with all service lines; on phones everything sits
+ * in one full-screen sheet.
  * `services` carries only what the menus show, so the full service texts stay
  * out of the browser bundle.
  *
@@ -81,10 +85,7 @@ export default function Header({ services }) {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      // The home page's opening stays put while it plays: until it leaves,
-      // nothing runs under the header, so it needs no ground of its own.
-      const held = document.querySelector("[data-held]");
-      setSolid(held ? held.getBoundingClientRect().bottom < window.innerHeight - 24 : y > 24);
+      setSolid(pageRunsUnder());
       // Ignore the few pixels a trackpad jitters by.
       if (Math.abs(y - last) < 6) return;
       setAway(y > last && y > 320);
@@ -111,6 +112,7 @@ export default function Header({ services }) {
     const lenis = getLenis();
     const opener = menuRef.current;
     lenis?.stop();
+    coverBars(true);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const behind = document.querySelectorAll(".site-head, #main, footer");
@@ -118,6 +120,7 @@ export default function Header({ services }) {
     closeRef.current?.focus({ preventScroll: true });
     return () => {
       lenis?.start();
+      coverBars(false);
       document.body.style.overflow = prev;
       behind.forEach((el) => (el.inert = false));
       opener?.focus({ preventScroll: true });
@@ -128,6 +131,7 @@ export default function Header({ services }) {
     <>
       <header
         ref={headRef}
+        data-over=""
         data-solid={solid || panel || undefined}
         data-away={(away && !panel) || undefined}
         onMouseLeave={() => turnPanel(false, 240)}

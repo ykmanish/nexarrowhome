@@ -58,18 +58,21 @@
   /* One soft curve for every transition on the site. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* What the notch takes from the sides of a phone lying on its side. */
+  --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+
   /* Space between the page edge and every card or band. */
-  --edge: 0.625rem;
+  --edge: max(0.625rem, var(--notch));
 }
 
 @media (width >= 48rem) {
   :root {
-    --edge: 1.25rem;
+    --edge: max(1.25rem, var(--notch));
   }
 }
 @media (width >= 100rem) {
   :root {
-    --edge: 1.5rem;
+    --edge: max(1.5rem, var(--notch));
   }
 }
 
@@ -145,10 +148,43 @@
   --radius-3xl: 2rem;
 }
 
+/* ───────────────────────── the browser's bars ─────────────────────────
+   Phones colour what they lay around a page after the background of <body>:
+   newer iPhones all their bars, unless something fixed to the upper edge has
+   one of its own, and Android the strip along the lower edge. So <body> and the
+   header carry the paint of the page's opening (the same as COURT in
+   lib/brand.js) from the first moment, and lib/bars.js keeps it right from
+   then on. The page itself lies on #top, which has a ground of its own, and
+   <html> has none, or the browser would go by that. */
+
+:is(body, .site-head) {
+  background-color: var(--mist);
+}
+:root:has([data-hero][data-ground="blue"]) :is(body, .site-head) {
+  background-color: #1c7694;
+}
+:root:has([data-hero][data-ground="orange"]) :is(body, .site-head) {
+  background-color: #c44116;
+}
+:root:has([data-hero][data-ground="green"]) :is(body, .site-head) {
+  background-color: #1c7746;
+}
+:root:has([data-hero][data-ground="ink"]) :is(body, .site-head) {
+  background-color: #0e1015;
+}
+:root:has([data-hero][data-ground="sky"]) :is(body, .site-head) {
+  background-color: #b9dce9;
+}
+:root:has([data-hero][data-ground="lime"]) :is(body, .site-head) {
+  background-color: #c3e36e;
+}
+:root:has([data-hero][data-ground="mist"]) :is(body, .site-head) {
+  background-color: #d9dbe3;
+}
+
 /* ───────────────────────── base ───────────────────────── */
 
 html {
-  background: var(--mist);
   color-scheme: light;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
@@ -161,7 +197,6 @@ html.dark {
 }
 
 body {
-  background: var(--mist);
   color: var(--ink);
   font-family: var(--font-sans);
   /* The body font has a ligature that turns "(c)" into a copyright sign, which
@@ -468,23 +503,29 @@ summary {
 /* ───────────────────────── header ─────────────────────────
    The header reads its colours from here. Over a painted opening it takes the
    opening's text colour (set with data-hero on the section, so it is right in
-   the server-rendered page); once the page scrolls it turns to glass. */
+   the server-rendered page). Once the page scrolls it gets a ground: glass on
+   wide screens, and on small ones the plain colour of the browser's bar above
+   it, which stays the opening's while the opening is there (data-over). */
 
 .site-head {
   --h-fg: var(--ink);
   --h-bg: var(--paper);
   --h-line: var(--line-strong);
   color: var(--h-fg);
+  /* Its background is there for the browser to read (see the bars above). It
+     shows behind the letters only, which cover it. */
+  -webkit-background-clip: text;
+  background-clip: text;
   transition:
     color 0.4s var(--ease),
     transform 0.6s var(--ease);
 }
-:root:has([data-hero="dark"]) .site-head:not([data-solid]) {
+:root:has([data-hero="dark"]) .site-head:is(:not([data-solid]), [data-over]) {
   --h-fg: #ffffff;
   --h-bg: #0b0c10;
   --h-line: rgb(255 255 255 / 0.38);
 }
-:root:has([data-hero="light"]) .site-head:not([data-solid]) {
+:root:has([data-hero="light"]) .site-head:is(:not([data-solid]), [data-over]) {
   --h-fg: #0b0c10;
   --h-bg: #ffffff;
   --h-line: rgb(11 12 16 / 0.22);
@@ -493,7 +534,7 @@ summary {
 .site-head .brand-badge {
   transition: fill 0.4s var(--ease);
 }
-:root:has([data-hero][data-ground="lime"]) .site-head:not([data-solid]) .brand-badge {
+:root:has([data-hero][data-ground="lime"]) .site-head:is(:not([data-solid]), [data-over]) .brand-badge {
   fill: #ffffff;
 }
 .site-head-bar {
@@ -501,9 +542,9 @@ summary {
   border-bottom: 1px solid transparent;
   transition: border-color 0.4s var(--ease);
 }
-/* The glass sits on its own layer: a backdrop filter on the bar itself would
+/* The glass sits on its own layer: a backdrop filter on the header itself would
    trap the services panel inside it. */
-.site-head-bar::before {
+.site-head::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -514,11 +555,23 @@ summary {
   opacity: 0;
   transition: opacity 0.4s var(--ease);
 }
-.site-head[data-solid] .site-head-bar {
+.site-head[data-solid]:not([data-over]) .site-head-bar {
   border-color: var(--line);
 }
-.site-head[data-solid] .site-head-bar::before {
+.site-head[data-solid]::before {
   opacity: 1;
+}
+@media (width < 64rem) {
+  .site-head::before {
+    background-color: inherit;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .site-head[data-solid]::before {
+    transition:
+      opacity 0.4s var(--ease),
+      background-color 0.4s var(--ease);
+  }
 }
 .site-head[data-away] {
   transform: translateY(-101%);
@@ -814,25 +867,28 @@ html:not(.motion) .hero-act {
   position: absolute;
   inset-block: -2px;
   z-index: 20;
-  width: calc(var(--edge) + 2rem);
+  width: calc(var(--edge) + 2rem + 2px);
   visibility: hidden;
   pointer-events: none;
   background-repeat: no-repeat;
+  /* The corners reach a pixel into the strip, and both pieces two past the
+     window. Ending exactly there would let a thin line of the opening through
+     wherever an edge falls between two pixels. */
   background-size:
-    2rem calc(2rem + 2px),
-    2rem calc(2rem + 2px),
-    var(--edge) 100%;
+    calc(2rem + 1px) calc(2rem + 2px),
+    calc(2rem + 1px) calc(2rem + 2px),
+    calc(var(--edge) + 2px) 100%;
 }
 .fold-left {
-  left: 0;
+  left: -2px;
   background-image: radial-gradient(circle at 100% 100%, var(--corner)), radial-gradient(circle at 100% 0, var(--corner)), linear-gradient(var(--mist), var(--mist));
   background-position:
-    var(--edge) 0,
-    var(--edge) 100%,
+    calc(var(--edge) + 1px) 0,
+    calc(var(--edge) + 1px) 100%,
     0 0;
 }
 .fold-right {
-  right: 0;
+  right: -2px;
   background-image: radial-gradient(circle at 0 100%, var(--corner)), radial-gradient(circle at 0 0, var(--corner)), linear-gradient(var(--mist), var(--mist));
   background-position:
     0 0,

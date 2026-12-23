@@ -20,7 +20,7 @@ export default function CampaignHeader() {
   }, []);
 
   return (
-    <header data-solid={solid || undefined} className="site-head fixed inset-x-0 top-0 z-50">
+    <header data-over="" data-solid={solid || undefined} className="site-head fixed inset-x-0 top-0 z-50">
       <div className="site-head-bar">
         <div className="gutter flex h-[68px] items-center justify-between gap-6">
           <Link href={paths.home} aria-label={`${company.short}, home`} className="flex shrink-0 items-center">
