@@ -8,6 +8,9 @@ import { ArrowSwap, Art, Chip, Words, cx } from "@/components/site/ui";
 
 const pad = (n) => String(n).padStart(2, "0");
 
+/** Pictures with a phone in the lower left corner; their tags keep to the right of it. */
+const PHONE_LEFT = ["design"];
+
 /**
  * All service lines, one at a time: the number and controls, what it is in
  * plain words, and its picture. The new picture slides over the old one in
@@ -146,12 +149,12 @@ export default function ServicesSlider({ items }) {
           {items.map((s, i) => (
             <div key={s.slug} data-slide={i} inert={i !== index} className="absolute inset-0 overflow-hidden" style={{ visibility: i === 0 ? "visible" : "hidden" }}>
               <div data-face className="absolute inset-0">
-                <Art name={s.art} alt={`${s.name}, illustrated`} sizes="(min-width: 1024px) 40vw, 100vw" />
+                <Art name={s.art} alt={`${s.name}, example`} sizes="(min-width: 1024px) 40vw, 100vw" />
               </div>
               <span data-chip className="absolute left-4 top-4">
                 <Chip tone="white">{s.tags[0]}</Chip>
               </span>
-              <span data-chip className="absolute inset-x-4 bottom-4 flex flex-wrap gap-1.5">
+              <span data-chip className={cx("absolute inset-x-4 bottom-4 flex flex-wrap gap-1.5", PHONE_LEFT.includes(s.art) && "justify-end")}>
                 {s.tags.slice(1, 4).map((t) => (
                   <Chip key={t} tone="white">
                     {t}

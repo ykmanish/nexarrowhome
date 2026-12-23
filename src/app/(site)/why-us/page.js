@@ -46,7 +46,7 @@ export default function ApproachPage() {
       <Safeguards />
       <Payments />
       <CrossBorder />
-      <FAQ items={faqs.slice(8)} lead="The practical {dash}" tail="questions, answered." ground="orange" sprite="lock" />
+      <FAQ items={faqs.slice(8)} lead="The practical {dash}" tail="questions, answered." ground="orange" sprite="mail" />
     </>
   );
 }

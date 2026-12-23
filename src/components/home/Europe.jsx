@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { paths } from "@/lib/routes";
-import { ArrowSwap, Chip, GROUND_TEXT, Ground, SectionHead, Section, Sprite, cx } from "@/components/site/ui";
+import { ArrowSwap, CardDevice, Chip, GROUND_TEXT, Ground, SectionHead, Section, cx } from "@/components/site/ui";
 import OfficeHours from "@/components/sections/OfficeHours";
 
 const PLACES = [
-  { href: paths.tallinn, title: "Tallinn and Estonia", copy: "Local payments, languages and sign-in, with an Estonian contract.", ground: "sky", sprite: "pin" },
-  { href: paths.europe, title: "All of Europe", copy: "Many languages, one set of rules, one team that knows them.", ground: "green", sprite: "globe" },
+  { href: paths.tallinn, title: "Tallinn and Estonia", copy: "Local payments, languages and sign-in, with an Estonian contract.", ground: "sky", sprite: "pin", size: "w-[66%] max-w-[290px]" },
+  { href: paths.europe, title: "All of Europe", copy: "Many languages, one set of rules, one team that knows them.", ground: "green", sprite: "globe", size: "w-[128%] max-w-[640px]" },
 ];
 
 /** Where we are, whose hours we keep, and the two pages for local visitors. */
@@ -29,25 +29,22 @@ export default function Europe() {
             data-anim="rise"
             data-anim-delay={0.08 * (i + 1)}
             className={cx(
-              "group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 md:min-h-[480px] md:rounded-4xl md:p-7",
+              "group relative flex flex-col overflow-hidden rounded-[1.75rem] p-6 md:rounded-4xl md:p-7",
               GROUND_TEXT[p.ground],
             )}
           >
-            <Ground name={p.ground} tall veil="bottom" />
-            <Sprite
-              name={p.sprite}
-              className="absolute left-1/2 top-[40%] w-[68%] max-w-[300px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-[56%] group-hover:rotate-[4deg]"
-            />
+            <Ground name={p.ground} tall veil="upper" />
             <Chip tone="white" className="relative w-fit">
               {p.sprite === "pin" ? "Our home" : "Our market"}
             </Chip>
-            <span className="relative">
+            <span className="relative mt-6 block">
               <span className="flex items-end justify-between gap-4">
                 <span className="font-display text-[clamp(1.5rem,1.9vw,2.2rem)] leading-[1.06] tracking-[-0.03em]">{p.title}</span>
                 <ArrowSwap up size={22} />
               </span>
               <span className="mt-3 block text-[15px] leading-relaxed">{p.copy}</span>
             </span>
+            <CardDevice name={p.sprite} sizes="(min-width: 768px) 34vw, 62vw" className="-mx-6 -mb-6 mt-7 min-h-[290px] md:-mx-7 md:-mb-7 md:min-h-[320px]" imgClassName={p.size} />
           </Link>
         ))}
       </div>

@@ -60,7 +60,7 @@ export default async function ServicePage({ params }) {
         action={{ href: paths.approach, label: "How we work" }}
       />
       <RelatedPlaybooks items={caseStudies.filter((c) => c.service === s.slug)} />
-      <FAQ items={s.faqs} lead="Good questions {dash} to" tail="ask before you begin." ground="sky" sprite="search" />
+      <FAQ items={s.faqs} lead="Good questions {dash} to" tail="ask before you begin." ground="sky" sprite="mail" />
       <MoreServices items={more} />
     </>
   );

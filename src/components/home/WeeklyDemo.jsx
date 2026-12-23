@@ -1,6 +1,6 @@
 import { Eye, MessageCircle, MousePointerClick } from "lucide-react";
 import { paths } from "@/lib/routes";
-import { Art, Ground, Heading, Label, RoundArrow, Section, Sprite, TextLink } from "@/components/site/ui";
+import { CardDevice, Ground, Heading, Label, RoundArrow, Section, Sprite, TextLink } from "@/components/site/ui";
 import DemoCard from "./DemoCard";
 
 const STEPS = [
@@ -17,9 +17,15 @@ export default function WeeklyDemo() {
   return (
     <Section className="pb-14 md:pb-20 lg:pb-24">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-16 xl:gap-24">
-        <div data-anim="clip" className="relative min-h-[560px] overflow-hidden rounded-[1.75rem] md:min-h-[680px] md:rounded-4xl lg:min-h-[760px]">
+        <div data-anim="clip" className="relative min-h-[690px] overflow-hidden rounded-[1.75rem] md:min-h-[760px] md:rounded-4xl">
           <div data-scrub="zoom" className="absolute inset-0">
-            <Art name="webapp" alt="Example of a web app dashboard on a laptop-sized screen" sizes="(min-width: 1024px) 52vw, 100vw" />
+            <Ground name="blue" tall="phone" />
+            <Sprite
+              name="shop"
+              alt="Example of an online store, open on a laptop and on a phone"
+              sizes="(min-width: 1024px) 58vw, 72vw"
+              className="absolute left-1/2 top-[4%] w-[100%] -translate-x-1/2 sm:top-[6%] sm:w-[98%]"
+            />
           </div>
           <DemoCard />
         </div>
@@ -53,10 +59,10 @@ export default function WeeklyDemo() {
                 See how we work
               </TextLink>
             </div>
-            <div data-anim="rise" className="relative aspect-[4/5] w-[44%] max-w-[230px] overflow-hidden rounded-3xl text-[#0b0c10]">
-              <Ground name="lime" tall veil="bottom" />
-              <Sprite name="clock" className="absolute left-[24%] top-[7%] w-[52%] sm:left-[12%] sm:top-[8%] sm:w-[76%]" />
-              <p className="absolute inset-x-4 bottom-4 text-[14px] leading-snug">A new version to click, every week of the build</p>
+            <div data-anim="rise" className="relative flex min-h-[290px] w-[48%] max-w-[240px] flex-col overflow-hidden rounded-3xl p-4 text-[#0b0c10] sm:min-h-[330px]">
+              <Ground name="lime" tall veil="upper" />
+              <p className="relative text-[14px] leading-snug">A new version to click, every week of the build</p>
+              <CardDevice name="clock" sizes="190px" className="-mx-4 -mb-4 mt-4" imgClassName="w-[76%]" />
             </div>
           </div>
         </div>

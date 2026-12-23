@@ -3,14 +3,14 @@ import { deliveryPath } from "@/content/company";
 import { paths } from "@/lib/routes";
 import { Button, GROUND_TEXT, Ground, SectionHead, Section, Sprite, cx } from "@/components/site/ui";
 
-/** The court and the object for each step, in the order of `deliveryPath`. */
+/** The court and the device for each step, in the order of `deliveryPath`. */
 const LOOK = [
   { ground: "blue", sprite: "search" },
   { ground: "lime", sprite: "doc" },
   { ground: "orange", sprite: "shapes" },
   { ground: "sky", sprite: "code" },
-  { ground: "green", sprite: "care" },
-  { ground: "ink", sprite: "arrow" },
+  { ground: "green", sprite: "cloud" },
+  { ground: "ink", sprite: "care" },
 ];
 
 /**
@@ -43,19 +43,18 @@ export default function ProcessStack({ action = true }) {
             <li key={step.title} data-stack-card className="md:sticky" style={{ top: `calc(5.25rem + ${i * 0.7}rem)` }}>
               <div
                 className={cx(
-                  "relative flex min-h-[500px] flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 md:min-h-[min(72vh,640px)] md:rounded-4xl md:p-9 lg:p-12",
+                  "relative flex flex-col justify-between gap-7 overflow-hidden rounded-[1.75rem] p-6 md:min-h-[min(72vh,640px)] md:rounded-4xl md:p-9 lg:p-12",
                   GROUND_TEXT[ground],
                 )}
               >
-                <Ground name={ground} tall="phone" veil="corner" imgClassName="md:origin-top-right md:scale-[1.32]" />
-                <Sprite
-                  name={sprite}
-                  className="absolute right-[-6%] top-[2%] w-[62%] max-w-[300px] md:right-[6%] md:top-1/2 md:w-[min(38vw,68vh)] md:max-w-[560px] md:-translate-y-1/2"
-                />
+                <Ground name={ground} tall="phone" veil="corner" head="corner" imgClassName="md:origin-top-right md:scale-[1.32]" />
                 <p className="relative font-display text-[clamp(3.4rem,7.4vw,9rem)] leading-[0.8] tracking-[-0.055em]">
                   0{i + 1}
                 </p>
-                <div className="relative max-w-[34rem]">
+                <div aria-hidden="true" className="pointer-events-none relative -mx-4 flex justify-center md:absolute md:inset-y-0 md:right-[2.2%] md:mx-0 md:items-center">
+                  <Sprite name={sprite} sizes="(min-width: 768px) 52vw, 62vw" className="w-full max-w-[460px] shrink-0 md:w-[min(50vw,86vh)] md:max-w-[860px]" />
+                </div>
+                <div className="relative max-w-[34rem] md:max-w-[40vw] lg:max-w-[min(34rem,38vw)]">
                   <h3 className="font-display text-[clamp(2rem,4.25vw,5.25rem)] leading-[1.02] tracking-[-0.04em]">{step.title}</h3>
                   <p className={cx("mt-4 max-w-[29rem] text-[16.5px] leading-relaxed md:text-[17.5px]", dark ? "text-white" : "text-[#0b0c10]")}>
                     {step.copy}

@@ -143,6 +143,9 @@ export function useSmoothScroll() {
   }, []);
 }
 
+/** Where the two sides of a card wait while its opening still fills the window. */
+export const SIDES_OPEN = { visibility: "visible", xPercent: (i) => (i ? 100 : -100) };
+
 /* ───────────────────────── entrances ───────────────────────── */
 
 const FROM = {
@@ -359,16 +362,9 @@ function scrubbed() {
 
   // An opening that fills the window folds into a rounded card as it leaves.
   each("[data-leave]", (el) => {
-    const edge = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--edge")) * 16;
-    gsap.fromTo(
-      el,
-      { clipPath: "inset(0px 0px 0px 0px round 0px)" },
-      {
-        clipPath: () => `inset(0px ${edge()}px 0px ${edge()}px round 32px)`,
-        ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: "bottom 45%", scrub: 0.4, invalidateOnRefresh: true },
-      },
-    );
+    const sides = el.querySelectorAll("[data-fold]");
+    gsap.set(sides, SIDES_OPEN);
+    gsap.to(sides, { xPercent: 0, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom 45%", scrub: 0.4 } });
   });
 
   // The footer's wordmark climbs out of the floor as the page ends.
@@ -500,6 +496,23 @@ function buildHorizontal(mm) {
 /* ───────────────────────── page wiring ───────────────────────── */
 
 /**
+ * Keeps the reader's place when the window crosses a breakpoint, as an iPad
+ * does when it is turned. GSAP goes to the top to measure the page again, and
+ * forgets the way back if the new width brings effects of its own.
+ */
+function keepPlace() {
+  let place = 0;
+  const note = () => (place = lenis?.scroll ?? window.scrollY);
+  const restore = () => place && !window.scrollY && window.scrollTo(0, place);
+  gsap.addEventListener("matchMediaInit", note);
+  ScrollTrigger.addEventListener("matchMedia", restore);
+  return () => {
+    gsap.removeEventListener("matchMediaInit", note);
+    ScrollTrigger.removeEventListener("matchMedia", restore);
+  };
+}
+
+/**
  * Wires the whole declarative layer for the current page. Keyed on the
  * pathname, so a navigation tears down the old page's effects before the new
  * page's are measured. Pins come first and at once: everything below a held
@@ -515,6 +528,7 @@ export function usePageMotion(key) {
     const undo = [];
     let live = true;
 
+    undo.push(keepPlace());
     buildHorizontal(mm);
     undo.push(watchEntrances(ctx));
 

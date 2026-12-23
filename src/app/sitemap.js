@@ -8,7 +8,7 @@ import { paths } from "@/lib/routes";
 import { isoMonth } from "@/lib/schema";
 
 const absolute = (path) => `${company.url}${path}`;
-const art = (name) => [absolute(`/art/${name}.webp`)];
+const art = (name) => [absolute(`/pictures/${name}.webp`)];
 
 /**
  * Every public page, with its hreflang variants (one English site for every

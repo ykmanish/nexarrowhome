@@ -6,7 +6,7 @@ import { paths } from "@/lib/routes";
 import CookieSettings from "@/components/consent/CookieSettings";
 import BookCall from "./BookCall";
 import EmailLink from "./EmailLink";
-import { ArrowSwap, Button, Chip, GiantWordmark, Ground, Heading, Label, RoundArrow, Sprite } from "./ui";
+import { ArrowSwap, Button, CardDevice, Chip, GiantWordmark, Ground, Heading, Label, RoundArrow } from "./ui";
 
 /** Four columns; the last one holds two short lists. */
 const COLUMNS = [
@@ -67,23 +67,20 @@ export default function Footer() {
           {/* Picture card */}
           <Link
             href={paths.contact}
-            className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-3xl p-5 text-white lg:min-h-0"
+            className="group relative flex flex-col overflow-hidden rounded-3xl p-5 text-white"
           >
-            <Ground name="orange" tall veil="bottom" />
-            <Sprite
-              name="doc"
-              className="absolute left-1/2 top-[45%] w-[62%] max-w-[260px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-[56%] group-hover:rotate-[-4deg] lg:w-[74%]"
-            />
-            <Label dot="bg-white" className="relative">
-              New project
-            </Label>
-            <span className="relative flex items-end justify-between gap-4">
-              <span className="font-display text-[1.9rem] leading-[1.02]">
-                Send us
-                <br />a brief
-              </span>
+            <Ground name="orange" tall veil="upper" />
+            <span className="relative flex items-start justify-between gap-4">
+              <Label as="span" dot="bg-white" className="pt-1.5">
+                New project
+              </Label>
               <RoundArrow tone="white" className="size-14" icon={20} />
             </span>
+            <span className="relative mt-3 font-display text-[1.9rem] leading-[1.02]">
+              Send us
+              <br />a brief
+            </span>
+            <CardDevice name="mail" sizes="(min-width: 1024px) 280px, 50vw" className="-mx-5 -mb-5 mt-7 min-h-[320px]" imgClassName="w-[78%] max-w-[290px]" />
           </Link>
 
           <div className="flex flex-col">

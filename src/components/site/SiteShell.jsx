@@ -3,7 +3,7 @@ import Footer from "./Footer";
 import Header from "./Header";
 import MotionRoot from "./MotionRoot";
 
-const menu = services.map(({ slug, name, short, art }) => ({ slug, name, short, art }));
+const menu = services.map(({ slug, name, short }) => ({ slug, name, short }));
 
 /** Header, page and footer, edge to edge. */
 export default function SiteShell({ children }) {

@@ -1,5 +1,5 @@
 import { bookingHref, company, promises, testimonials } from "@/content/company";
-import { Chip, Ground, Heading, Label, RoundArrow, Section, Sprite } from "@/components/site/ui";
+import { CardDevice, Chip, Ground, Heading, Label, RoundArrow, Section } from "@/components/site/ui";
 import PromiseSlider from "./PromiseSlider";
 
 /**
@@ -34,25 +34,18 @@ export default function Promises() {
           data-anim-delay="0.1"
           href={bookingHref}
           {...external}
-          className="group relative flex min-h-[460px] flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 text-white md:rounded-4xl md:p-8"
+          className="group relative flex flex-col overflow-hidden rounded-[1.75rem] p-6 text-white md:rounded-4xl md:p-8"
         >
-          <Ground name="blue" tall veil="bottom" />
-          <Sprite
-            name="phone"
-            className="absolute left-1/2 top-[44%] w-[74%] max-w-[380px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-[54%] group-hover:rotate-[-3deg]"
-          />
-          <Chip tone="white" className="relative w-fit">
-            30 minutes, free
-          </Chip>
-          <span className="relative flex items-end justify-between gap-5">
-            <span>
-              <span className="block font-display text-[clamp(1.7rem,2.3vw,2.7rem)] leading-[1.04] tracking-[-0.035em]">
-                Test us with
-                <br />a first call
-              </span>
-            </span>
-            <RoundArrow tone="white" className="size-16 lg:size-20" icon={24} />
+          <Ground name="blue" tall veil="upper" />
+          <span className="relative flex items-start justify-between gap-5">
+            <Chip tone="white">30 minutes, free</Chip>
+            <RoundArrow tone="white" className="size-14 lg:size-16" icon={22} />
           </span>
+          <span className="relative mt-4 block font-display text-[clamp(1.7rem,2.3vw,2.7rem)] leading-[1.04] tracking-[-0.035em]">
+            Test us with
+            <br />a first call
+          </span>
+          <CardDevice name="phone" sizes="(min-width: 1024px) 25vw, 50vw" className="-mx-6 -mb-6 mt-8 min-h-[340px] md:-mx-8 md:-mb-8" imgClassName="w-[74%] max-w-[340px]" />
         </a>
       </div>
     </Section>

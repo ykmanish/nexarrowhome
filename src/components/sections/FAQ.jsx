@@ -36,16 +36,17 @@ export default function FAQ({
             data-anim="rise"
             href={href}
             className={cx(
-              "group relative -mx-2.5 mt-10 flex min-h-[230px] items-end justify-between gap-6 overflow-hidden rounded-[1.75rem] p-6 md:-mx-5 md:min-h-[280px] md:rounded-4xl md:p-8 lg:ml-0 lg:mr-0 lg:mt-14",
+              "group relative -mx-2.5 mt-10 flex min-h-[300px] flex-col justify-between gap-6 overflow-hidden rounded-[1.75rem] p-6 md:-mx-5 md:min-h-[340px] md:rounded-4xl md:p-8 lg:mx-0 lg:mt-14",
               GROUND_TEXT[ground],
             )}
           >
-            <Ground name={ground} />
+            <Ground name={ground} veil="top" />
             <Sprite
               name={sprite}
-              className="absolute right-[6%] top-[-6%] w-[46%] max-w-[270px] transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-2 group-hover:rotate-[5deg]"
+              sizes="(min-width: 768px) 240px, 40vw"
+              className="absolute right-[7%] top-[9%] w-[45%] max-w-[250px] transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-2.5 md:right-[9%]"
             />
-            <span className="relative max-w-[13rem] font-display text-[clamp(1.4rem,1.75vw,2rem)] leading-[1.1] tracking-[-0.03em]">
+            <span className="relative w-[44%] max-w-[13rem] font-display text-[clamp(1.4rem,1.75vw,2rem)] leading-[1.1] tracking-[-0.03em]">
               Something else on your mind
             </span>
             <RoundArrow tone="ink" className="relative size-14 !bg-[#0b0c10] !text-white" icon={20} />

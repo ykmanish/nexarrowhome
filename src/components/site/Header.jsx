@@ -9,7 +9,8 @@ import { getLenis } from "@/lib/motion";
 import { isWithin, paths } from "@/lib/routes";
 import EmailLink from "./EmailLink";
 import ThemeToggle from "./ThemeToggle";
-import { Art, ArrowSwap, Logo, cx } from "./ui";
+import ServicesPanel from "./ServicesPanel";
+import { ArrowSwap, Logo, cx } from "./ui";
 
 const NAV = [
   { href: paths.services, label: "Services", panel: true },
@@ -39,8 +40,8 @@ export default function Header({ services }) {
   const [away, setAway] = useState(false);
   const [panel, setPanel] = useState(false);
   const [sheet, setSheet] = useState(false);
-  // The panel's pictures are fetched once somebody reaches for the header.
-  const [reached, setReached] = useState(false);
+  const timer = useRef(0);
+  const onButton = useRef(false);
   const headRef = useRef(null);
   const closeRef = useRef(null);
   const menuRef = useRef(null);
@@ -55,11 +56,21 @@ export default function Header({ services }) {
     setAway(false);
   }
 
+  /** Opens or closes the panel a moment later, so a pointer that only passes by changes nothing. */
+  const turnPanel = (open, after) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setPanel(open), after);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      setSolid(y > 24);
+      // The home page's opening stays put while it plays: until it leaves,
+      // nothing runs under the header, so it needs no ground of its own.
+      const held = document.querySelector("[data-held]");
+      setSolid(held ? held.getBoundingClientRect().bottom < window.innerHeight - 24 : y > 24);
       // Ignore the few pixels a trackpad jitters by.
       if (Math.abs(y - last) < 6) return;
       setAway(y > last && y > 320);
@@ -105,12 +116,8 @@ export default function Header({ services }) {
         ref={headRef}
         data-solid={solid || panel || undefined}
         data-away={(away && !panel) || undefined}
-        onPointerEnter={() => setReached(true)}
-        onMouseLeave={() => setPanel(false)}
-        onFocus={() => {
-          setAway(false);
-          setReached(true);
-        }}
+        onMouseLeave={() => turnPanel(false, 240)}
+        onFocus={() => setAway(false)}
         onBlur={(e) => {
           if (!headRef.current?.contains(e.relatedTarget)) setPanel(false);
         }}
@@ -136,8 +143,19 @@ export default function Header({ services }) {
                       <button
                         key={item.href}
                         type="button"
-                        onMouseEnter={() => setPanel(true)}
-                        onClick={() => setPanel((p) => !p)}
+                        onPointerEnter={(e) => {
+                          onButton.current = e.pointerType === "mouse";
+                          if (onButton.current) turnPanel(true, 60);
+                        }}
+                        onPointerLeave={() => {
+                          onButton.current = false;
+                        }}
+                        onClick={() => {
+                          // A mouse has opened it already by getting here: a click must not shut it again.
+                          const keep = onButton.current;
+                          window.clearTimeout(timer.current);
+                          setPanel((p) => keep || !p);
+                        }}
                         aria-expanded={panel}
                         aria-controls="services-panel"
                         className={cx(common, panel && "opacity-100")}
@@ -152,7 +170,7 @@ export default function Header({ services }) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      onMouseEnter={() => setPanel(false)}
+                      onMouseEnter={() => turnPanel(false, 200)}
                       aria-current={active ? "page" : undefined}
                       className={common}
                     >
@@ -164,7 +182,7 @@ export default function Header({ services }) {
               </nav>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2.5" onMouseEnter={() => setPanel(false)}>
+            <div className="flex shrink-0 items-center gap-2.5" onMouseEnter={() => turnPanel(false, 200)}>
               <ThemeToggle className="hidden sm:grid" />
               <Link
                 href={paths.contact}
@@ -196,50 +214,7 @@ export default function Header({ services }) {
           </div>
         </div>
 
-        {/* Services panel */}
-        <div
-          id="services-panel"
-          inert={!panel}
-          className={cx(
-            "edge absolute inset-x-0 top-full hidden pt-2 text-ink transition-[opacity,transform,visibility] duration-500 ease-[var(--ease)] lg:block",
-            panel ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0",
-          )}
-        >
-          <div className="grid grid-cols-[17rem_1fr] gap-2 rounded-4xl border border-line bg-mist p-2">
-            <Link
-              href={paths.services}
-              className="group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl bg-[#0b0c10] p-6 text-white"
-            >
-              <span className="text-[13px] text-white/60">What we build</span>
-              <span>
-                <span className="block font-display text-[1.9rem] leading-[1.05]">Ten services, one team.</span>
-                <span className="mt-5 inline-flex items-center gap-3 text-[14px]">
-                  <span className="link-line">See all services</span>
-                  <ArrowSwap up size={14} />
-                </span>
-              </span>
-            </Link>
-            <ul className="grid grid-cols-5 gap-2">
-              {services.map((s) => (
-                <li key={s.slug}>
-                  <Link
-                    href={paths.service(s.slug)}
-                    aria-current={pathname === paths.service(s.slug) ? "page" : undefined}
-                    className="group flex h-full flex-col gap-4 rounded-3xl bg-paper p-3 transition-colors duration-300 hover:bg-stone"
-                  >
-                    <span className="relative block aspect-[2.1] overflow-hidden rounded-2xl bg-stone">
-                      {reached && <Art name={s.art} sizes="220px" className="transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.06]" />}
-                    </span>
-                    <span className="px-1.5 pb-1.5">
-                      <span className="block text-[15px] leading-tight">{s.name}</span>
-                      <span className="mt-1.5 block text-[12.5px] leading-snug text-muted">{s.short}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <ServicesPanel services={services} pathname={pathname} open={panel} onEnter={() => window.clearTimeout(timer.current)} />
       </header>
 
       {/* Phone and tablet sheet */}

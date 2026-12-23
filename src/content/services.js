@@ -3,7 +3,7 @@
  * and its full detail page, so a service is defined in one place.
  *
  * `code` is the short label used across the site, styled like a part number.
- * `art` names the 3D render in /public/art and `ground` the court colour it
+ * `art` names the 3D render in /public/pictures and `ground` the court colour it
  * stands on. Headings stick to letters, digits, commas, full stops and
  * hyphens, which is what the heading typeface has. `visual` is only read by
  * the older draft routes.
@@ -586,7 +586,7 @@ export const services = [
     sprite: "spark",
     visual: "chat",
     tags: ["AI assistants", "Document AI", "Automation", "RAG", "Guardrails"],
-    titleLines: ["AI that takes work off", "people, not away from them."],
+    titleLines: ["AI that takes work", "off people, not away from them."],
     subtitle:
       "We build assistants, document tools and automation that are useful on Monday morning, not only in a demo.",
     body: [

@@ -12,7 +12,7 @@ export default function CookiePage() {
   return (
     <>
       <JsonLd data={webPage({ path: paths.cookies, name: pageSeo.cookies.title, description: pageSeo.cookies.description })} />
-      <LegalDoc title="Cookie Policy" doc={cookiePolicy} ground="lime" sprite="ball" />
+      <LegalDoc title="Cookie Policy" doc={cookiePolicy} ground="green" sprite="ball" />
     </>
   );
 }

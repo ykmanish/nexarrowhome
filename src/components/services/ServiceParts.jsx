@@ -12,7 +12,7 @@ export function Overview({ service: s }) {
       <div className="-mx-2.5 mt-14 grid gap-8 md:-mx-5 lg:mt-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
         <div data-anim="clip" className="relative aspect-square overflow-hidden rounded-[1.75rem] md:aspect-[1.35] md:rounded-4xl lg:aspect-auto lg:min-h-[640px]">
           <div data-scrub="zoom" className="absolute inset-0">
-            <Art name={s.art} alt={`${s.name}, illustrated`} sizes="(min-width: 1024px) 50vw, 100vw" />
+            <Art name={s.art} alt={`${s.name}, example`} sizes="(min-width: 1024px) 50vw, 100vw" />
           </div>
         </div>
         <div className="flex flex-col justify-between gap-12 px-2.5 md:px-5 lg:py-6 lg:pl-0">
@@ -114,7 +114,7 @@ export function RelatedPlaybooks({ items }) {
           <li key={p.slug} data-anim="rise">
             <Link href={paths.caseStudy(p.slug)} className="group grid gap-3 rounded-[1.75rem] bg-paper p-3 md:rounded-4xl lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
               <span className="relative block aspect-[1.3] overflow-hidden rounded-[1.25rem] md:rounded-3xl lg:aspect-auto lg:min-h-[460px]">
-                <Art name={p.art} sizes="(min-width: 1024px) 50vw, 100vw" className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.04]" />
+                <Art name={p.art} shape="card" sizes="(min-width: 1024px) 50vw, 100vw" className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.04]" />
               </span>
               <span className="flex flex-col justify-between gap-12 p-3 md:p-5 lg:p-8">
                 <span className="flex flex-wrap gap-1.5">
@@ -157,7 +157,7 @@ export function MoreServices({ items, label = "More services", lead = "Often bui
           <li key={s.slug}>
             <Link href={paths.service(s.slug)} className="group flex h-full flex-col rounded-[1.75rem] bg-paper p-3 md:rounded-4xl">
               <span className="relative block aspect-[1.25] overflow-hidden rounded-[1.25rem] md:rounded-3xl">
-                <Art name={s.art} sizes="(min-width: 768px) 32vw, 100vw" className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.05]" />
+                <Art name={s.art} shape="card" sizes="(min-width: 768px) 32vw, 100vw" className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.05]" />
               </span>
               <span className="flex flex-1 flex-col justify-between gap-6 px-3 pb-3 pt-6 md:px-4 md:pb-4">
                 <span>

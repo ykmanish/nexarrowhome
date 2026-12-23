@@ -23,14 +23,14 @@ export default function ErrorView({ bare = false }) {
       )}
 
       <div className={cx("gutter relative flex flex-col justify-end gap-10 pb-7 pt-[78px] md:pb-10", bare ? "min-h-[max(640px,100svh)]" : "min-h-[max(640px,92svh)] md:min-h-[max(600px,92svh)]")}>
-        <div aria-hidden="true" className="pointer-events-none mx-auto w-[min(72vw,38svh)] md:absolute md:right-[3.5%] md:top-[11%] md:mx-0 md:w-[min(41vw,74svh)]">
-          <div className="in-toss">
-            <Sprite name="ball" eager className="aspect-square w-full" />
+        <div aria-hidden="true" className="pointer-events-none flex justify-center lg:absolute lg:inset-y-0 lg:right-[6%] lg:items-center lg:pt-14">
+          <div className="in-toss w-[min(70vw,36svh)] shrink-0 lg:w-[min(35vw,62svh)]">
+            <Sprite name="ball" eager sizes="(min-width: 1024px) 35vw, 50vw" className="w-full" />
           </div>
         </div>
 
         <div className="relative">
-          <h1 className="in-words max-w-[11.5em] font-display text-[clamp(2.6rem,6.1vw,7.5rem)] leading-[0.98] tracking-[-0.045em]">
+          <h1 className="in-words max-w-[11.5em] lg:max-w-[min(11.5em,56vw)] font-display text-[clamp(2.6rem,6.1vw,7.5rem)] leading-[0.98] tracking-[-0.045em]">
             <span className="block text-balance">
               <Words text="Sorry, this page" />
             </span>{" "}

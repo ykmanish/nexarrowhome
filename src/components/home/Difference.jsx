@@ -2,7 +2,7 @@ import { CalendarCheck, FileCheck2, KeyRound, MapPin } from "lucide-react";
 import { valueProps } from "@/content/company";
 import Accordion from "@/components/site/Accordion";
 import BookCall from "@/components/site/BookCall";
-import { Art, Chip, Heading, Label, cx } from "@/components/site/ui";
+import { Chip, Ground, Heading, Label, Sprite, cx } from "@/components/site/ui";
 
 /**
  * What working with us is like. Left, the six promises as an accordion; right,
@@ -46,9 +46,15 @@ export default function Difference() {
             </div>
           </div>
 
-          <div data-anim="clip" className="relative min-h-[420px] overflow-hidden rounded-3xl md:min-h-[560px]">
+          <div data-anim="clip" className="relative min-h-[560px] overflow-hidden rounded-3xl">
             <div data-scrub="zoom" className="absolute inset-0">
-              <Art name="mobile" alt="Example of two mobile app screens, a personal dashboard and an online shop" sizes="(min-width: 1024px) 30vw, 100vw" />
+              <Ground name="green" tall />
+              <Sprite
+                name="app"
+                alt="Example of a mobile app for walking trails"
+                sizes="(min-width: 1024px) 24vw, 42vw"
+                className="absolute left-1/2 top-[10%] w-[66%] max-w-[320px] -translate-x-1/2"
+              />
             </div>
             <Chip tone="white" className="absolute right-4 top-4">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />

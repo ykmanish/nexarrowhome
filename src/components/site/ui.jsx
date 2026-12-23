@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { BRAND, MARK_ARROW, MARK_BADGE, MARK_VIEWBOX } from "@/lib/brand";
+import { BRAND, COURT, MARK_ARROW, MARK_BADGE, MARK_VIEWBOX } from "@/lib/brand";
 
 /** Joins class names, skipping falsy entries. */
 export function cx(...parts) {
@@ -49,23 +49,35 @@ export function Pic({ name, className = "" }) {
   return (
     <span data-pic aria-hidden="true" className={cx("inline-pic", className)}>
       <picture className="contents">
-        <img src={`/art/p_${name}.webp`} alt="" width={416} height={208} decoding="async" />
+        <img src={`/pictures/p_${name}.webp`} alt="" width={416} height={208} decoding="async" />
       </picture>
     </span>
   );
 }
 
-/** One of the square 3D scenes, filling its (positioned) parent. */
-export function Art({ name, alt = "", sizes = "(min-width: 1024px) 45vw, 100vw", eager = false, className = "" }) {
+/** File ending, width and height of each cut of a service picture. */
+const ART_SHAPES = {
+  square: ["", 1200, 1200],
+  card: ["-card", 1200, 900],
+};
+
+/**
+ * A service picture, filling its (positioned) parent: devices with an example
+ * of the work, on the service's own court. Take the `shape` nearest to the
+ * frame, so the devices are not cut: "square" also serves upright frames,
+ * "card" is 4 to 3.
+ */
+export function Art({ name, alt = "", shape = "square", sizes = "(min-width: 1024px) 45vw, 100vw", eager = false, className = "" }) {
+  const [cut, width, height] = ART_SHAPES[shape];
   return (
     <picture className="contents">
       <img
-        src={`/art/${name}.webp`}
-        srcSet={`/art/${name}-640.webp 640w, /art/${name}.webp 1080w`}
+        src={`/pictures/${name}${cut}.webp`}
+        srcSet={`/pictures/${name}${cut}-640.webp 640w, /pictures/${name}${cut}.webp ${width}w`}
         sizes={sizes}
         alt={alt}
-        width={1080}
-        height={1080}
+        width={width}
+        height={height}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
         className={cx("absolute inset-0 size-full object-cover", className)}
@@ -74,32 +86,24 @@ export function Art({ name, alt = "", sizes = "(min-width: 1024px) 45vw, 100vw",
   );
 }
 
-/** The painted colour of each court, for the veils below. */
-const GROUND_COLOR = {
-  blue: "#186e8f",
-  orange: "#c43c10",
-  green: "#1b7241",
-  ink: "#0b0c10",
-  sky: "#bedce5",
-  lime: "#c7df73",
-  mist: "#e0e2e7",
-};
-
 /**
  * A painted court, filling its (positioned) parent. `tall` is the upright crop
  * for portrait cards; "phone" uses that crop on phones only. `veil` paints
  * over the white lines where text sits, in the court's own colour: "bottom",
- * "corner" (lower left, on phones the whole bottom) or "top" (upper left).
+ * "corner" (lower left, on phones the whole bottom), "top" (upper left) or
+ * "upper" (the upper half, for cards with a device below the words). `head`
+ * does the same for the menu along the top edge, or with "corner" for a large
+ * number in the upper left corner.
  */
 export function Ground({ name = "blue", tall = false, eager = false, veil, head = false, className = "", imgClassName = "" }) {
-  const wide = `/art/ground-${name}-1280.webp 1280w, /art/ground-${name}.webp ${name === "blue" ? 2400 : 2000}w`;
+  const wide = `/pictures/ground-${name}-1280.webp 1280w, /pictures/ground-${name}.webp ${name === "blue" ? 2400 : 2000}w`;
   const upright = tall === true;
   return (
-    <span aria-hidden="true" className={cx("pointer-events-none absolute inset-0 block overflow-hidden bg-(--court)", className)} style={{ "--court": GROUND_COLOR[name] }}>
+    <span aria-hidden="true" className={cx("pointer-events-none absolute inset-0 block overflow-hidden bg-(--court)", className)} style={{ "--court": COURT[name] }}>
       <picture>
-        {tall === "phone" && <source media="(max-width: 767px)" srcSet={`/art/ground-${name}-tall.webp`} />}
+        {tall === "phone" && <source media="(max-width: 767px)" srcSet={`/pictures/ground-${name}-tall.webp`} />}
         <img
-          src={upright ? `/art/ground-${name}-tall.webp` : `/art/ground-${name}.webp`}
+          src={upright ? `/pictures/ground-${name}-tall.webp` : `/pictures/ground-${name}.webp`}
           srcSet={upright ? undefined : wide}
           sizes={upright ? undefined : "100vw"}
           alt=""
@@ -112,29 +116,89 @@ export function Ground({ name = "blue", tall = false, eager = false, veil, head 
         />
       </picture>
       {veil && <span className={cx("absolute inset-0", `veil-${veil}`)} />}
-      {head && <span className="veil-head absolute" />}
+      {head && <span className={cx("absolute", head === "corner" ? "veil-number" : "veil-head")} />}
     </span>
   );
 }
 
-/** A 3D object with a transparent background. */
-export function Sprite({ name, alt = "", eager = false, className = "" }) {
+/** Natural size of each object: laptops are wide, phones are tall. */
+const OBJECTS = {
+  web: [1600, 1225],
+  webapp: [1600, 1211],
+  shapes: [1600, 1235],
+  code: [1600, 1220],
+  saas: [1600, 1176],
+  cloud: [1600, 1220],
+  doc: [1600, 1186],
+  search: [1600, 1163],
+  bars: [1600, 1224],
+  care: [1600, 1231],
+  shop: [1600, 1217],
+  spark: [1600, 1231],
+  mobile: [1600, 1552],
+  globe: [1600, 1129],
+  app: [795, 1500],
+  phone: [787, 1500],
+  pin: [815, 1500],
+  mail: [834, 1500],
+  lock: [787, 1500],
+  clock: [773, 1500],
+  key: [805, 1500],
+  split: [795, 1500],
+  ball: [900, 900],
+};
+
+/** "wide" for laptops and groups, "tall" for a single phone, "round" for the ball. */
+export function objectShape(name) {
+  const [w, h] = OBJECTS[name];
+  if (w === h) return "round";
+  return w > h ? "wide" : "tall";
+}
+
+const SMALL = { wide: 760, tall: 420, round: 480 };
+
+/** A device (or the ball) on a clear ground. Give it a width or a height; the other follows. */
+export function Sprite({ name, alt = "", sizes = "(min-width: 1024px) 50vw, 60vw", eager = false, className = "" }) {
+  const [width, height] = OBJECTS[name];
   return (
     <picture className="contents">
       <img
-        src={`/art/s_${name}.webp`}
+        src={`/pictures/s_${name}.webp`}
+        srcSet={`/pictures/s_${name}-s.webp ${SMALL[objectShape(name)]}w, /pictures/s_${name}.webp ${width}w`}
+        sizes={sizes}
         alt={alt}
-        width={900}
-        height={900}
+        width={width}
+        height={height}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        className={cx("object-contain", className)}
+        className={cx("h-auto max-w-none", className)}
       />
     </picture>
   );
 }
 
-/** The object that goes with each square scene, for pages that open on a court. */
+/**
+ * The lower part of a card: a device as large as you like, cut off by the
+ * card's edge. It takes the room the words leave, so the two never touch,
+ * however long the words get. The card is a flex column that hides what runs
+ * over; `className` gives this part its least height and reaches through the
+ * card's padding, `imgClassName` the device's width.
+ */
+export function CardDevice({ name, sizes, className = "", imgClassName = "w-[86%]" }) {
+  return (
+    <span aria-hidden="true" className={cx("pointer-events-none relative block flex-1", className)}>
+      <span className={cx("absolute left-1/2 top-0 block -translate-x-1/2", imgClassName)}>
+        <Sprite
+          name={name}
+          sizes={sizes}
+          className="w-full transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-2.5 group-hover:scale-[1.025]"
+        />
+      </span>
+    </span>
+  );
+}
+
+/** The object that goes with each service picture, for pages that open on a court. */
 export const ART_SPRITE = {
   web: "web",
   webapp: "webapp",
@@ -453,17 +517,28 @@ export function Marquee({ items, duration = 40, renderItem, className = "", gap 
   );
 }
 
-/** "Nexarrow" across the whole width of its container, letter by letter. */
+/**
+ * The two sides of the card an opening folds into: the page's own colour with
+ * round corners, sliding in over it. Goes last inside the opening.
+ */
+export function FoldSides() {
+  return (
+    <>
+      <span data-fold aria-hidden="true" className="fold fold-left" />
+      <span data-fold aria-hidden="true" className="fold fold-right" />
+    </>
+  );
+}
+
+/** "nexarrow" across the whole width of its container, letter by letter. */
 export function GiantWordmark({ className = "" }) {
   return (
     <span aria-hidden="true" className={cx("giant-box", className)}>
       <span className="giant font-display">
-        {"Nexarrow".split("").map((letter, i) => (
+        {"nexarrow".split("").map((letter, i) => (
           <span key={i} className="giant-mask">
-            <span data-letter-outer className="inline-block">
-              <span data-letter className="inline-block" style={{ "--i": i }}>
-                {letter}
-              </span>
+            <span data-letter className="inline-block">
+              {letter}
             </span>
           </span>
         ))}

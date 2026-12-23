@@ -5,7 +5,7 @@ import PageHero from "@/components/sections/PageHero";
 import StepsTrack from "@/components/sections/StepsTrack";
 import BookCall from "@/components/site/BookCall";
 import JsonLd from "@/components/site/JsonLd";
-import { Art, Button, Chip, Heading, Label, Marquee, Section, SectionHead, cx } from "@/components/site/ui";
+import { Button, Chip, Ground, Heading, Label, Marquee, Section, SectionHead, Sprite, cx } from "@/components/site/ui";
 import { bookingHref } from "@/content/company";
 import { launch as c } from "@/content/landing";
 import { pageMeta } from "@/lib/meta";
@@ -60,7 +60,13 @@ export default function LaunchPage() {
         <div className="-mx-2.5 mt-10 grid gap-3 md:-mx-5 md:gap-5 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
           <div data-anim="clip" className="relative min-h-[460px] overflow-hidden rounded-[1.75rem] md:min-h-[620px] md:rounded-4xl lg:sticky lg:top-24 lg:h-[calc(100svh-8rem)] lg:min-h-0">
             <div data-scrub="zoom" className="absolute inset-0">
-              <Art name="webapp" alt="Example of a web app with a dashboard" sizes="(min-width: 1024px) 44vw, 100vw" />
+              <Ground name="green" tall />
+              <Sprite
+                name="mobile"
+                alt="Example of an app and its payment screen on two phones"
+                sizes="(min-width: 1024px) 42vw, 64vw"
+                className="absolute left-1/2 top-[11%] w-[92%] max-w-[640px] -translate-x-1/2"
+              />
             </div>
             <Chip tone="white" className="absolute left-4 top-4 md:left-6 md:top-6">
               Example product
@@ -115,7 +121,7 @@ export default function LaunchPage() {
         </ul>
       </Section>
 
-      <FAQ items={c.faqs} lead="Fair questions, {dash}" tail="from every founder." ground="orange" sprite="search" href={bookingHref} />
+      <FAQ items={c.faqs} lead="Fair questions, {dash}" tail="from every founder." ground="orange" sprite="phone" href={bookingHref} />
     </CampaignShell>
   );
 }

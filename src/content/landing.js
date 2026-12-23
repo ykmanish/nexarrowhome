@@ -27,8 +27,8 @@ export const automate = {
   },
   hero: {
     eyebrow: "AI automation for busy teams",
-    lead: "Let software do the",
-    tail: "copying and pasting.",
+    lead: "Let software do",
+    tail: "the copying and pasting.",
     intro:
       "Every week someone reads the inbox, types a PDF into another system, chases an approval and builds the same report. We build the automation that does it for them, connected to the tools you already use.",
     primary: "Book a free call",

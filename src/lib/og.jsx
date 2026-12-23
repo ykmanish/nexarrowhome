@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
-import { BRAND, markDataUri } from "./brand";
+import { BRAND, COURT, markDataUri } from "./brand";
 
 /**
  * Share cards (Open Graph and X), made at build time by each route's
@@ -35,6 +35,29 @@ function loadAssets() {
   return assets;
 }
 
+/** The object's place in the card, by its shape, and the width left for the title. */
+const SPOTS = {
+  wide: { left: 640, top: 44, box: [548, 440], words: 570 },
+  tall: { left: 838, top: 36, box: [300, 558], words: 740 },
+  square: { left: 700, top: 40, box: [460, 460], words: 640 },
+};
+
+async function place(sprite) {
+  const file = sprite === "arrow" ? "arrow.webp" : `s_${sprite}.webp`;
+  const image = sharp(await readFile(join(process.cwd(), "public/pictures", file)));
+  const { width, height } = await image.metadata();
+  const { left, top, box, words } = SPOTS[width === height ? "square" : width > height ? "wide" : "tall"];
+  return { words, layer: { input: await image.resize(...box, { fit: "inside" }).toBuffer(), left, top } };
+}
+
+/** The court's own colour over its left side, so no white line runs through the words. */
+function veil(ground) {
+  const stop = (offset, opacity) => `<stop offset="${offset}" stop-color="${COURT[ground]}" stop-opacity="${opacity}"/>`;
+  return Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_SIZE.width}" height="${OG_SIZE.height}"><linearGradient id="v">${stop(0.34, 0.94)}${stop(0.74, 0)}</linearGradient><path fill="url(#v)" d="M0 0h${OG_SIZE.width}v${OG_SIZE.height}H0z"/></svg>`,
+  );
+}
+
 /** Shorter titles are set larger. */
 function titleSize(title) {
   if (title.length <= 30) return 94;
@@ -45,7 +68,7 @@ function titleSize(title) {
 }
 
 export async function ogImage({ eyebrow, title, ground = "blue", sprite = "arrow" }) {
-  const { display, body, ink, white } = await loadAssets();
+  const [{ display, body, ink, white }, object] = await Promise.all([loadAssets(), place(sprite)]);
   const light = LIGHT.includes(ground);
 
   const words = new ImageResponse(
@@ -71,7 +94,7 @@ export async function ogImage({ eyebrow, title, ground = "blue", sprite = "arrow
           <div
             style={{
               marginTop: 18,
-              maxWidth: 660,
+              maxWidth: object.words,
               fontFamily: "Aeonik, Manrope",
               fontSize: titleSize(title),
               lineHeight: 1,
@@ -92,15 +115,14 @@ export async function ogImage({ eyebrow, title, ground = "blue", sprite = "arrow
     },
   );
 
-  const art = join(process.cwd(), "public/art");
-  const object = await sharp(await readFile(join(art, `s_${sprite}.webp`))).resize(500, 500).toBuffer();
-  const card = await sharp(await readFile(join(art, `ground-${ground}.webp`)))
+  const card = await sharp(await readFile(join(process.cwd(), "public/pictures", `ground-${ground}.webp`)))
     .resize(OG_SIZE.width, OG_SIZE.height, { fit: "cover" })
     // Mirrored, so the court's second colour lies behind the object and not
     // behind the words.
     .flop()
     .composite([
-      { input: object, left: 700, top: 48 },
+      { input: veil(ground), left: 0, top: 0 },
+      object.layer,
       { input: Buffer.from(await words.arrayBuffer()), left: 0, top: 0 },
     ])
     .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: "4:4:4" })

@@ -3,7 +3,7 @@
  * smoothly as the page scrolls and is sharp at every size.
  *
  * One fragment shader walks along each pixel's ray through the shape: the logo's
- * outline as a distance field (/art/arrow.bin, 96 x 96 half floats), pushed out
+ * outline as a distance field (/pictures/arrow.bin, 96 x 96 half floats), pushed out
  * into a rounded solid and covered in leather. The still picture in the page
  * comes from this same shader, so the change to the live one cannot be seen.
  */
@@ -48,10 +48,15 @@ vec3 normalAt(vec3 p) {
   return normalize(vec3(g * w.x, sign(p.z) * w.y) + 1e-6);
 }
 
-/* The leather: slope in rgb, seams in a. Coarser copies for slanted sides, so nothing flickers. */
-vec4 leather(vec3 p, float facing) {
-  float texels = 955. / size.x / sqrt(max(facing, .06));
-  return textureLod(skin, mat3(.80, .36, -.48, -.6, .48, -.64, 0., .8, .6) * p * 6., log2(max(texels, 1.))) * vec4(vec3(2), 1) - vec4(vec3(1), 0);
+/* The leather: slope in rgb, seams in a. A side seen at a slant shows its grain squeezed into
+   rows of dots, so there it is averaged along the slant and fades out. */
+vec4 leather(vec3 p, vec3 ray, vec3 n) {
+  float across = dot(ray, n), facing = max(abs(across), .05);
+  mat3 cut = mat3(.80, .36, -.48, -.6, .48, -.64, 0., .8, .6) * 6.;
+  vec3 at = cut * p, strip = cut * (ray - across * n) / facing * .55 / size.x;
+  float lod = log2(max(955. / size.x * max(1., .4 / facing), 1.));
+  vec4 grain = textureLod(skin, at - strip, lod) + textureLod(skin, at, lod) + textureLod(skin, at + strip, lod);
+  return mix(vec4(0, 0, 0, 1), grain / 3. * vec4(vec3(2), 1) - vec4(vec3(1), 0), smoothstep(.16, .74, facing));
 }
 
 float panel(vec3 d, vec3 n, vec3 u, vec2 s, float blur) {
@@ -94,7 +99,7 @@ float open(vec3 p, vec3 d, float width) {
 
 vec3 shade(vec3 p, vec3 ray) {
   vec3 flat_ = normalAt(p);
-  vec4 hide = leather(p, abs(dot(ray, flat_)));
+  vec4 hide = leather(p, ray, flat_);
   vec3 n = normalize(flat_ - hide.rgb * .33);
   vec3 base = ALBEDO * mix(.82, 1., hide.a);
   if (dot(n, ray) > 0.) n = normalize(n - 1.02 * dot(n, ray) * ray);
@@ -102,7 +107,7 @@ vec3 shade(vec3 p, vec3 ray) {
   float ao = nook(p, flat_);
   vec3 soft = max(vec3(ao), ((ao * (2.0404 * ALBEDO - .3324) + (-4.7951 * ALBEDO + .6417)) * ao + (2.7552 * ALBEDO + .6903)) * ao);
   vec3 lit = roomLight(N) * soft + vec3(1., .97, .93) * 1.94 * max(dot(N, KEY), 0.) * open(p + flat_ * .02, light, .5);
-  float f = .029 + .971 * pow(1. - max(dot(-ray, n), 0.), 5.);
+  float f = .029 + .58 * pow(1. - max(dot(-ray, n), 0.), 5.);
   vec3 r = reflect(ray, n);
   float clear = open(p + flat_ * .02, r, .3);
   vec3 mirror = mix(ALBEDO * roomLight(turn * r) * .8, studio(turn * r), clear);
@@ -206,42 +211,64 @@ function texture(gl, unit, kind, near) {
   gl.texParameteri(kind, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 }
 
-/** The programs without a wait for them: `ready()` says when `start` can be called. */
-export function createRenderer(canvas) {
+/**
+ * Sets everything up beside the page: the programs are compiled first, then
+ * the shape is uploaded and the leather painted. Ask `ready()` now and then
+ * until it says yes; it throws when this device cannot do it. Asking for the
+ * outcome any earlier would hold the page up until the graphics chip is done.
+ */
+export function createRenderer(canvas, field) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, stencil: false });
   if (!gl) return null;
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
-  const [arrow, leather] = [build(gl, FRAGMENT), build(gl, LEATHER)];
+  const programs = [build(gl, FRAGMENT), build(gl, LEATHER)];
+  const [arrow, leather] = programs;
   let at;
+  let painted;
+
+  const compiled = () => !parallel || programs.every((p) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR));
+  const paint = () => {
+    if (!programs.every((p) => gl.getProgramParameter(p, gl.LINK_STATUS))) throw new Error("arrow: no program");
+    // The questions come before the work, since each answer waits for all work given out before it.
+    at = Object.fromEntries(["field", "skin", "size", "turn", "samples"].map((name) => [name, gl.getUniformLocation(arrow, name)]));
+    const slice = gl.getUniformLocation(leather, "slice");
+
+    texture(gl, 1, gl.TEXTURE_3D, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texStorage3D(gl.TEXTURE_3D, 5, gl.RGBA8, SKIN, SKIN, SKIN);
+    const skin = gl.getParameter(gl.TEXTURE_BINDING_3D);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+    gl.viewport(0, 0, SKIN, SKIN);
+    gl.useProgram(leather);
+    for (let i = 0; i < SKIN; i += 1) {
+      gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, skin, 0, i);
+      gl.uniform1f(slice, i);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.generateMipmap(gl.TEXTURE_3D);
+
+    texture(gl, 0, gl.TEXTURE_2D, gl.LINEAR);
+    for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 96, 96, 0, gl.RED, gl.HALF_FLOAT, new Uint16Array(field));
+
+    gl.useProgram(arrow);
+    gl.uniform1i(at.field, 0);
+    gl.uniform1i(at.skin, 1);
+    painted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+  };
+
   return {
     gl,
-    ready: () => !parallel || gl.isContextLost() || [arrow, leather].every((p) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)),
-    /** Uploads the shape and paints the leather. False when this device cannot. */
-    start(field) {
-      if (![arrow, leather].every((p) => gl.getProgramParameter(p, gl.LINK_STATUS))) return false;
-      texture(gl, 1, gl.TEXTURE_3D, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texStorage3D(gl.TEXTURE_3D, 5, gl.RGBA8, SKIN, SKIN, SKIN);
-      const skin = gl.getParameter(gl.TEXTURE_BINDING_3D);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
-      gl.viewport(0, 0, SKIN, SKIN);
-      gl.useProgram(leather);
-      for (let i = 0; i < SKIN; i += 1) {
-        gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, skin, 0, i);
-        gl.uniform1f(gl.getUniformLocation(leather, "slice"), i);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+    ready() {
+      if (gl.isContextLost()) throw new Error("arrow: context lost");
+      if (!painted) {
+        if (compiled()) paint();
+        return false;
       }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.generateMipmap(gl.TEXTURE_3D);
-
-      texture(gl, 0, gl.TEXTURE_2D, gl.LINEAR);
-      for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 96, 96, 0, gl.RED, gl.HALF_FLOAT, new Uint16Array(field));
-
-      gl.useProgram(arrow);
-      at = Object.fromEntries(["field", "skin", "size", "turn", "samples"].map((name) => [name, gl.getUniformLocation(arrow, name)]));
-      gl.uniform1i(at.field, 0);
-      gl.uniform1i(at.skin, 1);
-      return gl.getError() === gl.NO_ERROR;
+      if (gl.getSyncParameter(painted, gl.SYNC_STATUS) !== gl.SIGNALED) return false;
+      if (gl.getError() !== gl.NO_ERROR) throw new Error("arrow: not supported");
+      return true;
     },
     draw(matrix, samples = 1) {
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -252,8 +279,7 @@ export function createRenderer(canvas) {
     },
     free() {
       for (const kind of [gl.TEXTURE_2D, gl.TEXTURE_3D]) gl.deleteTexture(gl.getParameter(kind === gl.TEXTURE_2D ? gl.TEXTURE_BINDING_2D : gl.TEXTURE_BINDING_3D));
-      gl.deleteProgram(arrow);
-      gl.deleteProgram(leather);
+      programs.forEach((p) => gl.deleteProgram(p));
     },
   };
 }

@@ -52,7 +52,7 @@ export default function ServicesPage() {
       <div className="h-3 md:h-5" />
       <Finder />
       <Engagements />
-      <FAQ items={servicesFaqs} lead="Before you {dash} choose," tail="a few answers." ground="sky" sprite="search" />
+      <FAQ items={servicesFaqs} lead="Before you {dash} choose," tail="a few answers." ground="sky" sprite="mail" />
     </>
   );
 }

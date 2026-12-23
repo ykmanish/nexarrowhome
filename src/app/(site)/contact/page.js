@@ -113,7 +113,7 @@ export default function ContactPage() {
         </div>
       </Section>
 
-      <FAQ items={contactFaqs} lead="Before you {dash}" tail="press send." ground="orange" sprite="doc" href="#brief" />
+      <FAQ items={contactFaqs} lead="Before you {dash}" tail="press send." ground="orange" sprite="mail" href="#brief" />
     </>
   );
 }

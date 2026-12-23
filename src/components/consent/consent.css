@@ -49,5 +49,6 @@
 .cc-text-btn { display: block; margin: 10px auto 0; padding: 4px 8px; font-size: 13.5px; color: rgba(255, 255, 255, 0.75); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cc-text-btn:hover { color: #ffffff; }
 
-@media (min-width: 640px) { .cc { left: 20px; bottom: 20px; right: auto; } }
+/* On the right, because every page opens with its title and buttons at the bottom left. */
+@media (min-width: 640px) { .cc { left: auto; bottom: 20px; right: 20px; } }
 @media (prefers-reduced-motion: reduce) { .cc { animation: none; } }

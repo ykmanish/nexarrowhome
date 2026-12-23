@@ -2,16 +2,50 @@ import Link from "next/link";
 import JsonLd from "@/components/site/JsonLd";
 import { breadcrumbs } from "@/lib/schema";
 import { paths } from "@/lib/routes";
-import { GROUND_TEXT, Ground, Sprite, Words, cx } from "@/components/site/ui";
+import { FoldSides, GROUND_TEXT, Ground, Sprite, Words, cx, objectShape } from "@/components/site/ui";
 
 const SIZES = {
   page: "text-[clamp(2.6rem,6.1vw,7.5rem)] leading-[0.98] tracking-[-0.045em]",
   long: "text-[clamp(2.2rem,4.9vw,6rem)] leading-[1] tracking-[-0.042em]",
+  // Beside a laptop, which leaves the words less than half the width.
+  "page-wide": "text-[clamp(2.6rem,5.6vw,7rem)] leading-[0.98] tracking-[-0.045em]",
+  "long-wide": "text-[clamp(2.2rem,4.6vw,5.75rem)] leading-[1] tracking-[-0.042em]",
+};
+
+/**
+ * Room for the object, by its shape. On large screens it has the right side
+ * to itself and the words keep to the left; below that it stands between the
+ * breadcrumb and the title. In a `short` opening a phone runs out of the
+ * lower edge.
+ */
+const PLACE = {
+  wide: {
+    spot: "lg:right-[1.2%] lg:items-center",
+    size: "w-[min(93vw,58svh)] lg:w-[min(50.5vw,102svh)]",
+    short: "w-[min(93vw,54svh)] lg:w-[min(40vw,64svh)]",
+    words: "lg:max-w-[calc(48.4vw-3.5rem)]",
+    sizes: "(min-width: 1024px) 51vw, 64vw",
+  },
+  tall: {
+    spot: "lg:right-[9%] lg:items-center lg:pb-7",
+    shortSpot: "lg:right-[10%] lg:pt-[76px]",
+    size: "w-[min(50vw,22svh)] lg:w-[min(27vw,41svh)]",
+    short: "w-[min(44vw,20svh)] lg:w-[min(24vw,42svh)]",
+    words: "lg:max-w-[min(11.5em,58vw)]",
+    sizes: "(min-width: 1024px) 27vw, 34vw",
+  },
+  round: {
+    spot: "lg:right-[6%] lg:items-center",
+    size: "w-[min(70vw,36svh)] lg:w-[min(35vw,62svh)]",
+    short: "w-[min(56vw,28svh)] lg:w-[min(26vw,40svh)]",
+    words: "lg:max-w-[min(11.5em,56vw)]",
+    sizes: "(min-width: 1024px) 35vw, 50vw",
+  },
 };
 
 /**
  * The opening of every inner page: a painted court from edge to edge, the
- * page's own 3D object floating on it, and the title set large. It folds into
+ * page's own device floating on it, and the title set large. It folds into
  * a rounded card as it scrolls away.
  *
  * `crumbs` are { label, href? } from the first level down; they are shown and
@@ -21,6 +55,8 @@ const SIZES = {
 export default function PageHero({ ground = "blue", sprite, crumbs = [], eyebrow, lead, tail, intro, children, size = "page", short = false }) {
   const dark = GROUND_TEXT[ground] === "text-white";
   const trail = [{ label: "Home", href: paths.home }, ...crumbs];
+  const shape = sprite && objectShape(sprite);
+  const place = PLACE[shape];
 
   return (
     <section data-hero={dark ? "dark" : "light"} data-ground={ground} data-leave data-parallax-scope className={cx("relative isolate overflow-hidden", GROUND_TEXT[ground])}>
@@ -59,24 +95,19 @@ export default function PageHero({ ground = "blue", sprite, crumbs = [], eyebrow
         )}
 
         {sprite && (
-          <div
-            data-parallax="0.16"
-            aria-hidden="true"
-            className={cx(
-              "pointer-events-none mx-auto w-[min(72vw,38svh)] md:absolute md:right-[3.5%] md:mx-0",
-              short ? "md:top-[14%] md:w-[min(27vw,44svh)]" : "md:top-[11%] md:w-[min(41vw,74svh)]",
-            )}
-          >
-            <div className="in-toss">
-              <div data-float>
-                <Sprite name={sprite} eager className="aspect-square w-full" />
+          <div aria-hidden="true" className={cx("pointer-events-none flex justify-center lg:absolute lg:inset-y-0", (short && place.shortSpot) || place.spot)}>
+            <div data-parallax="0.12" className={cx("shrink-0", short ? place.short : place.size)}>
+              <div className={sprite === "ball" ? "in-toss" : "in-rise"}>
+                <div data-float>
+                  <Sprite name={sprite} eager sizes={place.sizes} className="w-full" />
+                </div>
               </div>
             </div>
           </div>
         )}
 
         <div className="relative">
-          <h1 className={cx("in-words max-w-[11.5em] font-display", SIZES[size] || SIZES.page)}>
+          <h1 className={cx("in-words max-w-[11.5em] font-display", SIZES[shape === "wide" ? `${size}-wide` : size], place?.words)}>
             <span className="block text-balance">
               <Words text={lead} />
             </span>
@@ -90,13 +121,14 @@ export default function PageHero({ ground = "blue", sprite, crumbs = [], eyebrow
             )}
           </h1>
           {(intro || children) && (
-            <div className="in-lift mt-6 flex flex-col gap-7 md:mt-8 md:max-w-[44rem]" style={{ "--d": "0.7s" }}>
+            <div className={cx("in-lift mt-6 flex flex-col gap-7 md:mt-8 md:max-w-[44rem]", shape === "wide" ? "lg:max-w-[min(44rem,calc(48.4vw-3.5rem))]" : "lg:max-w-[min(44rem,54vw)]")} style={{ "--d": "0.7s" }}>
               {intro && <p className="max-w-[36rem] text-pretty text-[16.5px] leading-relaxed md:text-[18px]">{intro}</p>}
               {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
             </div>
           )}
         </div>
       </div>
+      <FoldSides />
     </section>
   );
 }

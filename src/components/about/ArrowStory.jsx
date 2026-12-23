@@ -76,8 +76,8 @@ export default function ArrowStory({ items }) {
               <div className="relative aspect-square w-[min(80vw,38svh)] lg:w-[min(42vw,70svh)]">
                 <img
                   ref={still}
-                  src="/art/arrow.webp"
-                  srcSet="/art/arrow-640.webp 640w, /art/arrow.webp 1200w"
+                  src="/pictures/arrow.webp"
+                  srcSet="/pictures/arrow-640.webp 640w, /pictures/arrow.webp 1200w"
                   sizes="(max-width: 1023px) 80vw, 42vw"
                   alt="The Nexarrow arrow in orange, in three dimensions"
                   width={1200}

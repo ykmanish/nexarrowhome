@@ -20,6 +20,17 @@ export const BRAND = {
   paper: "#ffffff",
 };
 
+/** The paint of each court, for the veils that keep its white lines off the words. */
+export const COURT = {
+  blue: "#1c7694",
+  orange: "#c44116",
+  green: "#1c7746",
+  ink: "#0e1015",
+  sky: "#b9dce9",
+  lime: "#c3e36e",
+  mist: "#d9dbe3",
+};
+
 /** The mark as a standalone SVG document. */
 export function markSvg({ fill = BRAND.lime, ink = BRAND.ink } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK_VIEWBOX}"><polygon fill="${fill}" points="${MARK_BADGE}"/><path fill="${ink}" d="${MARK_ARROW}"/></svg>`;

@@ -7,7 +7,7 @@ export default function InsightCard({ article, as: Tag = "h3", className = "", s
   return (
     <Link href={paths.article(article.slug)} className={cx("group flex h-full flex-col rounded-[1.75rem] bg-paper p-3 md:rounded-4xl", className)}>
       <span className="relative block aspect-[4/3] overflow-hidden rounded-[1.25rem] md:rounded-3xl">
-        <Art name={article.art} sizes={sizes} className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.05]" />
+        <Art name={article.art} shape="card" sizes={sizes} className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.05]" />
         <Chip tone="white" className="absolute left-3 top-3">
           {article.tag}
         </Chip>

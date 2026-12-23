@@ -1,5 +1,5 @@
 /**
- * Insight articles. `art` names the cover render in /public/art and `ground`
+ * Insight articles. `art` names the cover render in /public/pictures and `ground`
  * its court colour; `photo` and `hero` are only read by the older draft routes.
  * `seoTitle` is the shorter, search-worded title for results and share cards;
  * `keywords` the searches the article answers.

@@ -21,7 +21,7 @@ const ICONS = { inbox: Inbox, file: FileText, check: CheckCheck, chart: BarChart
 /** Campaign page for AI automation: one problem, one estimate, one small first step. */
 export default function AutomatePage() {
   return (
-    <CampaignShell cta={c.cta} action={c.hero.primary} sprite="key">
+    <CampaignShell cta={c.cta} action={c.hero.primary} sprite="phone">
       <JsonLd data={webPage({ path: paths.automate, name: c.seo.title, description: c.seo.description })} />
       <PageHero ground="ink" sprite="spark" eyebrow={c.hero.eyebrow} lead={c.hero.lead} tail={c.hero.tail} intro={c.hero.intro}>
         <BookCall variant="accent">{c.hero.primary}</BookCall>
@@ -87,7 +87,7 @@ export default function AutomatePage() {
         </div>
       </Section>
 
-      <FAQ items={c.faqs} lead="Asked on almost {dash}" tail="every first call." ground="sky" sprite="search" href={bookingHref} />
+      <FAQ items={c.faqs} lead="Asked on almost {dash}" tail="every first call." ground="sky" sprite="phone" href={bookingHref} />
     </CampaignShell>
   );
 }

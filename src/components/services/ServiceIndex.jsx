@@ -38,7 +38,7 @@ export default function ServiceIndex({ items }) {
             >
               <Art
                 name={s.art}
-                alt={`${s.name}, illustrated`}
+                alt={`${s.name}, example`}
                 sizes="50vw"
                 eager={i === 0}
                 className={cx("transition-transform duration-[1400ms] ease-[var(--ease)]", i <= active ? "scale-100" : "scale-[1.18]")}
@@ -56,7 +56,7 @@ export default function ServiceIndex({ items }) {
           <li key={s.slug} data-item>
             <article className="group relative flex flex-col justify-between gap-10 rounded-[1.75rem] bg-paper p-3 md:rounded-4xl lg:min-h-[min(74vh,640px)] lg:p-10">
               <div className="relative aspect-[1.25] overflow-hidden rounded-[1.25rem] md:aspect-[2] md:rounded-3xl lg:hidden">
-                <Art name={s.art} alt={`${s.name}, illustrated`} sizes="100vw" />
+                <Art name={s.art} shape="card" alt={`${s.name}, example`} sizes="100vw" />
               </div>
               <p className="hidden items-center justify-between text-[14px] text-muted lg:flex">
                 <span>{s.code}</span>

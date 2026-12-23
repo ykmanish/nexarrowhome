@@ -9,7 +9,7 @@
  * it can be shown with permission, goes in with `concept: false`, the actual
  * client and measured figures, and is tagged "Client project".
  *
- * `art` names the 3D render in /public/art and `ground` its court colour;
+ * `art` names the 3D render in /public/pictures and `ground` its court colour;
  * `visual` is only read by the older draft routes. `photo` is an optional stock photograph (Unsplash or Pexels licence; the credit is
  * kept here for the record).
  */

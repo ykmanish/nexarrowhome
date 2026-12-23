@@ -2,7 +2,7 @@ import ArrowStory from "@/components/about/ArrowStory";
 import PageHero from "@/components/sections/PageHero";
 import BookCall from "@/components/site/BookCall";
 import JsonLd from "@/components/site/JsonLd";
-import { ArrowSwap, Button, Chip, GROUND_TEXT, Ground, Heading, Label, RoundArrow, Section, SectionHead, Sprite, Statement, cx } from "@/components/site/ui";
+import { ArrowSwap, Button, CardDevice, Chip, GROUND_TEXT, Ground, Heading, Label, RoundArrow, Section, SectionHead, Sprite, Statement, cx } from "@/components/site/ui";
 import { arrowMeaning, bookingHref, capabilities, company, companyFacts, founder, manifesto, principles } from "@/content/company";
 import { pageSeo } from "@/content/seo";
 import { pageMeta } from "@/lib/meta";
@@ -133,27 +133,22 @@ export default function AboutPage() {
           <a
             href={bookingHref}
             {...external}
-            className={cx("group relative flex min-h-[480px] flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 md:rounded-4xl md:p-9 lg:min-h-[640px]", GROUND_TEXT.green)}
+            className={cx("group relative flex flex-col overflow-hidden rounded-[1.75rem] p-6 md:rounded-4xl md:p-9", GROUND_TEXT.green)}
           >
-            <Ground name="green" tall veil="bottom" />
-            <Sprite
-              name="phone"
-              className="absolute left-1/2 top-[36%] w-[70%] max-w-[430px] -translate-x-1/2 -translate-y-1/2 transition-transform duration-1000 ease-[var(--ease)] group-hover:-translate-y-[54%] group-hover:rotate-[-3deg]"
-            />
-            <Chip tone="white" className="relative w-fit">
-              Who you deal with
-            </Chip>
-            <span className="relative">
+            <Ground name="green" tall veil="upper" />
+            <span className="relative flex items-start justify-between gap-5">
+              <Chip tone="white">Who you deal with</Chip>
+              <RoundArrow tone="white" className="size-14 lg:size-16" icon={22} />
+            </span>
+            <span className="relative mt-5 block">
               <span className="block font-display text-[clamp(1.8rem,2.9vw,3.4rem)] leading-[1.04] tracking-[-0.04em]">
                 {founder.name ? `${founder.name} runs every project.` : "The founder runs every project."}
               </span>
-              <span className="mt-4 flex items-end justify-between gap-6">
-                <span className="max-w-[24rem] text-[16px] leading-relaxed">
-                  The same person from the first call to handover, with no account manager in between. Meet before you decide anything.
-                </span>
-                <RoundArrow tone="white" className="size-16 lg:size-20" icon={24} />
+              <span className="mt-4 block max-w-[26rem] text-[16px] leading-relaxed">
+                The same person from the first call to handover, with no account manager in between. Meet before you decide anything.
               </span>
             </span>
+            <CardDevice name="phone" sizes="(min-width: 1024px) 24vw, 46vw" className="-mx-6 -mb-6 mt-9 min-h-[340px] md:-mx-9 md:-mb-9 lg:min-h-[400px]" imgClassName="w-[66%] max-w-[330px]" />
           </a>
           <div className="flex flex-col justify-between gap-10 rounded-[1.75rem] bg-paper p-6 md:rounded-4xl md:p-9 lg:p-12">
             <div>

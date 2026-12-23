@@ -26,6 +26,7 @@ export function createArrow(canvas, still, at) {
     still.style.opacity = live ? 0 : 1;
   };
 
+  /** Matches the canvas to its size on the page. That empties it, so a drawing has to follow at once. */
   const fit = () => {
     const side = Math.max(64, Math.min(1300, Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2) * detail)));
     if (canvas.width === side) return;
@@ -47,9 +48,6 @@ export function createArrow(canvas, still, at) {
       busy = 0;
       return;
     }
-    last = key;
-    view.draw(pose(turn, at.x, at.y), rested ? 2 : 1);
-    rested = false;
     // A device that cannot keep up gets fewer pixels, not fewer frames.
     busy = delta > 24 ? busy + 1 : Math.max(0, busy - 0.5);
     if (busy > 10 && detail > 0.5) {
@@ -57,6 +55,14 @@ export function createArrow(canvas, still, at) {
       busy = 0;
       fit();
     }
+    last = key;
+    view.draw(pose(turn, at.x, at.y), rested ? 2 : 1);
+    rested = false;
+  };
+
+  /** Some browsers drop the drawing of a tab that was in the background. */
+  const again = () => {
+    last = "";
   };
 
   const lost = () => {
@@ -68,16 +74,15 @@ export function createArrow(canvas, still, at) {
     try {
       const [{ createRenderer, pose: toMatrix }, field] = await Promise.all([
         import("@/lib/arrow3d"),
-        fetch("/art/arrow.bin").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))),
+        fetch("/pictures/arrow.bin").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status)))),
       ]);
       if (stopped) return;
-      const renderer = createRenderer(canvas);
+      const renderer = createRenderer(canvas, field);
       if (!renderer) return;
       while (!renderer.ready()) {
         await new Promise((next) => setTimeout(next, 40));
         if (stopped) return;
       }
-      if (!renderer.start(field)) return;
       view = renderer;
       pose = toMatrix;
       since = performance.now();
@@ -92,14 +97,19 @@ export function createArrow(canvas, still, at) {
   const start = () => {
     timer = window.setTimeout(load, 200);
   };
-  const seen = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  const seen = new IntersectionObserver((entries) => {
+    inView = entries.at(-1).isIntersecting;
   });
-  const resized = new ResizeObserver(() => view && fit());
+  const resized = new ResizeObserver(() => {
+    if (!view) return;
+    fit();
+    frame(0, 0);
+  });
 
   seen.observe(canvas);
   resized.observe(canvas);
   canvas.addEventListener("webglcontextlost", lost);
+  document.addEventListener("visibilitychange", again);
   gsap.ticker.add(frame);
   if (document.readyState === "complete") start();
   else window.addEventListener("load", start, { once: true });
@@ -109,6 +119,7 @@ export function createArrow(canvas, still, at) {
     window.clearTimeout(timer);
     window.removeEventListener("load", start);
     canvas.removeEventListener("webglcontextlost", lost);
+    document.removeEventListener("visibilitychange", again);
     gsap.ticker.remove(frame);
     seen.disconnect();
     resized.disconnect();

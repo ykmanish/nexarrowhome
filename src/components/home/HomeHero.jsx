@@ -5,9 +5,10 @@ import { useRef } from "react";
 import Link from "next/link";
 import { bookingHref, company } from "@/content/company";
 import { createArrow } from "@/lib/arrow";
-import { gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenIdle } from "@/lib/motion";
+import { COURT } from "@/lib/brand";
+import { SIDES_OPEN, gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenIdle } from "@/lib/motion";
 import { paths } from "@/lib/routes";
-import { ArrowSwap, GiantWordmark, Words, cx } from "@/components/site/ui";
+import { ArrowSwap, FoldSides, Words, cx } from "@/components/site/ui";
 
 /** What goes in on the left of the arrow, and what comes out on the right. */
 const PAIRS = [
@@ -31,10 +32,10 @@ function openCourt(court, p) {
 const external = company.booking ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 /**
- * The opening. At rest it is a poster: the painted court, the name across the
- * full width and the arrow in front of it. As the page scrolls the name sinks,
- * the arrow turns into the middle, and the court changes colour with every
- * turn while the arrow connects what a client brings to what they get.
+ * The opening. At rest it is a poster: the painted court, what we do in large
+ * letters and the arrow beside it. As the page scrolls the words lift away, the
+ * arrow turns into the middle, and the court changes colour with every turn
+ * while the arrow connects what a client brings to what they get.
  */
 export default function HomeHero() {
   const track = useRef(null);
@@ -48,13 +49,15 @@ export default function HomeHero() {
     // At rest the poster needs no script, so the scene can wait for a pause.
     return whenIdle(() => {
       const root = stage.current;
+      const scene = track.current;
+      scene.setAttribute("data-held", "");
       const at = { turn: 0, x: 0, y: 0 };
       const stopArrow = createArrow(canvas.current, still.current, at);
       const $ = gsap.utils.selector(root);
       let removePointer = () => {};
 
       const ctx = gsap.context(() => {
-        gsap.to($("[data-hover]"), { y: -14, rotation: 1.6, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.6 });
+        const hover = gsap.to($("[data-hover]"), { y: -14, rotation: 1.6, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.6 });
 
         /* Scroll: ten beats, scrubbed over the length of the track. */
         const centre = {
@@ -62,47 +65,53 @@ export default function HomeHero() {
           y: () => arrow.current.offsetParent.clientHeight / 2 - (arrow.current.offsetTop + arrow.current.offsetHeight / 2),
         };
         const pairs = PAIRS.map((_, i) => ({
-          box: $(`[data-pair="${i}"]`),
           words: $(`[data-pair="${i}"] [data-roll]`),
           court: $(`[data-court="${i}"]`)[0],
           open: { p: 0 },
         }));
 
+        // Everything the scene needs is painted now, while nothing moves: a layer
+        // that is painted when it first shows costs a frame in mid-scroll. The
+        // words wait below their masks, the sides of the card beside the stage.
+        const sides = $("[data-fold]");
+        gsap.set($("[data-out]"), { willChange: "transform, opacity" });
+        gsap.set($("[data-roll]"), { yPercent: 120, willChange: "transform" });
+        gsap.set($("[data-pair]"), { autoAlpha: 1 });
+        gsap.set(sides, SIDES_OPEN);
+
         const tl = gsap.timeline({
           defaults: { ease: "power2.inOut" },
-          scrollTrigger: { trigger: track.current, start: "top top", end: "bottom bottom", scrub: 0.7, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: scene,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.7,
+            invalidateOnRefresh: true,
+            onLeave: () => hover.pause(),
+            onEnterBack: () => hover.resume(),
+          },
         });
 
-        tl.to($("[data-out]"), { y: -70, autoAlpha: 0, duration: 1.3, ease: "power1.in" }, 0)
-          .to($("[data-letter-outer]"), { yPercent: 125, duration: 1.7, stagger: 0.09, ease: "power2.in" }, 0)
+        // The first of them is the header's second line, which has to stay clear of the first.
+        tl.to($("[data-out]"), { y: (i) => (i ? -70 : 0), autoAlpha: 0, duration: 1.3, ease: "power1.in" }, 0)
           .to(arrow.current, { x: centre.x, y: centre.y, duration: 2.9 }, 0)
-          .to(at, { turn: 1, duration: 3.6, ease: "sine.inOut" }, 0);
+          .to(at, { turn: 1, duration: 3.6, ease: "sine.inOut" }, 0)
+          // The veils are never quite gone, since a layer at 0 is not kept ready.
+          .to($("[data-veil=out]"), { opacity: 0.001, duration: 1.5, ease: "power1.inOut" }, 0)
+          .fromTo($("[data-veil=in]"), { opacity: 0.001 }, { opacity: 1, duration: 1.2 }, 1.4);
 
-        // Each pair is hidden in CSS and switched on for its own turn, so it stays
-        // hidden when ScrollTrigger resets the timeline to measure the page.
-        pairs.forEach(({ box, words, court, open }, i) => {
+        pairs.forEach(({ words, court, open }, i) => {
           const from = 2.3 + i * 3;
           if (i > 0) {
             tl.to(pairs[i - 1].words, { yPercent: -120, duration: 0.8, stagger: 0.06, ease: "power2.in" }, from - 0.5)
               .to(at, { turn: i + 1, duration: 2.7, ease: "sine.inOut" }, from - 1.1)
               .to(open, { p: 1, duration: 1.7, ease: "power1.inOut", onUpdate: () => openCourt(court, open.p) }, from - 0.5);
           }
-          tl.to(box, { autoAlpha: 1, duration: 0.01 }, from).fromTo(
-            words,
-            { yPercent: 120 },
-            { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power2.out", immediateRender: false },
-            from,
-          );
+          tl.fromTo(words, { yPercent: 120 }, { yPercent: 0, duration: 0.9, stagger: 0.07, ease: "power2.out", immediateRender: false }, from);
         });
 
         // Fold into a card before letting go.
-        const edge = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--edge")) * 16;
-        tl.fromTo(
-          root,
-          { clipPath: "inset(0px 0px 0px 0px round 0px)" },
-          { clipPath: () => `inset(0px ${edge()}px 0px ${edge()}px round 32px)`, duration: 1, ease: "power1.inOut" },
-          10,
-        );
+        tl.to(sides, { xPercent: 0, duration: 1, ease: "power1.inOut" }, 10);
 
         /* The arrow drifts and turns a little towards the pointer. */
         if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -132,31 +141,34 @@ export default function HomeHero() {
         removePointer();
         stopArrow();
         ctx.revert();
+        scene.removeAttribute("data-held");
       };
     });
   }, []);
 
   return (
     <section ref={track} data-hero="dark" className="hero-track relative">
-      <link rel="preload" as="image" href="/art/ground-blue-tall.webp" media="(max-width: 767px)" fetchPriority="high" />
-      <link rel="preload" as="image" href="/art/ground-blue.webp" media="(min-width: 768px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/pictures/ground-blue-tall.webp" media="(max-width: 767px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/pictures/ground-blue.webp" media="(min-width: 768px)" fetchPriority="high" />
 
-      <div ref={stage} className="sticky top-0 h-[100lvh] min-h-[600px] overflow-clip bg-[#1c6c8f] text-white">
+      <div ref={stage} className="sticky top-0 h-[100lvh] min-h-[600px] overflow-clip bg-[#1c7694] text-white">
         {/* The courts: blue at rest, then green and ink with the turns */}
-        <div aria-hidden="true" className="in-ground absolute inset-0">
+        <div aria-hidden="true" className="in-ground absolute inset-0" style={{ "--court": COURT.blue }}>
           <picture>
-            <source media="(max-width: 767px)" srcSet="/art/ground-blue-tall.webp" />
-            <img src="/art/ground-blue.webp" alt="" width={2400} height={1500} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+            <source media="(max-width: 767px)" srcSet="/pictures/ground-blue-tall.webp" />
+            <img src="/pictures/ground-blue.webp" alt="" width={2400} height={1500} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
           </picture>
-          <span data-out className="veil-top absolute inset-0" style={{ "--court": "#1f7793" }} />
+          <span data-veil="out" className="veil-hero absolute inset-0 will-change-[opacity]" />
+          <span data-veil="in" className="veil-pair absolute inset-0 opacity-[0.001] will-change-[opacity]" />
         </div>
         {["green", "ink"].map((name, i) => (
-          <div key={name} data-court={i + 1} aria-hidden="true" className="hero-court">
+          <div key={name} data-court={i + 1} aria-hidden="true" className="hero-court" style={{ "--court": COURT[name] }}>
             <div>
               <picture>
-                <source media="(max-width: 767px)" srcSet={`/art/ground-${name}-tall.webp`} />
-                <img src={`/art/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+                <source media="(max-width: 767px)" srcSet={`/pictures/ground-${name}-tall.webp`} />
+                <img src={`/pictures/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
               </picture>
+              <span className="veil-pair absolute inset-0" />
             </div>
           </div>
         ))}
@@ -165,62 +177,66 @@ export default function HomeHero() {
           {/* Second line of the header */}
           <div data-out className="gutter absolute inset-x-0 top-[74px]">
             <div style={{ "--d": "0.8s" }} className="in-lift flex items-center justify-between text-[12.5px] uppercase tracking-[0.03em]">
-              <p>Web, app and AI development</p>
-              <Link href={paths.contact} className="link-line">
+              <p>Websites, apps, stores and AI</p>
+              <Link href={paths.contact} className="link-line max-[359px]:hidden">
                 Get in touch
               </Link>
             </div>
           </div>
 
-          <div data-out className="gutter absolute inset-x-0 top-[calc(74px+7svh)] md:top-[calc(74px+11svh)]">
-            <div className="md:ml-[7.5vw]">
-              <h1 style={{ "--d": "0.4s" }} className="in-words max-w-[13.5em] font-display text-[clamp(2.05rem,3.3vw,4.2rem)] leading-[1.04] tracking-[-0.035em]">
-                <span className="block text-balance">
-                  <Words text="Web and app development from Tallinn, for all of Europe." />
+          <div data-out className="gutter absolute inset-x-0 top-[calc(74px+6svh)] lg:bottom-[max(2.25rem,6.5svh)] lg:top-auto">
+            <h1 className="in-words font-display">
+              <span className="block text-[clamp(2.9rem,min(15.8vw,22svh),7rem)] leading-[0.92] tracking-[-0.05em] lg:text-[min(7.4vw,16svh)]">
+                <span className="block" style={{ "--d": "0.35s" }}>
+                  <Words text="Web and app" />
+                </span>{" "}
+                <span className="block lg:pl-[1.3em]" style={{ "--d": "0.5s" }}>
+                  <Words text="development" />
                 </span>
-              </h1>
-              <p style={{ "--d": "0.85s" }} className="in-lift mt-5 flex items-center gap-2.5 text-[15px] leading-snug">
-                <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent text-[#0b0c10]">
-                  <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.6">
-                    <path d="M2.4 6.3 5 8.8l4.7-5.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                One fixed price, a demo every week, and the code is yours
-              </p>
-              <div style={{ "--d": "0.95s" }} className="in-lift mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <a href={bookingHref} {...external} className="btn btn-white group justify-between">
-                  <span className="relative">Book a free call</span>
-                  <ArrowSwap className="relative" />
-                </a>
-                <Link href={paths.services} className="link-line hidden text-[15px] sm:inline">
-                  See what we build
-                </Link>
-              </div>
+              </span>{" "}
+              <span
+                className="mt-[0.55em] block text-[clamp(1.35rem,min(6.5vw,9svh),2.9rem)] leading-[1.05] tracking-[-0.035em] text-lime lg:text-[min(3.05vw,6.6svh)]"
+                style={{ "--d": "0.68s" }}
+              >
+                <Words text="from Tallinn, for all of Europe." />
+              </span>
+            </h1>
+            <p style={{ "--d": "0.95s" }} className="in-lift mt-5 flex items-center gap-2.5 text-[15px] leading-snug lg:mt-6 lg:text-[clamp(16px,0.92vw,22px)]">
+              <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent text-[#0b0c10]">
+                <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M2.4 6.3 5 8.8l4.7-5.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span>One fixed price, a demo every week, and the code is yours</span>
+            </p>
+            <div style={{ "--d": "1.05s" }} className="in-lift mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a href={bookingHref} {...external} className="btn btn-white group justify-between">
+                <span className="relative">Book a free call</span>
+                <ArrowSwap className="relative" />
+              </a>
+              <Link href={paths.services} className="link-line hidden text-[15px] sm:inline lg:text-[clamp(15px,0.88vw,21px)]">
+                See what we build
+              </Link>
             </div>
           </div>
 
-          {/* The name, wall to wall */}
-          <div style={{ "--d": "0.1s" }} className="in-letters edge absolute inset-x-0 bottom-[max(1.1rem,2.6svh)]">
-            <GiantWordmark />
-          </div>
-
-          {/* The arrow, in front of it */}
+          {/* The arrow, beside them */}
           <div ref={arrow} className="hero-arrow pointer-events-none absolute">
             <div data-lean>
               <div className="in-toss">
                 <div data-hover className="relative aspect-square">
-                <img
-                  ref={still}
-                  src="/art/arrow.webp"
-                  srcSet="/art/arrow-640.webp 640w, /art/arrow.webp 1200w"
-                  sizes="(max-width: 767px) 74vw, 39vw"
-                  alt=""
-                  width={1200}
-                  height={1200}
-                  fetchPriority="high"
-                  className="absolute inset-0 size-full"
-                />
-                <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+                  <img
+                    ref={still}
+                    src="/pictures/arrow.webp"
+                    srcSet="/pictures/arrow-640.webp 640w, /pictures/arrow.webp 1200w"
+                    sizes="(max-width: 1023px) 80vw, 43vw"
+                    alt=""
+                    width={1200}
+                    height={1200}
+                    fetchPriority="high"
+                    className="absolute inset-0 size-full"
+                  />
+                  <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
                 </div>
               </div>
             </div>
@@ -250,6 +266,7 @@ export default function HomeHero() {
             ))}
           </div>
         </div>
+        <FoldSides />
       </div>
     </section>
   );

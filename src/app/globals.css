@@ -214,9 +214,9 @@ summary {
   mask: url("/brand/wordmark-ink.png") left center / contain no-repeat;
 }
 
-/* "Nexarrow" set to exactly the width of its container. The figures come from
-   the heading font: the word is 3.938em wide at this tracking, and the N
-   starts 0.068em in. */
+/* "nexarrow" set to exactly the width of its container. The figures come from
+   the heading font: the word is 3.834em wide at this tracking, the n starts
+   0.056em in, and small letters leave the top 0.19em of the line empty. */
 .giant-box {
   container-type: inline-size;
   display: block;
@@ -224,10 +224,10 @@ summary {
 .giant {
   display: block;
   white-space: nowrap;
-  font-size: calc(100cqw / 3.938);
+  font-size: calc(100cqw / 3.834);
   line-height: 0.72;
   letter-spacing: -0.04em;
-  margin-left: -0.068em;
+  margin: -0.19em 0 0 -0.056em;
 }
 .giant-mask {
   display: inline-block;
@@ -575,6 +575,14 @@ summary {
     transparent 66%
   );
 }
+.veil-upper {
+  background: linear-gradient(
+    180deg,
+    var(--court) 0%,
+    color-mix(in srgb, var(--court) 92%, transparent) 40%,
+    transparent 72%
+  );
+}
 .veil-corner {
   background: linear-gradient(
     0deg,
@@ -596,13 +604,37 @@ summary {
 /* Keeps the white court lines from running through the menu. */
 .veil-head {
   inset: 0 0 auto;
-  height: 104px;
+  height: 148px;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--court) 92%, transparent) 0%,
-    color-mix(in srgb, var(--court) 78%, transparent) 52%,
+    color-mix(in srgb, var(--court) 94%, transparent) 0%,
+    color-mix(in srgb, var(--court) 86%, transparent) 62%,
     transparent 100%
   );
+}
+.veil-number {
+  inset: 0 auto auto 0;
+  width: min(30rem, 74%);
+  height: 15rem;
+  background: radial-gradient(farthest-side at 12% 26%, var(--court) 42%, transparent 100%);
+}
+/* The home page's opening: words on top on small screens, at the bottom left on
+   wide ones, where the court's orange corner has to stay out of them too. */
+.veil-hero {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--court) 95%, transparent) 0%,
+    color-mix(in srgb, var(--court) 88%, transparent) 52%,
+    transparent 72%
+  );
+}
+@media (width >= 64rem) {
+  .veil-hero {
+    background:
+      radial-gradient(24% 52% at 0% 66%, var(--court) 26%, transparent),
+      radial-gradient(70% 84% at 14% 88%, var(--court) 0%, color-mix(in srgb, var(--court) 91%, transparent) 50%, transparent 100%),
+      linear-gradient(180deg, color-mix(in srgb, var(--court) 92%, transparent) 0, color-mix(in srgb, var(--court) 80%, transparent) 92px, transparent 148px);
+  }
 }
 .veil-top {
   background: radial-gradient(
@@ -611,6 +643,28 @@ summary {
     color-mix(in srgb, var(--court) 82%, transparent) 48%,
     transparent 100%
   );
+}
+
+/* The same behind the pairs of words in the home page's opening, and behind
+   the header above them. */
+.veil-pair {
+  --full: color-mix(in srgb, var(--court) 93%, transparent);
+  --half: color-mix(in srgb, var(--court) 86%, transparent);
+  --head: linear-gradient(180deg, var(--full) 0, var(--half) 62px, transparent 128px);
+  background:
+    var(--head),
+    radial-gradient(64vw 6.6rem at 50% 19.7%, var(--full), var(--half) 52%, transparent),
+    radial-gradient(64vw 6.6rem at 50% 78.4%, var(--full), var(--half) 52%, transparent),
+    radial-gradient(60vw 3.6rem at 50% 91.6%, var(--full), var(--half) 52%, transparent);
+}
+@media (width >= 48rem) {
+  .veil-pair {
+    background:
+      var(--head),
+      radial-gradient(21vw 9vw at 19.5% 50%, var(--full), var(--half) 48%, transparent),
+      radial-gradient(26vw 9vw at 84% 50%, var(--full), var(--half) 48%, transparent),
+      radial-gradient(21rem 4.6rem at 50% 91%, var(--full), var(--half) 48%, transparent);
+  }
 }
 
 /* ───────────────────────── entrances ─────────────────────────
@@ -634,13 +688,18 @@ summary {
     opacity: 0;
   }
 }
+@keyframes na-rise {
+  from {
+    transform: translateY(9%) scale(0.95);
+    opacity: 0;
+  }
+}
 @keyframes na-ground {
   from {
     transform: scale(1.14);
   }
 }
-.motion .in-words [data-word],
-.motion .in-letters [data-letter] {
+.motion .in-words [data-word] {
   animation: na-word 1.25s var(--ease) both;
   animation-delay: calc(var(--d, 0.15s) + var(--i, 0) * 42ms);
 }
@@ -652,8 +711,26 @@ summary {
   animation: na-toss 1.8s var(--ease) both;
   animation-delay: var(--d, 0.25s);
 }
+.motion .in-rise {
+  animation: na-rise 1.7s var(--ease) both;
+  animation-delay: var(--d, 0.25s);
+}
 .motion .in-ground {
   animation: na-ground 2.6s var(--ease) both;
+}
+
+/* The lines of the Services menu follow each other in when it opens. */
+.motion .menu-line {
+  transform: translateY(12px);
+  opacity: 0;
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.7s var(--ease);
+}
+.motion [data-open] .menu-line {
+  transform: none;
+  opacity: 1;
+  transition-delay: calc(40ms + var(--i) * 32ms);
 }
 
 /* ───────────────────────── home opening ─────────────────────────
@@ -667,11 +744,18 @@ summary {
 .motion .hero-track {
   height: 380svh;
 }
+/* On small screens the arrow fills the room the words leave below them. */
 .hero-arrow {
-  --w: min(76vw, 42svh);
+  --w: clamp(170px, 94svh - 39.5vw - 232px, 92vw);
   width: var(--w);
-  left: calc(50% - var(--w) / 2);
-  bottom: 5.5svh;
+  left: calc(52% - var(--w) / 2);
+  bottom: 2svh;
+}
+@media (width < 64rem) and (orientation: landscape) {
+  .hero-arrow {
+    --w: min(38vw, 340px);
+    left: calc(79% - var(--w) / 2);
+  }
 }
 /* A circle just wider than the stage's diagonal, with a stage-sized court in it. */
 .hero-court {
@@ -701,20 +785,58 @@ html:not(.motion) .hero-act {
 }
 .hero-pair {
   visibility: hidden;
-  opacity: 0;
 }
+/* An opening becomes a rounded card with two pieces in the colour of the page
+   that slide in from the sides. Cutting the opening itself would have the
+   browser draw a mask as large as the window at every step of the scroll. */
+.fold {
+  --corner: transparent calc(2rem - 0.5px), var(--mist) 2rem;
+  position: absolute;
+  inset-block: 0;
+  z-index: 20;
+  width: calc(var(--edge) + 2rem);
+  visibility: hidden;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size:
+    2rem 2rem,
+    2rem 2rem,
+    var(--edge) 100%;
+}
+.fold-left {
+  left: 0;
+  background-image: radial-gradient(circle at 100% 100%, var(--corner)), radial-gradient(circle at 100% 0, var(--corner)), linear-gradient(var(--mist), var(--mist));
+  background-position:
+    var(--edge) 0,
+    var(--edge) 100%,
+    0 0;
+}
+.fold-right {
+  right: 0;
+  background-image: radial-gradient(circle at 0 100%, var(--corner)), radial-gradient(circle at 0 0, var(--corner)), linear-gradient(var(--mist), var(--mist));
+  background-position:
+    0 0,
+    0 100%,
+    100% 0;
+}
+/* A window for words that roll through. Its padding, taken back by the margin,
+   leaves room for tight letters; unlike a clip-path it costs nothing to move. */
 .roll-mask {
   display: block;
-  clip-path: inset(-6% -12% -6% -12%);
+  overflow: hidden;
+  padding: 0.08em 0.12em;
+  margin: -0.08em -0.12em;
 }
 @media (width >= 48rem) {
   .motion .hero-track {
     height: 450svh;
   }
+}
+@media (width >= 64rem) {
   .hero-arrow {
-    --w: min(41vw, 76svh);
-    left: calc(74.5% - var(--w) / 2);
-    top: calc(51% - var(--w) / 2);
+    --w: min(43vw, 80svh);
+    left: calc(76% - var(--w) / 2);
+    top: calc(53% - var(--w) / 2);
     bottom: auto;
   }
 }

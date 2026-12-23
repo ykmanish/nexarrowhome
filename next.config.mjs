@@ -15,7 +15,11 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
 ];
 
-/** Artwork keeps its file name, so it is kept for a month rather than for good. */
+/**
+ * Artwork is kept for a month, by browsers and by Cloudflare. A new picture
+ * under an old name would stay unseen that long: when the pictures change, give
+ * them new names or a new folder (they moved from /art to /pictures this way).
+ */
 const artworkCache = [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=604800" }];
 
 /** @type {import('next').NextConfig} */
@@ -38,7 +42,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      { source: "/art/:path*", headers: artworkCache },
+      { source: "/pictures/:path*", headers: artworkCache },
       { source: "/brand/:path*", headers: artworkCache },
     ];
   },
@@ -71,6 +75,8 @@ const nextConfig = {
       { source: "/portfolio", destination: "/work", permanent: true },
       { source: "/blog", destination: "/insights", permanent: true },
       { source: "/blog/:slug", destination: "/insights/:slug", permanent: true },
+      // The pictures moved on 23 December 2026; pages still open ask for the old address.
+      { source: "/art/:path*", destination: "/pictures/:path*", permanent: true },
       // The two earlier drafts of the site no longer fit its content, so their
       // addresses lead to the real pages.
       { source: "/v2", destination: "/", permanent: true },

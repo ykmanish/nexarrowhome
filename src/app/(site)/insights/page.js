@@ -31,15 +31,15 @@ export default function InsightsPage() {
         ground="green"
         sprite="search"
         crumbs={[{ label: "Insights" }]}
-        lead="Plain answers about"
-        tail="websites, apps and AI."
+        lead="Plain answers"
+        tail="about websites, apps and AI."
         intro="Short, practical guides for people who run a business and have to make decisions about technology. No jargon, and no form to fill in first."
       />
 
       <div className="edge py-1.5 md:py-2.5">
         <Link href={paths.article(lead.slug)} className="group grid gap-3 rounded-[1.75rem] bg-paper p-3 md:rounded-4xl lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <span className="relative block aspect-[1.25] overflow-hidden rounded-[1.25rem] md:rounded-3xl lg:aspect-auto lg:min-h-[600px]">
-            <Art name={lead.art} eager sizes="(min-width: 1024px) 54vw, 100vw" className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.04]" />
+            <Art name={lead.art} shape="card" eager sizes="(min-width: 1024px) 54vw, 100vw" className="transition-transform duration-1000 ease-[var(--ease)] group-hover:scale-[1.04]" />
           </span>
           <span className="flex flex-col justify-between gap-12 p-3 md:p-6 lg:p-10">
             <span className="flex flex-wrap gap-1.5">
