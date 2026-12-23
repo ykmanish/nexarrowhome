@@ -59,73 +59,75 @@ export default function PageHero({ ground = "blue", sprite, crumbs = [], eyebrow
   const place = PLACE[shape];
 
   return (
-    <section data-hero={dark ? "dark" : "light"} data-ground={ground} data-leave data-parallax-scope className={cx("relative isolate overflow-hidden", GROUND_TEXT[ground])}>
+    <section data-hero={dark ? "dark" : "light"} data-ground={ground} data-leave data-parallax-scope className={cx("relative isolate", GROUND_TEXT[ground])}>
       {crumbs.length > 0 && <JsonLd data={breadcrumbs(crumbs)} />}
-      <Ground name={ground} tall="phone" eager head veil="corner" className="in-ground -z-10" imgClassName="md:origin-top-right md:scale-[1.18]" />
+      <div className="relative isolate overflow-hidden">
+        <Ground name={ground} tall="phone" eager head veil="corner" className="in-ground -z-10" imgClassName="md:origin-top-right md:scale-[1.18]" />
 
-      <div
-        className={cx(
-          "gutter relative flex flex-col justify-between gap-10 pb-7 pt-[78px] md:pb-10",
-          short ? "min-h-[max(440px,56svh)]" : "min-h-[max(640px,92svh)] md:min-h-[max(600px,92svh)]",
-        )}
-      >
-        {eyebrow ? (
-          <p className="in-lift relative z-10 text-[12.5px] uppercase leading-relaxed tracking-[0.03em]">{eyebrow}</p>
-        ) : (
-          <nav aria-label="Breadcrumb" className="in-lift relative z-10 text-[12.5px] uppercase leading-relaxed tracking-[0.03em]">
-            <ol className="flex flex-wrap items-center gap-x-2.5">
-              {trail.map((c, i) => (
-                <li key={c.label} className="flex items-center gap-2.5">
-                  {i > 0 && (
-                    <span aria-hidden="true" className="opacity-60">
-                      /
-                    </span>
-                  )}
-                  {c.href ? (
-                    <Link href={c.href} className="foot-link">
-                      {c.label}
-                    </Link>
-                  ) : (
-                    <span aria-current="page">{c.label}</span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )}
+        <div
+          className={cx(
+            "gutter relative flex flex-col justify-between gap-10 pb-7 pt-[78px] md:pb-10",
+            short ? "min-h-[max(440px,56svh)]" : "min-h-[max(640px,92svh)] md:min-h-[max(600px,92svh)]",
+          )}
+        >
+          {eyebrow ? (
+            <p className="in-lift relative z-10 text-[12.5px] uppercase leading-relaxed tracking-[0.03em]">{eyebrow}</p>
+          ) : (
+            <nav aria-label="Breadcrumb" className="in-lift relative z-10 text-[12.5px] uppercase leading-relaxed tracking-[0.03em]">
+              <ol className="flex flex-wrap items-center gap-x-2.5">
+                {trail.map((c, i) => (
+                  <li key={c.label} className="flex items-center gap-2.5">
+                    {i > 0 && (
+                      <span aria-hidden="true" className="opacity-60">
+                        /
+                      </span>
+                    )}
+                    {c.href ? (
+                      <Link href={c.href} className="foot-link">
+                        {c.label}
+                      </Link>
+                    ) : (
+                      <span aria-current="page">{c.label}</span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
 
-        {sprite && (
-          <div aria-hidden="true" className={cx("pointer-events-none flex justify-center lg:absolute lg:inset-y-0", (short && place.shortSpot) || place.spot)}>
-            <div data-parallax="0.12" className={cx("shrink-0", short ? place.short : place.size)}>
-              <div className={sprite === "ball" ? "in-toss" : "in-rise"}>
-                <div data-float>
-                  <Sprite name={sprite} eager sizes={place.sizes} className="w-full" />
+          {sprite && (
+            <div aria-hidden="true" className={cx("pointer-events-none flex justify-center lg:absolute lg:inset-y-0", (short && place.shortSpot) || place.spot)}>
+              <div data-parallax="0.12" className={cx("shrink-0", short ? place.short : place.size)}>
+                <div className={sprite === "ball" ? "in-toss" : "in-rise"}>
+                  <div data-float>
+                    <Sprite name={sprite} eager sizes={place.sizes} className="w-full" />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
-
-        <div className="relative">
-          <h1 className={cx("in-words max-w-[11.5em] font-display", SIZES[shape === "wide" ? `${size}-wide` : size], place?.words)}>
-            <span className="block text-balance">
-              <Words text={lead} />
-            </span>
-            {tail && (
-              <>
-                {" "}
-                <span className="block text-balance" style={{ "--d": "0.32s" }}>
-                  <Words text={tail} />
-                </span>
-              </>
-            )}
-          </h1>
-          {(intro || children) && (
-            <div className={cx("in-lift mt-6 flex flex-col gap-7 md:mt-8 md:max-w-[44rem]", shape === "wide" ? "lg:max-w-[min(44rem,calc(48.4vw-3.5rem))]" : "lg:max-w-[min(44rem,54vw)]")} style={{ "--d": "0.7s" }}>
-              {intro && <p className="max-w-[36rem] text-pretty text-[16.5px] leading-relaxed md:text-[18px]">{intro}</p>}
-              {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
-            </div>
           )}
+
+          <div className="relative">
+            <h1 className={cx("in-words max-w-[11.5em] font-display", SIZES[shape === "wide" ? `${size}-wide` : size], place?.words)}>
+              <span className="block text-balance">
+                <Words text={lead} />
+              </span>
+              {tail && (
+                <>
+                  {" "}
+                  <span className="block text-balance" style={{ "--d": "0.32s" }}>
+                    <Words text={tail} />
+                  </span>
+                </>
+              )}
+            </h1>
+            {(intro || children) && (
+              <div className={cx("in-lift mt-6 flex flex-col gap-7 md:mt-8 md:max-w-[44rem]", shape === "wide" ? "lg:max-w-[min(44rem,calc(48.4vw-3.5rem))]" : "lg:max-w-[min(44rem,54vw)]")} style={{ "--d": "0.7s" }}>
+                {intro && <p className="max-w-[36rem] text-pretty text-[16.5px] leading-relaxed md:text-[18px]">{intro}</p>}
+                {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <FoldSides />

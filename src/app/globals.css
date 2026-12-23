@@ -636,6 +636,23 @@ summary {
       linear-gradient(180deg, color-mix(in srgb, var(--court) 92%, transparent) 0, color-mix(in srgb, var(--court) 80%, transparent) 92px, transparent 148px);
   }
 }
+/* On wide screens the lines also fade out right behind the large words,
+   wherever the window puts them. */
+@media (width >= 64rem) {
+  .hero-words {
+    position: relative;
+  }
+  .hero-words::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -1em;
+    top: -1.05em;
+    width: 7.8em;
+    height: 4em;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--court) 93%, transparent) 64%, transparent);
+  }
+}
 .veil-top {
   background: radial-gradient(
     60% 52% at 25% 20%,
@@ -746,7 +763,7 @@ summary {
 }
 /* On small screens the arrow fills the room the words leave below them. */
 .hero-arrow {
-  --w: clamp(170px, 94svh - 39.5vw - 232px, 92vw);
+  --w: clamp(170px, 94svh - min(47.5vw, 320px) - 232px, 92vw);
   width: var(--w);
   left: calc(52% - var(--w) / 2);
   bottom: 2svh;
@@ -757,9 +774,12 @@ summary {
     left: calc(79% - var(--w) / 2);
   }
 }
-/* A circle just wider than the stage's diagonal, with a stage-sized court in it. */
+/* A circle just wider than the stage's diagonal, with a stage-sized court in it.
+   Courts and side pieces reach 2px over the stage: where its edge falls between
+   two pixels, the courts further down would show there as a line. */
 .hero-court {
-  --d: calc((100vw + 100lvh) * 0.77);
+  --h: calc(max(100lvh, 600px) + 4px);
+  --d: calc((100vw + var(--h)) * 0.77);
   position: absolute;
   left: calc(50% - var(--d) / 2);
   top: calc(50% - var(--d) / 2);
@@ -772,9 +792,9 @@ summary {
 .hero-court > div {
   position: absolute;
   left: calc(50% - 50vw);
-  top: calc(50% - 50lvh);
+  top: calc(50% - var(--h) / 2);
   width: 100vw;
-  height: 100lvh;
+  height: var(--h);
 }
 .motion .hero-court,
 .motion .hero-court > div {
@@ -792,15 +812,15 @@ html:not(.motion) .hero-act {
 .fold {
   --corner: transparent calc(2rem - 0.5px), var(--mist) 2rem;
   position: absolute;
-  inset-block: 0;
+  inset-block: -2px;
   z-index: 20;
   width: calc(var(--edge) + 2rem);
   visibility: hidden;
   pointer-events: none;
   background-repeat: no-repeat;
   background-size:
-    2rem 2rem,
-    2rem 2rem,
+    2rem calc(2rem + 2px),
+    2rem calc(2rem + 2px),
     var(--edge) 100%;
 }
 .fold-left {

@@ -8,5 +8,6 @@ export const size = OG_SIZE;
 export const contentType = OG_TYPE;
 
 export default function Image() {
-  return ogImage({ eyebrow: page.og, title: page.ogTitle, ground: "blue", sprite: "arrow" });
+  // Broken where the heading on the page breaks.
+  return ogImage({ eyebrow: page.og, title: page.ogTitle.replace(", ", ",\n"), ground: "blue", sprite: "arrow" });
 }

@@ -364,7 +364,7 @@ export function Statement({ as: Tag = "p", lead, tail, className = "" }) {
   return (
     <Tag
       data-scrub="words"
-      className={cx("font-display text-[clamp(1.75rem,3.9vw,4.75rem)] leading-[1.12] tracking-[-0.04em]", className)}
+      className={cx("font-display text-[clamp(1.75rem,3.9vw,4.75rem)] leading-[1.12] tracking-[-0.04em] text-pretty", className)}
     >
       <Words text={lead} />
       {tail && (
@@ -519,7 +519,8 @@ export function Marquee({ items, duration = 40, renderItem, className = "", gap 
 
 /**
  * The two sides of the card an opening folds into: the page's own colour with
- * round corners, sliding in over it. Goes last inside the opening.
+ * round corners, sliding in over it. Goes last inside the opening, beside the
+ * box that cuts its content off, so it can also cover the edge itself.
  */
 export function FoldSides() {
   return (

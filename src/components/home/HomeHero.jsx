@@ -12,7 +12,7 @@ import { ArrowSwap, FoldSides, Words, cx } from "@/components/site/ui";
 
 /** What goes in on the left of the arrow, and what comes out on the right. */
 const PAIRS = [
-  { from: "Idea", to: "Product", note: "Websites, web apps and mobile apps" },
+  { from: "Idea", to: "Product", note: "Planning, design and development" },
   { from: "Visitor", to: "Customer", note: "Design, speed and search" },
   { from: "Launch", to: "Growth", note: "Hosting, support and new features" },
 ];
@@ -151,119 +151,126 @@ export default function HomeHero() {
       <link rel="preload" as="image" href="/pictures/ground-blue-tall.webp" media="(max-width: 767px)" fetchPriority="high" />
       <link rel="preload" as="image" href="/pictures/ground-blue.webp" media="(min-width: 768px)" fetchPriority="high" />
 
-      <div ref={stage} className="sticky top-0 h-[100lvh] min-h-[600px] overflow-clip bg-[#1c7694] text-white">
-        {/* The courts: blue at rest, then green and ink with the turns */}
-        <div aria-hidden="true" className="in-ground absolute inset-0" style={{ "--court": COURT.blue }}>
-          <picture>
-            <source media="(max-width: 767px)" srcSet="/pictures/ground-blue-tall.webp" />
-            <img src="/pictures/ground-blue.webp" alt="" width={2400} height={1500} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
-          </picture>
-          <span data-veil="out" className="veil-hero absolute inset-0 will-change-[opacity]" />
-          <span data-veil="in" className="veil-pair absolute inset-0 opacity-[0.001] will-change-[opacity]" />
-        </div>
-        {["green", "ink"].map((name, i) => (
-          <div key={name} data-court={i + 1} aria-hidden="true" className="hero-court" style={{ "--court": COURT[name] }}>
-            <div>
-              <picture>
-                <source media="(max-width: 767px)" srcSet={`/pictures/ground-${name}-tall.webp`} />
-                <img src={`/pictures/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" fetchPriority="low" decoding="async" className="absolute inset-0 size-full object-cover" />
-              </picture>
-              <span className="veil-pair absolute inset-0" />
-            </div>
+      <div ref={stage} className="sticky top-0 h-[100lvh] min-h-[600px] text-white">
+        <div className="absolute inset-0 overflow-clip bg-[#1c7694]">
+          {/* The courts: blue at rest, then green and ink with the turns */}
+          <div aria-hidden="true" className="in-ground absolute inset-x-0 -inset-y-0.5" style={{ "--court": COURT.blue }}>
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/pictures/ground-blue-tall.webp" />
+              <img src="/pictures/ground-blue.webp" alt="" width={2400} height={1500} fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+            </picture>
+            <span data-veil="out" className="veil-hero absolute inset-0 will-change-[opacity]" />
+            <span data-veil="in" className="veil-pair absolute inset-0 opacity-[0.001] will-change-[opacity]" />
           </div>
-        ))}
-
-        <div className="absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
-          {/* Second line of the header */}
-          <div data-out className="gutter absolute inset-x-0 top-[74px]">
-            <div style={{ "--d": "0.8s" }} className="in-lift flex items-center justify-between text-[12.5px] uppercase tracking-[0.03em]">
-              <p>Websites, apps, stores and AI</p>
-              <Link href={paths.contact} className="link-line max-[359px]:hidden">
-                Get in touch
-              </Link>
+          {["green", "ink"].map((name, i) => (
+            <div key={name} data-court={i + 1} aria-hidden="true" className="hero-court" style={{ "--court": COURT[name] }}>
+              <div>
+                <picture>
+                  <source media="(max-width: 767px)" srcSet={`/pictures/ground-${name}-tall.webp`} />
+                  <img src={`/pictures/ground-${name}.webp`} alt="" width={2000} height={1182} loading="lazy" fetchPriority="low" decoding="async" className="absolute inset-0 size-full object-cover" />
+                </picture>
+                <span className="veil-pair absolute inset-0" />
+              </div>
             </div>
-          </div>
+          ))}
 
-          <div data-out className="gutter absolute inset-x-0 top-[calc(74px+6svh)] lg:bottom-[max(2.25rem,6.5svh)] lg:top-auto">
-            <h1 className="in-words font-display">
-              <span className="block text-[clamp(2.9rem,min(15.8vw,22svh),7rem)] leading-[0.92] tracking-[-0.05em] lg:text-[min(7.4vw,16svh)]">
-                <span className="block" style={{ "--d": "0.35s" }}>
-                  <Words text="Web and app" />
+          <div className="absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
+            {/* Second line of the header, above the calm ground behind the words */}
+            <div data-out className="gutter absolute inset-x-0 top-[74px] z-[1]">
+              <div style={{ "--d": "0.8s" }} className="in-lift flex items-center justify-between text-[12.5px] uppercase tracking-[0.03em]">
+                <p>Design, development, support</p>
+                <Link href={paths.contact} className="link-line max-[359px]:hidden">
+                  Get in touch
+                </Link>
+              </div>
+            </div>
+
+            <div data-out className="gutter absolute inset-x-0 isolate top-[calc(74px+6svh)] lg:bottom-[max(2.25rem,6.5svh)] lg:top-auto">
+              <h1 className="in-words font-display">
+                <span
+                  className="hero-words block text-[clamp(2.9rem,min(17.9vw,22svh),7rem)] leading-[0.92] tracking-[-0.05em] lg:text-[min(9.2vw,20svh)]"
+                  style={{ "--court": COURT.blue }}
+                >
+                  <span className="block" style={{ "--d": "0.35s" }}>
+                    <Words text="You name it," />
+                  </span>{" "}
+                  <span className="block lg:pl-[1.3em]" style={{ "--d": "0.5s" }}>
+                    <Words text="we build it." />
+                  </span>
                 </span>{" "}
-                <span className="block lg:pl-[1.3em]" style={{ "--d": "0.5s" }}>
-                  <Words text="development" />
+                <span className="mt-[0.5em] block text-[clamp(1rem,min(5.3vw,7svh),2.6rem)] leading-[1.12] tracking-[-0.035em] text-lime lg:text-[min(2.3vw,5svh)]">
+                  <span className="block" style={{ "--d": "0.66s" }}>
+                    <Words text="Websites, apps, stores, software and AI," />
+                  </span>{" "}
+                  <span className="block" style={{ "--d": "0.78s" }}>
+                    <Words text="from Tallinn for all of Europe." />
+                  </span>
                 </span>
-              </span>{" "}
-              <span
-                className="mt-[0.55em] block text-[clamp(1.35rem,min(6.5vw,9svh),2.9rem)] leading-[1.05] tracking-[-0.035em] text-lime lg:text-[min(3.05vw,6.6svh)]"
-                style={{ "--d": "0.68s" }}
-              >
-                <Words text="from Tallinn, for all of Europe." />
-              </span>
-            </h1>
-            <p style={{ "--d": "0.95s" }} className="in-lift mt-5 flex items-center gap-2.5 text-[15px] leading-snug lg:mt-6 lg:text-[clamp(16px,0.92vw,22px)]">
-              <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent text-[#0b0c10]">
-                <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <path d="M2.4 6.3 5 8.8l4.7-5.4" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-              <span>One fixed price, a demo every week, and the code is yours</span>
-            </p>
-            <div style={{ "--d": "1.05s" }} className="in-lift mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href={bookingHref} {...external} className="btn btn-white group justify-between">
-                <span className="relative">Book a free call</span>
-                <ArrowSwap className="relative" />
-              </a>
-              <Link href={paths.services} className="link-line hidden text-[15px] sm:inline lg:text-[clamp(15px,0.88vw,21px)]">
-                See what we build
-              </Link>
+              </h1>
+              <p style={{ "--d": "0.95s" }} className="in-lift mt-5 flex items-center gap-2.5 text-[15px] leading-snug lg:mt-6 lg:text-[clamp(16px,0.92vw,22px)]">
+                <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent text-[#0b0c10]">
+                  <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <path d="M2.4 6.3 5 8.8l4.7-5.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span>One fixed price, a demo every week, and the code is yours</span>
+              </p>
+              <div style={{ "--d": "1.05s" }} className="in-lift mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a href={bookingHref} {...external} className="btn btn-white group justify-between">
+                  <span className="relative">Book a free call</span>
+                  <ArrowSwap className="relative" />
+                </a>
+                <Link href={paths.services} className="link-line hidden text-[15px] sm:inline lg:text-[clamp(15px,0.88vw,21px)]">
+                  See what we build
+                </Link>
+              </div>
             </div>
-          </div>
 
-          {/* The arrow, beside them */}
-          <div ref={arrow} className="hero-arrow pointer-events-none absolute">
-            <div data-lean>
-              <div className="in-toss">
-                <div data-hover className="relative aspect-square">
-                  <img
-                    ref={still}
-                    src="/pictures/arrow.webp"
-                    srcSet="/pictures/arrow-640.webp 640w, /pictures/arrow.webp 1200w"
-                    sizes="(max-width: 1023px) 80vw, 43vw"
-                    alt=""
-                    width={1200}
-                    height={1200}
-                    fetchPriority="high"
-                    className="absolute inset-0 size-full"
-                  />
-                  <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+            {/* The arrow, beside them */}
+            <div ref={arrow} className="hero-arrow pointer-events-none absolute">
+              <div data-lean>
+                <div className="in-toss">
+                  <div data-hover className="relative aspect-square">
+                    <img
+                      ref={still}
+                      src="/pictures/arrow.webp"
+                      srcSet="/pictures/arrow-640.webp 640w, /pictures/arrow.webp 1200w"
+                      sizes="(max-width: 1023px) 80vw, 43vw"
+                      alt=""
+                      width={1200}
+                      height={1200}
+                      fetchPriority="high"
+                      className="absolute inset-0 size-full"
+                    />
+                    <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Second act */}
-          <p className="sr-only">We turn an idea into a product, a visitor into a customer, and a launch into growth.</p>
-          <div aria-hidden="true" className="hero-act pointer-events-none absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
-            {PAIRS.map((pair, i) => (
-              <div key={pair.from} data-pair={i} className="hero-pair absolute inset-0 font-display text-[clamp(3.4rem,16vw,6rem)] leading-none tracking-[-0.045em] md:text-[6vw]">
-                <span className={cx("roll-mask absolute left-1/2 top-[16%] -translate-x-1/2", "md:left-auto md:right-[calc(50%+min(22vw,40svh))] md:top-1/2 md:-translate-y-1/2 md:translate-x-0")}>
-                  <span data-roll className="block">
-                    {pair.from}
+            {/* Second act */}
+            <p className="sr-only">We turn an idea into a product, a visitor into a customer, and a launch into growth.</p>
+            <div aria-hidden="true" className="hero-act pointer-events-none absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
+              {PAIRS.map((pair, i) => (
+                <div key={pair.from} data-pair={i} className="hero-pair absolute inset-0 font-display text-[clamp(3.4rem,16vw,6rem)] leading-none tracking-[-0.045em] md:text-[6vw]">
+                  <span className={cx("roll-mask absolute left-1/2 top-[16%] -translate-x-1/2", "md:left-auto md:right-[calc(50%+min(22vw,40svh))] md:top-1/2 md:-translate-y-1/2 md:translate-x-0")}>
+                    <span data-roll className="block">
+                      {pair.from}
+                    </span>
                   </span>
-                </span>
-                <span className={cx("roll-mask absolute bottom-[18%] left-1/2 -translate-x-1/2", "md:bottom-auto md:left-[calc(50%+min(22vw,40svh))] md:top-1/2 md:-translate-y-1/2 md:translate-x-0")}>
-                  <span data-roll className="block">
-                    {pair.to}
+                  <span className={cx("roll-mask absolute bottom-[18%] left-1/2 -translate-x-1/2", "md:bottom-auto md:left-[calc(50%+min(22vw,40svh))] md:top-1/2 md:-translate-y-1/2 md:translate-x-0")}>
+                    <span data-roll className="block">
+                      {pair.to}
+                    </span>
                   </span>
-                </span>
-                <span className="roll-mask absolute bottom-[7%] left-1/2 w-max max-w-[90vw] -translate-x-1/2 text-center font-sans text-[15px] leading-normal tracking-normal md:bottom-[8%] md:text-[17px]">
-                  <span data-roll className="block">
-                    {pair.note}
+                  <span className="roll-mask absolute bottom-[7%] left-1/2 w-max max-w-[90vw] -translate-x-1/2 text-center font-sans text-[15px] leading-normal tracking-normal md:bottom-[8%] md:text-[17px]">
+                    <span data-roll className="block">
+                      {pair.note}
+                    </span>
                   </span>
-                </span>
-              </div>
-            ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
         <FoldSides />

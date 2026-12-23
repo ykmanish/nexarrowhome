@@ -99,6 +99,8 @@ export async function ogImage({ eyebrow, title, ground = "blue", sprite = "arrow
               fontSize: titleSize(title),
               lineHeight: 1,
               letterSpacing: "-0.045em",
+              // A title may carry its own line break.
+              whiteSpace: "pre-wrap",
             }}
           >
             {title}

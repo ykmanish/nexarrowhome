@@ -23,7 +23,7 @@ export default function Intro() {
       <Label as="h2">Who we are</Label>
       <Statement
         className="mt-7 lg:mt-9"
-        lead="Nexarrow is a web and app {arrow} company from Tallinn. We design, build and look after websites, {web} mobile apps {phone} and online tools {dash} that people trust and use every day."
+        lead="Nexarrow is a technology {arrow} company from Tallinn. We design, build and look after websites, {web} apps, {phone} stores, software and AI {dash} that people trust and use every day."
       />
 
       <ul data-anim="rise" data-stagger className="mt-14 grid gap-2 sm:grid-cols-2 lg:mt-20 xl:grid-cols-4">
@@ -50,7 +50,7 @@ export default function Intro() {
             duration={46}
             gap="gap-9 pr-9 md:gap-14 md:pr-14"
             renderItem={(tool) => (
-              <span className="flex items-center gap-9 font-display text-[clamp(1.5rem,2.4vw,2.75rem)] leading-none tracking-[-0.03em] md:gap-14">
+              <span className="flex items-center gap-9 font-display text-[clamp(1.5rem,2.4vw,2.75rem)] leading-[1.3] tracking-[-0.03em] md:gap-14">
                 {tool}
                 <span className="size-2 rounded-full bg-accent" />
               </span>

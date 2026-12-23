@@ -42,7 +42,7 @@ export const verification = {
  * When the words on the pages last changed, for the sitemap. Move it forward
  * when copy changes, not with every deploy.
  */
-export const contentUpdated = "2026-12-22";
+export const contentUpdated = "2026-12-23";
 
 /** Open Graph locales: the primary one, then the rest of our markets. */
 export const ogLocale = "en_GB";
@@ -85,7 +85,7 @@ export const pageSeo = {
     description:
       "Nexarrow is a Tallinn-based web and app development company building websites, web apps, mobile apps and online stores across Europe. Fixed price, weekly demos.",
     og: "Tallinn, Estonia",
-    ogTitle: "Websites, web apps and mobile apps for Europe.",
+    ogTitle: "You name it, we build it.",
     keywords: [
       "web development company",
       "app development company",

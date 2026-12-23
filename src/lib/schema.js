@@ -55,7 +55,7 @@ export function siteGraph() {
         },
         image: ref(LOGO_ID),
         description: pageSeo.home.description,
-        slogan: "Web and app development from Tallinn, for all of Europe.",
+        slogan: "You name it, we build it.",
         telephone: company.phone || undefined,
         vatID: company.vat,
         identifier: {
