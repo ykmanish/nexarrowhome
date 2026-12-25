@@ -3,6 +3,7 @@ import Script from "next/script";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import { GTM_ID } from "@/lib/analytics";
 import { CONSENT_BOOT } from "@/lib/consent";
+import { SEASON_BOOT } from "@/lib/season";
 import { company } from "@/content/company";
 import { ogAlternateLocales, ogLocale, pageSeo, siteKeywords, verification } from "@/content/seo";
 import "./globals.css";
@@ -89,13 +90,14 @@ export const metadata = {
 export const viewport = { viewportFit: "cover" };
 
 /**
- * Runs before first paint: applies the saved (or system) theme and flags that
- * motion is allowed, so neither causes a flash once React takes over. The
- * standalone invitation page keeps its own fixed look. It keeps a name, since
- * a page translated before it has started is rebuilt by React from scratch,
- * and MotionRoot then has to set both again.
+ * Runs before first paint: applies the saved (or system) theme, flags that
+ * motion is allowed and whether it is Christmas time (lib/season.js), so none
+ * of them causes a flash once React takes over. The standalone invitation page
+ * keeps its own fixed look. It keeps a name, since a page translated before it
+ * has started is rebuilt by React from scratch, and MotionRoot then has to set
+ * them all again.
  */
-const BOOT = `(window.nxBoot=function(){try{var d=document.documentElement;if(location.pathname.indexOf('/invitation')===0)return;var t=localStorage.getItem('nexarrow-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='dark')d.classList.add('dark');d.style.colorScheme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion')}catch(e){}})();`;
+const BOOT = `(window.nxBoot=function(){try{var d=document.documentElement;if(location.pathname.indexOf('/invitation')===0)return;var t=localStorage.getItem('nexarrow-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='dark')d.classList.add('dark');d.style.colorScheme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');${SEASON_BOOT}}catch(e){}})();`;
 
 /**
  * The Google tag for the Ads campaign, loaded after the page is interactive

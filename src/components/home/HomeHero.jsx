@@ -9,6 +9,7 @@ import { repaintBars } from "@/lib/bars";
 import { COURT } from "@/lib/brand";
 import { SIDES_OPEN, gsap, prefersReducedMotion, useIsomorphicLayoutEffect, whenIdle } from "@/lib/motion";
 import { paths } from "@/lib/routes";
+import { Bauble, Snow, WishFirst, WishLine, WishSpoken } from "@/components/home/Season";
 import { ArrowSwap, FoldSides, Words, cx } from "@/components/site/ui";
 
 /** What goes in on the left of the arrow, and what comes out on the right. */
@@ -33,6 +34,10 @@ function openCourt(court, p) {
 /** The courts of the opening in their order: one at rest, then one with each turn. */
 const GROUNDS = ["blue", "green", "ink"];
 
+/** The type of the heading's two parts, which the wish of the season borrows. */
+const LARGE = "block text-[clamp(2.9rem,min(17.9vw,22svh),7rem)] leading-[0.92] tracking-[-0.05em] lg:text-[min(9.2vw,20svh)]";
+const SMALL = "mt-[0.5em] block text-[clamp(1rem,min(5.3vw,7svh),2.6rem)] leading-[1.12] tracking-[-0.035em] text-lime lg:text-[min(2.3vw,5svh)]";
+
 const external = company.booking ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 /**
@@ -55,10 +60,13 @@ export default function HomeHero() {
       const root = stage.current;
       const scene = track.current;
       scene.setAttribute("data-held", "");
-      const at = { turn: 0, x: 0, y: 0 };
+      const season = document.documentElement.dataset.season;
+      const at = { turn: 0, x: 0, y: 0, ...(season && { snow: 0 }) };
       const stopArrow = createArrow(canvas.current, still.current, at);
       const $ = gsap.utils.selector(root);
       let removePointer = () => {};
+      let undress = () => {};
+      let left = false;
 
       const ctx = gsap.context(() => {
         const hover = gsap.to($("[data-hover]"), { y: -14, rotation: 1.6, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.6 });
@@ -150,7 +158,19 @@ export default function HomeHero() {
         court.querySelector("img").decode().then(ready, ready);
       });
 
+      // At Christmas time it snows, and the page opens with a wish.
+      if (season) {
+        import("@/lib/christmas").then(
+          ({ celebrate }) => {
+            if (!left) undress = celebrate(root, arrow.current, at);
+          },
+          () => {},
+        );
+      }
+
       return () => {
+        left = true;
+        undress();
         removePointer();
         stopArrow();
         ctx.revert();
@@ -188,40 +208,44 @@ export default function HomeHero() {
               </div>
             </div>
           ))}
+          <Snow />
 
           <div className="absolute inset-x-0 top-0 h-[100svh] min-h-[600px]">
             {/* Second line of the header, above the calm ground behind the words */}
             <div data-out className="gutter absolute inset-x-0 top-[74px] z-[1]">
               <div style={{ "--d": "0.8s" }} className="in-lift flex items-center justify-between text-[12.5px] uppercase tracking-[0.03em]">
-                <p>Design, development, support</p>
+                <p className="wish-instead">Design, development, support</p>
+                <WishLine className="text-[clamp(19px,2.8vw,27px)] lg:hidden" />
                 <Link href={paths.contact} className="link-line max-[359px]:hidden">
                   Get in touch
                 </Link>
               </div>
             </div>
 
-            <div data-out className="gutter absolute inset-x-0 isolate top-[calc(74px+6svh)] lg:bottom-[max(2.25rem,6.5svh)] lg:top-auto">
-              <h1 className="in-words font-display">
-                <span
-                  className="hero-words block text-[clamp(2.9rem,min(17.9vw,22svh),7rem)] leading-[0.92] tracking-[-0.05em] lg:text-[min(9.2vw,20svh)]"
-                  style={{ "--court": COURT.blue }}
-                >
-                  <span className="block" style={{ "--d": "0.35s" }}>
-                    <Words text="You name it," />
+            <div data-out data-words className="gutter absolute inset-x-0 isolate top-[calc(74px+6svh)] lg:bottom-[max(2.25rem,6.5svh)] lg:top-auto">
+              <div className="relative">
+                <WishLine className="in-lift absolute bottom-full left-0 mb-[0.75em] text-[min(2.3vw,5svh)] max-lg:hidden" />
+                <WishFirst large={LARGE} small={SMALL} />
+                <h1 className="hero-title in-words font-display">
+                  <span className={cx("hero-words", LARGE)} style={{ "--court": COURT.blue }}>
+                    <span className="block" style={{ "--d": "0.35s" }}>
+                      <Words text="You name it," />
+                    </span>{" "}
+                    <span className="block lg:pl-[1.3em]" style={{ "--d": "0.5s" }}>
+                      <Words text="we build it." />
+                    </span>
                   </span>{" "}
-                  <span className="block lg:pl-[1.3em]" style={{ "--d": "0.5s" }}>
-                    <Words text="we build it." />
+                  <span className={SMALL}>
+                    <span className="block" style={{ "--d": "0.66s" }}>
+                      <Words text="Websites, apps, stores, software and AI," />
+                    </span>{" "}
+                    <span className="block" style={{ "--d": "0.78s" }}>
+                      <Words text="from Tallinn for all of Europe." />
+                    </span>
                   </span>
-                </span>{" "}
-                <span className="mt-[0.5em] block text-[clamp(1rem,min(5.3vw,7svh),2.6rem)] leading-[1.12] tracking-[-0.035em] text-lime lg:text-[min(2.3vw,5svh)]">
-                  <span className="block" style={{ "--d": "0.66s" }}>
-                    <Words text="Websites, apps, stores, software and AI," />
-                  </span>{" "}
-                  <span className="block" style={{ "--d": "0.78s" }}>
-                    <Words text="from Tallinn for all of Europe." />
-                  </span>
-                </span>
-              </h1>
+                </h1>
+              </div>
+              <WishSpoken />
               <p style={{ "--d": "0.95s" }} className="in-lift mt-5 flex items-center gap-2.5 text-[15px] leading-snug lg:mt-6 lg:text-[clamp(16px,0.92vw,22px)]">
                 <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent text-[#0b0c10]">
                   <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -246,6 +270,7 @@ export default function HomeHero() {
               <div data-lean>
                 <div className="in-toss">
                   <div data-hover className="relative aspect-square">
+                    <Bauble />
                     <img
                       ref={still}
                       src="/pictures/arrow.webp"
@@ -257,7 +282,8 @@ export default function HomeHero() {
                       fetchPriority="high"
                       className="absolute inset-0 size-full"
                     />
-                    <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+                    <canvas ref={canvas} width={64} height={64} aria-hidden="true" className="arrow-live absolute inset-0 size-full opacity-0" />
+                    <Bauble front />
                   </div>
                 </div>
               </div>
@@ -287,6 +313,7 @@ export default function HomeHero() {
               ))}
             </div>
           </div>
+          <Snow near />
         </div>
         <FoldSides />
       </div>

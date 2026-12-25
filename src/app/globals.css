@@ -917,6 +917,135 @@ html:not(.motion) .hero-act {
   }
 }
 
+/* ───────────────────────── season ─────────────────────────
+   Christmas and New Year on the home page (components/home/Season.jsx). The
+   script in <head> marks <html> while it is time (lib/season.js), and with
+   `data-wish` when the wish is to open the page in the large letters. The styles
+   alone then change it for the heading after four and a half seconds. The script
+   does it sooner and better: with "flying" it takes the two large words into its
+   hands, and the heading rises as it always does. */
+
+:root:not([data-season]) :is(.in-season, .wish-first),
+:root:not([data-season="christmas"]) [data-for="christmas"],
+:root:not([data-season="newyear"]) [data-for="newyear"],
+:root:not([data-wish="first"], [data-wish="flying"]) .wish-first {
+  display: none;
+}
+/* The snow on the arrow needs more room than the arrow. */
+:root[data-season] .arrow-live {
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+}
+
+/* On small screens the wish takes the place of the header's second line. */
+.wish-line {
+  white-space: nowrap;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  text-transform: none;
+}
+@media (width < 64rem) {
+  :root[data-season] .wish-instead {
+    display: none;
+  }
+}
+/* Every wish lies in the same place, so that one can roll in as the other leaves. */
+.wish-box {
+  display: grid;
+  justify-items: start;
+}
+.wish-box > * {
+  grid-area: 1 / 1;
+}
+/* The heading font has no accents. */
+.wish-plain {
+  font-family: var(--font-body), system-ui, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+:root[data-wish] .wish-line {
+  animation: none;
+}
+:root:is([data-wish="first"], [data-wish="flying"]) .wish-line {
+  visibility: hidden;
+}
+:root[data-wish="first"] .wish-line {
+  animation: na-reveal-fallback 0s linear 5.8s forwards;
+}
+:root[data-wish="first"] .hero-title [data-word] {
+  animation-name: na-word-later;
+  animation-delay: calc(4.6s + var(--d) + var(--i) * 42ms);
+}
+:root[data-wish="first"] .wish-first [data-word] {
+  animation:
+    na-word 1.25s var(--ease) both,
+    na-word-out-later 0.8s cubic-bezier(0.55, 0, 0.8, 0.4) forwards;
+  animation-delay: calc(var(--d) + var(--i, 0) * 42ms), calc(4.5s + var(--i, 0) * 20ms);
+}
+:root[data-wish="flying"] .hero-title [data-word] {
+  animation-delay: calc(0.32s + var(--d) + var(--i) * 42ms);
+}
+:root[data-wish="flying"] .wish-first [data-word] {
+  animation: none;
+}
+:root[data-wish="flying"] [data-wish-below] [data-word] {
+  animation: na-word-out 0.7s cubic-bezier(0.55, 0, 0.8, 0.4) calc(var(--i) * 20ms) forwards;
+}
+:root[data-wish="done"] .hero-title [data-word] {
+  animation: none;
+}
+@keyframes na-word-out {
+  to {
+    transform: translateY(-125%);
+  }
+}
+/* The same two under other names: an animation that is only given another delay
+   would not start afresh. */
+@keyframes na-word-later {
+  from {
+    transform: translateY(125%);
+  }
+}
+@keyframes na-word-out-later {
+  to {
+    transform: translateY(-125%);
+  }
+}
+
+/* The bauble hangs under the arrow's wing. These are the places it has at rest,
+   as shares of the arrow's width; lib/christmas.js moves it from there. */
+.bauble {
+  position: absolute;
+  left: 18.73%;
+  top: 33.04%;
+  transform-origin: 0 0;
+}
+.motion .bauble {
+  will-change: transform;
+}
+.motion .bauble,
+.bauble[data-bauble="front"] {
+  visibility: hidden;
+}
+.bauble-thread {
+  position: absolute;
+  left: -0.5px;
+  width: 1px;
+  height: calc(var(--w) * 0.08);
+  background: #ffe9c2;
+  transform-origin: 0 0;
+}
+.bauble-ball {
+  position: absolute;
+  left: calc(var(--w) * -0.0877);
+  top: calc(var(--w) * 0.075);
+  width: calc(var(--w) * 0.1754);
+  max-width: none;
+  height: auto;
+  transform-origin: 50% 3%;
+}
+
 /* ───────────────────────── arrow story ─────────────────────────
    About page: the arrow turns once for each of its meanings while the stage
    is held. Without motion the meanings are simply listed. */

@@ -6,13 +6,15 @@
  * outline as a distance field (/pictures/arrow.bin, 96 x 96 half floats), pushed out
  * into a rounded solid and covered in leather. The still picture in the page
  * comes from this same shader, so the change to the live one cannot be seen.
+ *
+ * What stands between `#ifdef SNOW` and `#endif` is only there in the season
+ * (lib/season.js), when snow settles on it.
  */
 
 const VERTEX = `#version 300 es
 void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0, 1); }`;
 
-const FRAGMENT = `#version 300 es
-precision highp float;
+const FRAGMENT = `precision highp float;
 uniform highp sampler2D field;
 uniform highp sampler3D skin;
 uniform vec2 size;
@@ -20,9 +22,18 @@ uniform mat3 turn;
 uniform int samples;
 out vec4 color;
 
-const float SCALE = 1.15, HALF = .34, ROUND = .145, CAMERA = 6., LENS = 4.3, FRAME = .79;
+const float SCALE = 1.15, HALF = .34, ROUND = .145, CAMERA = 6., LENS = 4.3;
 const vec3 ALBEDO = vec3(1., .0657, .0029);
 const vec3 KEY = normalize(vec3(-.4833, .6853, .5448));
+#ifdef SNOW
+uniform float snow, frame;
+const float LIFT = .15;
+vec3 up;
+#define STEPS 150
+#else
+#define STEPS 90
+const float frame = .79;
+#endif
 
 float outline(vec2 p) { vec2 q = clamp(p, -.97, .97); return texture(field, q * .5 + .5).r + length(p - q); }
 
@@ -40,6 +51,22 @@ float solid(vec3 p) {
   vec2 w = vec2(outline(p.xy), abs(p.z) - HALF) + ROUND;
   return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - ROUND;
 }
+
+#ifdef SNOW
+/* The snow is the same shape once more, lifted a little and drawn in, so it comes out only
+   on top, where snow can lie. It starts on the edges that face straight up and creeps
+   outward and grows thicker as more of it falls. */
+float drift(vec3 p) {
+  float lift = LIFT * snow, bumps = sin(p.x * 5.1 + 1.4 * sin(p.z * 4.3)) * sin(p.z * 5.9 + p.y * 3.7 + 1.2 * sin(p.x * 3.7));
+  return solid(p - up * lift) + lift * mix(.86, .30, snow) * (1. + .34 * bumps);
+}
+float scene(vec3 p) {
+  float d = solid(p);
+  return d > LIFT + .06 ? d - LIFT * snow : min(d, drift(p));
+}
+#else
+#define scene solid
+#endif
 
 vec3 normalAt(vec3 p) {
   vec2 e = vec2(.01, 0);
@@ -102,6 +129,11 @@ vec3 shade(vec3 p, vec3 ray) {
   vec4 hide = leather(p, ray, flat_);
   vec3 n = normalize(flat_ - hide.rgb * .33);
   vec3 base = ALBEDO * mix(.82, 1., hide.a);
+#ifdef SNOW
+  // Right beside the snow, a little of it sits in the seams. As long as the snow is thin, that is a narrower strip.
+  float thick = min(snow * 3., 1.);
+  base = mix(base, vec3(.72, .75, .8), thick * smoothstep(.02 * thick + 1e-4, .0, drift(p)) * smoothstep(.85, .25, hide.a) * .5);
+#endif
   if (dot(n, ray) > 0.) n = normalize(n - 1.02 * dot(n, ray) * ray);
   vec3 N = turn * n, D = turn * ray, light = transpose(turn) * KEY;
   float ao = nook(p, flat_);
@@ -114,6 +146,18 @@ vec3 shade(vec3 p, vec3 ray) {
   return base * lit * (1. - f) + mirror * f * mix(.5, 1., hide.a);
 }
 
+#ifdef SNOW
+/* Snow scatters the light it takes in, so its shaded side stays bright and turns blue. */
+vec3 shadeSnow(vec3 p, vec3 ray) {
+  vec3 q = p - up * LIFT * snow, n = normalAt(q);
+  float lod = log2(max(955. / size.x, 1.));
+  vec3 soft = textureLod(skin, q * 1.9, 2.).rgb - .5, grain = textureLod(skin, q * 15., lod + 1.2).rgb + textureLod(skin, q.yzx * 23., lod + 1.6).rgb - 1.;
+  vec3 N = turn * normalize(n + soft * .22 + grain * .30);
+  vec3 lit = roomLight(N) * vec3(.90, .985, 1.08) + vec3(1., .975, .94) * 1.9 * max(dot(N, KEY) * .72 + .28, 0.);
+  return vec3(.83, .84, .855) * lit * mix(.70, 1., smoothstep(-.01, .085, solid(p)));
+}
+#endif
+
 vec3 film(vec3 x) {
   x *= .62;
   vec3 y = x * 1.12;
@@ -122,16 +166,19 @@ vec3 film(vec3 x) {
 }
 
 vec4 look(vec2 at) {
-  vec3 ray = normalize(vec3((at / size * 2. - 1.) * FRAME + vec2(-.0024, .0098), -LENS));
+  vec3 ray = normalize(vec3((at / size * 2. - 1.) * frame + vec2(-.0024, .0098), -LENS));
   vec3 eye = vec3(0, 0, CAMERA / SCALE) * turn;
   ray = ray * turn;
   float b = dot(eye, ray), h = b * b - dot(eye, eye) + 1.26;
+#ifdef SNOW
+  h += .5 * snow;
+#endif
   if (h < 0.) return vec4(0);
-  float t = -b - sqrt(h), far = -b + sqrt(h), pixel = 2. * FRAME / (LENS * size.x * float(samples)), near = 1e3, best = t;
-  // A ray that never gets past the shape in 90 steps is grazing it: that is a hit.
+  float t = -b - sqrt(h), far = -b + sqrt(h), pixel = 2. * frame / (LENS * size.x * float(samples)), near = 1e3, best = t;
+  // A ray that never gets past the shape in this many steps is grazing it: that is a hit.
   bool hit = true;
-  for (int i = 0; i < 90; i++) {
-    float d = solid(eye + ray * t);
+  for (int i = 0; i < STEPS; i++) {
+    float d = scene(eye + ray * t);
     if (d / t < near) { near = d / t; best = t; }
     if (d < .0005) break;
     t += d;
@@ -139,10 +186,25 @@ vec4 look(vec2 at) {
   }
   float cover = hit ? 1. : clamp(1. - near / pixel, 0., 1.);
   if (cover <= 0.) return vec4(0);
-  return vec4(shade(eye + ray * best, ray), 1) * cover;
+  vec3 spot = eye + ray * best;
+#ifdef SNOW
+  // The leather is asked for in one place only: written twice, it would take browsers on Windows twice as long to compile.
+  // With no snow yet the two surfaces are one and the same, and all of it is leather.
+  float thick = min(snow * 3., 1.), lies = drift(spot), white = clamp((solid(spot) - lies) / (pixel * t * 1.5) + .5 * smoothstep(0., .06, snow), 0., 1.);
+  vec3 seen = vec3(0);
+  if (white < 1.) seen = shade(spot, ray);
+  if (white > 0.) seen = mix(seen, shadeSnow(spot, ray), white);
+  else seen *= mix(1., mix(.78, 1., smoothstep(0., .03 * thick + 1e-4, lies)), thick);
+  return vec4(seen, 1) * cover;
+#else
+  return vec4(shade(spot, ray), 1) * cover;
+#endif
 }
 
 void main() {
+#ifdef SNOW
+  up = vec3(0, 1, 0) * turn;
+#endif
   vec4 sum = vec4(0);
   for (int y = 0; y < samples; y++)
     for (int x = 0; x < samples; x++) {
@@ -189,6 +251,17 @@ export function pose(turn, leanX = 0, leanY = 0) {
   return [C * E + D * B * F, A * F, -D * E + C * B * F, -C * F + D * B * E, A * E, D * F + C * B * E, D * A, -B, C * A];
 }
 
+/**
+ * Where a point of the arrow comes to lie in the drawing: `x` and `y` from -1 to 1
+ * across the arrow's square, `near` how much larger its distance makes things there.
+ */
+export function project(m, [x, y, z]) {
+  const [X, Y, Z] = [0, 1, 2].map((i) => m[i] * x + m[i + 3] * y + m[i + 6] * z);
+  const eye = 6 / 1.15;
+  const lens = 4.3 / (eye - Z);
+  return { x: (lens * X + 0.0024) / 0.79, y: (lens * Y - 0.0098) / 0.79, near: eye / (eye - Z) };
+}
+
 function build(gl, fragment) {
   const program = gl.createProgram();
   for (const [type, source] of [
@@ -216,12 +289,13 @@ function texture(gl, unit, kind, near) {
  * the shape is uploaded and the leather painted. Ask `ready()` now and then
  * until it says yes; it throws when this device cannot do it. Asking for the
  * outcome any earlier would hold the page up until the graphics chip is done.
+ * `snowy` is for the season, when `draw` is also told how much snow lies there.
  */
-export function createRenderer(canvas, field) {
+export function createRenderer(canvas, field, snowy = false) {
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false, stencil: false });
   if (!gl) return null;
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
-  const programs = [build(gl, FRAGMENT), build(gl, LEATHER)];
+  const programs = [build(gl, `#version 300 es\n${snowy ? "#define SNOW\n" : ""}${FRAGMENT}`), build(gl, LEATHER)];
   const [arrow, leather] = programs;
   let at;
   let painted;
@@ -230,7 +304,7 @@ export function createRenderer(canvas, field) {
   const paint = () => {
     if (!programs.every((p) => gl.getProgramParameter(p, gl.LINK_STATUS))) throw new Error("arrow: no program");
     // The questions come before the work, since each answer waits for all work given out before it.
-    at = Object.fromEntries(["field", "skin", "size", "turn", "samples"].map((name) => [name, gl.getUniformLocation(arrow, name)]));
+    at = Object.fromEntries(["field", "skin", "size", "turn", "samples", "snow", "frame"].map((name) => [name, gl.getUniformLocation(arrow, name)]));
     const slice = gl.getUniformLocation(leather, "slice");
 
     texture(gl, 1, gl.TEXTURE_3D, gl.LINEAR_MIPMAP_LINEAR);
@@ -270,11 +344,14 @@ export function createRenderer(canvas, field) {
       if (gl.getError() !== gl.NO_ERROR) throw new Error("arrow: not supported");
       return true;
     },
-    draw(matrix, samples = 1) {
+    /** `room` is how much wider than the arrow's square the canvas is. */
+    draw(matrix, samples = 1, snow = 0, room = 1) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(at.size, canvas.width, canvas.height);
       gl.uniformMatrix3fv(at.turn, false, matrix);
       gl.uniform1i(at.samples, samples);
+      gl.uniform1f(at.snow, snow);
+      gl.uniform1f(at.frame, 0.79 * room);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     free() {
